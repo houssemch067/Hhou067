@@ -1708,6 +1708,34 @@ function rlSeg(d,w,h,det){
   return {...det,m:out,b:{x0,x1,y0,y1},ok:true,cx:(x0+x1)/2,cy:(y0+y1)/2,width:bw,conf:det.ok?Math.max(det.conf,0.45):0.4,angle:det.ok?det.angle:0,seg:1};
  }catch(e){console.warn(e);return det}
 }
+/* ---------- Blanchiment simulé réaliste ----------
+   Comme un vrai changement de teinte : on mesure la teinte moyenne des dents du patient (Lab), puis on retire
+   une partie du jaune (b*), un peu de rouge (a*) et on éclaircit légèrement (L*), par décalage uniforme :
+   la texture de l'émail, les reflets, la translucidité du bord incisif et les ombres entre les dents sont conservés.
+   Au bord du masque, l'effet s'arrête sur la gencive et les lèvres (pixels plus rouges que la dent). */
+function rlWhiten(dd,W,H,al,reg){reg=reg||al;
+ const lin=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;lin[i]=c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)}
+ const fz=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116,fi=t=>{const t3=t*t*t;return t3>0.008856?t3:(t-16/116)/7.787},gam=v=>{v=v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;return Math.max(0,Math.min(255,Math.round(v*255)))};
+ const lab=p=>{const r=lin[dd[p]],g=lin[dd[p+1]],b=lin[dd[p+2]],X=fz((0.4124*r+0.3576*g+0.1805*b)/0.9505),Y=fz(0.2126*r+0.7152*g+0.0722*b),Z=fz((0.0193*r+0.1192*g+0.9505*b)/1.089);return [116*Y-16,500*(X-Y),200*(Y-Z)]};
+ let x0=W,x1=-1,y0=H,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(reg[y*W+x]>0.004){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return;
+ /* teinte du patient : moyenne sur le cœur du masque, sans les zones sombres */
+ let n=0,sL=0,sa=0,sb=0,qa=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(al[i]<0.85)continue;const [L,a,b]=lab(i*4);if(L<40)continue;n++;sL+=L;sa+=a;sb+=b;qa+=a*a}
+ if(n<40)return;const mL=sL/n,ma=sa/n,mb=sb/n,sda=Math.sqrt(Math.max(0,qa/n-ma*ma));
+ const dL=Math.max(4,Math.min(12,(94-mL)*0.45)),dB=-Math.max(0,mb-3)*0.78,dA=-Math.max(0,ma-0.5)*0.6,tol=Math.min(9.5,1.5*sda+5);
+ const ss=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,A=reg[i];if(A<=0.004)continue;const p=i*4,[L,a,b]=lab(p);
+  const red=Math.max(0,a-ma-1.5),pk=Math.exp(-Math.pow(red/tol,4)),wL=ss(mL-48,mL-22,L),k=A*pk*wL;if(k<=0.003)continue;
+  const L2=Math.min(98.5,L+dL*k*(1-0.35*ss(mL+4,mL+14,L))),a2=a+dA*k,b2=b+dB*k;
+  const Y=(L2+16)/116,X=a2/500+Y,Z=Y-b2/200,xr=fi(X)*0.9505,yr=fi(Y),zr=fi(Z)*1.089;
+  dd[p]=gam(3.2406*xr-1.5372*yr-0.4986*zr);dd[p+1]=gam(-0.9689*xr+1.8758*yr+0.0415*zr);dd[p+2]=gam(0.0557*xr-0.2040*yr+1.0570*zr)}
+}
+/* zone de blanchiment : s'étend sur les côtés (dents latérales), très peu vers les lèvres */
+function rlWReg(m,w,h){let x0=w,x1=0;for(let i=0;i<m.length;i++)if(m[i]){const x=i%w;if(x<x0)x0=x;if(x>x1)x1=x}
+ const rh=Math.max(4,Math.round((x1-x0)*0.08)),a=rlDil(m,w,h,2),o=new Uint8Array(w*h);
+ /* dégressif : pleine force sur les dents détectées, puis baisse progressive sur les côtés */
+ for(let y=0;y<h;y++){const row=y*w;let last=-1e9;for(let x=0;x<w;x++){if(a[row+x])last=x;const d=x-last;if(d<=rh)o[row+x]=Math.max(o[row+x],Math.round(16*(1-d/(rh+1))))}
+  last=1e9;for(let x=w-1;x>=0;x--){if(a[row+x])last=x;const d=last-x;if(d<=rh)o[row+x]=Math.max(o[row+x],Math.round(16*(1-d/(rh+1))))}}
+ const b=rlBox(o,w,h,4),r=new Int32Array(w*h);for(let i=0;i<r.length;i++)r[i]=Math.round(b[i]/(81*16)*25);return r}
 function rlBuild(){
  const img=RL.before,w=RW,h=Math.max(240,Math.min(1700,Math.round(img.naturalHeight*RW/Math.max(1,img.naturalWidth))));
  const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};let sens=RL.sensManual?RL.sens:50;
@@ -1751,9 +1779,7 @@ function rlBuild(){
   oa=rlOutline(ia.data,w,h,da.ok?da.m:m);mA=da.ok?da.m:m;
   const bga=close?rlBg(ia.data,w,h):null;bgA=bga;for(let i=0,p=0;i<w*h;i++,p+=4)if(bg[i]||(bga&&bga[i])){ia.data[p]=ia.data[p+1]=ia.data[p+2]=0}xa.putImageData(ia,0,0);
  }else{
-  sim=true;const soft=rlBox(m,w,h,3);ia=xb.getImageData(0,0,w,h);const dd=ia.data;
-  for(let i=0,p=0;i<w*h;i++,p+=4){const k=soft[i]/49;if(!k)continue;const r=dd[p],g=dd[p+1],b=dd[p+2],Y=0.3*r+0.59*g+0.11*b,Y2=Y+(242-Y)*0.32;
-   dd[p]=r+(Math.min(255,Y2+(r-Y)*0.5-1)-r)*k;dd[p+1]=g+(Math.min(255,Y2+(g-Y)*0.5)-g)*k;dd[p+2]=b+(Math.min(255,Y2+(b-Y)*0.5+3)-b)*k}
+  sim=true;const soft=rlBox(m,w,h,1);ia=xb.getImageData(0,0,w,h);const dd=ia.data;{const al=new Float32Array(w*h),rg=new Float32Array(w*h),rb=rlWReg(m,w,h);for(let i=0;i<w*h;i++){al[i]=soft[i]/9;rg[i]=rb[i]/25}rlWhiten(dd,w,h,al,rg)}
   for(let i=0,p=0;i<w*h;i++,p+=4)if(bg[i]){dd[p]=dd[p+1]=dd[p+2]=0}xa.putImageData(ia,0,0);oa=ob;
  }
  for(let i=0,p=0;i<w*h;i++,p+=4)if(bg[i]){db[p]=db[p+1]=db[p+2]=0}xb.putImageData(ib,0,0);
@@ -1775,10 +1801,10 @@ function rlBuild(){
     x2.beginPath();x2.rect(0,0,w,h);x2.clip();x2.fillStyle='#000';x2.fillRect(0,0,w,h);x2.drawImage(a,(w-aw)/2+RL.tf.dx*w,(h-ah)/2+RL.tf.dy*h,aw,ah);x2.restore();
     if(close){const ka=blk(bg,bgA);if(ka)x2.drawImage(ka,0,0,W2,H2)}ha=c2}
    else{/* simulation : le même blanchiment, calculé en haute définition */
-    const [c2,x2]=cv();x2.restore();x2.drawImage(hb,0,0);const sm=rlBox(m,w,h,3),mc=mk(),mx=mc.getContext('2d'),mi=mx.createImageData(w,h);for(let i=0;i<w*h;i++)mi.data[i*4+3]=Math.min(255,Math.round(sm[i]/49*255));mx.putImageData(mi,0,0);
+    const [c2,x2]=cv();x2.restore();x2.drawImage(hb,0,0);const sm=rlBox(m,w,h,1),mc=mk(),mx=mc.getContext('2d'),mi=mx.createImageData(w,h);for(let i=0;i<w*h;i++)mi.data[i*4+3]=Math.min(255,Math.round(sm[i]/9*255));mx.putImageData(mi,0,0);
     const big=document.createElement('canvas');big.width=W2;big.height=H2;const bx=big.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(mc,0,0,W2,H2);const ma=bx.getImageData(0,0,W2,H2).data;
-    const id=x2.getImageData(0,0,W2,H2),dd=id.data;for(let p=0;p<dd.length;p+=4){const q=ma[p+3]/255;if(!q)continue;const r=dd[p],g=dd[p+1],b=dd[p+2],Y=0.3*r+0.59*g+0.11*b,Y2=Y+(242-Y)*0.32;
-     dd[p]=r+(Math.min(255,Y2+(r-Y)*0.5-1)-r)*q;dd[p+1]=g+(Math.min(255,Y2+(g-Y)*0.5)-g)*q;dd[p+2]=b+(Math.min(255,Y2+(b-Y)*0.5+3)-b)*q}x2.putImageData(id,0,0);ha=c2}
+    const rc=mk(),rx=rc.getContext('2d'),ri=rx.createImageData(w,h),rb=rlWReg(m,w,h);for(let i=0;i<w*h;i++)ri.data[i*4+3]=Math.min(255,Math.round(rb[i]/25*255));rx.putImageData(ri,0,0);bx.clearRect(0,0,W2,H2);bx.drawImage(rc,0,0,W2,H2);const ra=bx.getImageData(0,0,W2,H2).data;
+    const id=x2.getImageData(0,0,W2,H2),dd=id.data,al=new Float32Array(W2*H2),rg=new Float32Array(W2*H2);for(let i=0;i<al.length;i++){al[i]=ma[i*4+3]/255;rg[i]=ra[i*4+3]/255}rlWhiten(dd,W2,H2,al,rg);x2.putImageData(id,0,0);ha=c2}
    HI.k=k;HI.b=hb;HI.a=ha}}catch(e){console.warn(e);HI.k=1;HI.b=HI.a=null}
  const bolt=[];if(!noTeeth)for(let x=x0;x<=x1;x+=Math.max(8,Math.round((x1-x0)/36))){let a=-1,b=-1;for(let y=y0;y<=y1;y++)if(m[y*w+x]){if(a<0)a=y;b=y}if(a>=0)bolt.push([x,(a+b)/2])}
  return {w,h,before:cb,after:ca,hb:HI.b||cb,ha:HI.a||ca,HK:HI.k,tmk:HI.tm,red:rlTint(ob,'#ff3c3c'),bblue:rlTint(ob,'#4aa8ff'),blue:rlTint(oa,'#3c96ff'),white:rlTint(oa,'#ffffff'),px:(x0+x1)/2,py:(y0+y1)/2,s0:1080/w,sV:Math.min(6,1600/(Math.max(40,x1-x0)*1.12)),
@@ -2155,11 +2181,11 @@ function sgReveal(ctx,R,v,shape,p,o){if(p<=0)return;if(p>=1){sgDraw(ctx,R.ha,R,v
 /* reflet lumineux qui balaie les dents (masque des dents de la photo après) */
 function sgShine(ctx,R,v,p,al,box){if(p<=0||p>=1||!R.tmk||R.noTeeth||R.approx)return;
  const b=R.tb,bw=Math.max(30,b.x1-b.x0),c=sgBuf('sh',R.w,R.h),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,R.w,R.h);
- const cx=rlL(b.x0-bw*0.4,b.x1+bw*0.4,p),g=x.createLinearGradient(cx-bw*0.16,b.y0,cx+bw*0.16,b.y1);
+ const cx=rlL(b.x0-bw*0.4,b.x1+bw*0.4,p),g=x.createLinearGradient(cx-bw*0.09,b.y0,cx+bw*0.09,b.y1);
  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,253,246,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,R.w,R.h);
  x.globalCompositeOperation='destination-in';x.drawImage(R.tmk,0,0,R.w,R.h);
  ctx.save();if(box){ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();ctx.translate(box.x+box.w/2,box.y+box.h/2)}else ctx.translate(540,960);
- ctx.scale(v.sc,v.sc);ctx.translate(-v.cx,-v.cy);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=rlC(al)*0.55;ctx.drawImage(c,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=rlC(al)*0.12;ctx.drawImage(c,0,0);ctx.restore()}
+ ctx.scale(v.sc,v.sc);ctx.translate(-v.cx,-v.cy);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=rlC(al)*0.4;ctx.drawImage(c,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=rlC(al)*0.07;ctx.drawImage(c,0,0);ctx.restore()}
 /* petites capitales espacées, précédées d'un filet doré */
 function sgCap(ctx,txt,x,y,al,align,o){if(al<=0)return;o=o||{};ctx.save();ctx.globalAlpha=rlC(al);ctx.font='600 '+(o.size||30)+'px Outfit,Arial,sans-serif';ctx.letterSpacing=(o.ls||11)+'px';ctx.textBaseline='middle';
  const w=ctx.measureText(txt).width,rl=o.rule===0?0:46,gap=rl?22:0,tot=rl+gap+w,x0=align==='right'?x-tot:align==='center'?x-tot/2:x,dy=(1-rlO(al))*12;
