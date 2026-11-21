@@ -2351,24 +2351,25 @@ function rlSmile(after){
    l'« après » est simulé par le blanchiment habituel. Repli sur le sourire dessiné si une photo manque. */
 const RL_DEMO_SRC=['demo/sourire-1.jpg','demo/sourire-2.jpg','demo/sourire-3.jpg','demo/visage-1.jpg','demo/visage-2.jpg','demo/visage-3.jpg'];
 RL.demoImgs=[];RL.demos=[];
-function rlDemoLoad(){RL_DEMO_SRC.forEach((src,i)=>{const im=new Image();im.onload=()=>{RL.demoImgs[i]=im;RL.demos[i]=null;clearTimeout(RL.dmT);RL.dmT=setTimeout(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs();if(route()==='reel'&&RL.view==='editor'&&!RL.before)rlAnalyse()},200)};im.src=src})}
+function rlDemoLoad(){RL_DEMO_SRC.forEach((src,i)=>{const im=new Image();im.onload=()=>{RL.demoImgs[i]=im;RL.demos[i]=null;clearTimeout(RL.dmT);RL.dmT=setTimeout(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs();if(route()==='reel'&&RL.view==='editor'&&!RL.before)rlAnalyse()},200)};im.onerror=()=>{RL.demoErr=(RL.demoErr||0)+1;if(RL.demoErr>=RL_DEMO_SRC.length){if(document.querySelector('canvas[data-th]'))rlThumbs();if(route()==='reel'&&RL.view==='editor'&&!RL.before)rlAnalyse()}};im.src=src})}
 function rlDemoN(n){
- const im=RL.demoImgs[n];if(!im)return rlDemoCartoon();if(RL.demos[n])return RL.demos[n];
+ const im=RL.demoImgs[n];if(!im)return null;if(RL.demos[n])return RL.demos[n];if(RL.demos[n]===false)return null;
  const sv=[RL.before,RL.after,RL.tf,RL.sens,RL.sensManual,RL.sensUsed];
- try{RL.before=im;RL.after=null;RL.tf={dx:0,dy:0,s:1};RL.sens=50;RL.sensManual=false;RL.noHi=1;const R=rlBuild();RL.demos[n]=R&&R.ok!==false?R:rlDemoCartoon()}catch(e){console.warn(e);RL.demos[n]=rlDemoCartoon()}
+ try{RL.before=im;RL.after=null;RL.tf={dx:0,dy:0,s:1};RL.sens=50;RL.sensManual=false;RL.noHi=1;RL.demos[n]=rlBuild()||false}catch(e){console.warn(e);RL.demos[n]=false}
  finally{RL.noHi=0;[RL.before,RL.after,RL.tf,RL.sens,RL.sensManual,RL.sensUsed]=sv}
- return RL.demos[n];
+ return RL.demos[n]||null;
 }
 rlDemoLoad();
 /* photos chargées, gros plans (« sourire-… ») ou visages entiers (« visage-… ») */
 const rlDemoIdx=face=>RL.demoImgs.map((x,i)=>x&&/visage-/.test(RL_DEMO_SRC[i])===!!face?i:-1).filter(i=>i>=0);
-function rlDemo(){const ok=rlDemoIdx(0);return ok.length?rlDemoN(ok[0]):rlDemoCartoon()}
-/* une photo différente selon le modèle, pour une galerie variée ; visage entier pour les modèles « portrait »,
-   utilisé seulement si l'analyse reconnaît bien un visage entier */
+/* toujours une vraie photo : le sourire dessiné ne sert que si aucune photo de démonstration n'a pu être chargée */
+const rlDemoNone=()=>(RL.demoErr||0)>=RL_DEMO_SRC.length?rlDemoCartoon():null;
+function rlDemo(){for(const i of [...rlDemoIdx(0),...rlDemoIdx(1)]){const R=rlDemoN(i);if(R)return R}return rlDemoNone()}
+/* une photo différente selon le modèle, pour une galerie variée ; visage entier de préférence pour les modèles « portrait » et Signature */
 function rlDemoFor(tp){
- const face=!!(tp&&(tp.portrait||tp.sg));let ok=rlDemoIdx(face);if(!ok.length)return rlDemoCartoon();let h=0;for(const ch of String(tp&&tp.id||''))h=(h*31+ch.charCodeAt(0))>>>0;
- for(let k=0;k<ok.length;k++){const R=rlDemoN(ok[(h+k)%ok.length]);if(R!==RL.demo&&(!face||R.mode==='portrait'))return R}
- return rlDemoCartoon();
+ const face=!!(tp&&(tp.portrait||tp.sg));let h=0;for(const ch of String(tp&&tp.id||''))h=(h*31+ch.charCodeAt(0))>>>0;
+ const rot=a=>a.map((_,k)=>a[(h+k)%a.length]),Rs=[...rot(rlDemoIdx(face)),...rot(rlDemoIdx(!face))].map(rlDemoN).filter(Boolean);
+ return Rs.find(R=>!R.noTeeth&&(!tp||!tp.portrait||R.mode==='portrait'))||Rs.find(R=>!R.noTeeth)||Rs[0]||rlDemoNone();
 }
 function rlDemoCartoon(){
  if(RL.demo)return RL.demo;const sv=[RL.before,RL.after,RL.tf,RL.sens];
