@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Outfit;font-weight:600;src:url(fonts/Outfit-600-latin.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(fonts/Outfit-700-latin.woff2)}
+@font-face{font-family:Outfit;font-weight:800;src:url(fonts/Outfit-800-latin.woff2)}
+@font-face{font-family:DGSerif;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:DGSerif;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;background:#0b0b0b;overflow:hidden}
+.s{position:relative;width:1080px;height:1350px;padding:110px 96px;color:#F5EFE6;font-family:Outfit;
+ background:radial-gradient(120% 70% at 85% 0%,#1d1913 0%,#0c0b09 55%,#050505 100%)}
+.s:after{content:"";position:absolute;inset:36px;border:1.5px solid rgba(216,189,134,.22);border-radius:6px;pointer-events:none}
+.brand{position:absolute;top:84px;left:96px;right:96px;display:flex;justify-content:space-between;font:600 24px Outfit;letter-spacing:.34em;color:#D8BD86;text-transform:uppercase}
+.brand span:last-child{letter-spacing:.12em;color:rgba(245,239,230,.45)}
+.foot{position:absolute;bottom:84px;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:600 24px Outfit;color:rgba(245,239,230,.5)}
+.dots{display:flex;gap:12px}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(216,189,134,.25)}.dots i.on{background:#D8BD86;width:36px;border-radius:6px}
+.kick{font:italic 500 50px DGSerif;color:#D8BD86;margin:330px 0 34px}
+.cover h1{font:800 108px/1.04 Outfit;letter-spacing:-.02em}
+.cover h1 em{font-style:normal;color:#D8BD86}
+.rule{width:120px;height:4px;background:#D8BD86;margin:56px 0 40px}
+.swipe{font:600 34px Outfit;color:rgba(245,239,230,.75)}
+.num{font:600 230px/1 DGSerif;color:#D8BD86;margin-top:260px}
+.tip h2{font:800 74px/1.08 Outfit;letter-spacing:-.015em;margin:30px 0 44px;max-width:880px}
+.tip p{font:600 44px/1.42 Outfit;color:rgba(245,239,230,.82);max-width:860px}
+.end h2{font:600 92px/1.08 DGSerif;margin:330px 0 50px}
+.end h2 em{font-style:italic;font-weight:500;color:#D8BD86}
+.end p{font:600 44px/1.42 Outfit;color:rgba(245,239,230,.85);max-width:860px}
+.cta{display:inline-block;margin-top:70px;padding:26px 46px;border-radius:60px;background:#D8BD86;color:#0b0b0b;font:700 36px Outfit}
+.save{margin-top:34px;font:600 32px Outfit;color:rgba(245,239,230,.6)}
+</style></head><body><div id="root"></div><script>
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+window.render=function(c,i){const n=c.tips.length+2;
+ const dots='<div class="dots">'+Array.from({length:n},(_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div>';
+ const head='<div class="brand"><span>DentaGest DZ</span><span>'+esc(c.kicker)+'</span></div>';
+ let body;
+ if(i===0){body='<div class="cover"><div class="kick">'+esc(c.kicker)+'</div><h1>'+c.cover.map(l=>{const t=esc(l);return t.includes(esc(c.hl))?t.replace(esc(c.hl),'<em>'+esc(c.hl)+'</em>'):t}).join('<br>')+'</h1><div class="rule"></div><div class="swipe">Glissez pour lire →</div></div>'}
+ else if(i<=c.tips.length){const [t,d]=c.tips[i-1];body='<div class="tip"><div class="num">'+String(i).padStart(2,'0')+'</div><h2>'+esc(t)+'</h2><p>'+esc(d)+'</p></div>'}
+ else{body='<div class="end"><h2>Enregistrez<br><em>ce post.</em></h2><p>'+esc(c.end)+'</p><div class="cta">7 jours gratuits · lien dans la bio</div><div class="save">Partagez-le avec un confrère</div></div>'}
+ document.getElementById('root').innerHTML='<div class="s">'+head+body+'<div class="foot"><span>@dentagest_dz</span>'+dots+'</div></div>';
+ return document.fonts.ready};
+</script></body></html>

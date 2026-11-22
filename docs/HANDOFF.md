@@ -1,0 +1,205 @@
+# DentaGest DZ — hand-off (state on 22 Nov 2026)
+
+Everything a new session needs to continue the work: the app, how to deploy it, Instagram, ads,
+the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
+here on purpose: the owner knows them.
+
+## 1. The product
+
+DentaGest DZ is a dental practice app for Algerian dentists (French UI). It's a single-file web app
+(`dentagest-dz/index.html`, about 650 KB) served by a Cloudflare Worker, installable as an app on
+Android, iPhone and PC, and it works offline (data on the device).
+
+Features:
+- agenda
+- WhatsApp reminders
+- patient file with dental chart and alerts
+- prescriptions (18 templates) and certificates
+- cash register, receipts and quotes
+- statistics
+- waiting room
+- Studio vidéo (120 before/after reel templates), Studio photo, Sourire IA (Premium)
+- Cloud du cabinet: multi-dentist practice
+  - the owner sees everything, including the Cabinet tab with a per-dentist report
+  - dentists see their own agenda and cash
+  - assistants have adjustable rights
+- 13-step **usage guide in French and Arabic** (added 22 Nov):
+  - opens after the clinic setup
+  - Home card until it has been seen
+  - Paramètres → Guide d’utilisation
+  - code: search `GUIDE` / `guideOpen` in `index.html`
+
+Price: 7-day free trial, then 2 000 DA/month or 20 000 DA/year.
+The "WhatsApp AI assistant" stays marked "coming soon".
+
+## 2. Code and deploy
+
+| Item | Value |
+|---|---|
+| Repo / branch | `houssemch067/Hhou067`, branch `ccr-e34aa358-lky015` |
+| App page | `dentagest-dz/index.html` (deployed as module `app-index.html`) |
+| Worker code | `dentagest-dz/server.js` (API `/api/*` + serves the page) |
+| Android install page | `dentagest-dz/installer-android.html` |
+| Static files | `dentagest-dz/public/` (fonts, icons, vendor/jspdf, demo photos, sw.js, manifest) |
+| DB migration | `dentagest-dz/schema-migration.sql` |
+| Live URL | https://dentagest-dz.dentagestdz.workers.dev |
+| Cloudflare account | `e78b872a8a559dab72f13f4ad15100f5`, Worker `dentagest-dz` |
+| Bindings | ASSETS (static), DB = D1 `dentagest-prod` (`45d65d60-25b3-48d1-a3bf-a57ead7b1f62`), PEPPER (secret) |
+| Payments / admin | separate Worker `dentagest-paiement` (`/admin`, code known by the owner) |
+
+**Deploy:**
+1. Run `python3 dentagest-dz/deploy.py --check`. It's read-only and says whether live == `index.html`.
+2. Then run `python3 dentagest-dz/deploy.py`. It uploads only the page module and keeps the DB, assets and secrets.
+
+Always ask the owner before deploying live. After a deploy, verify:
+- the live page matches
+- `/api/prelogin` still answers for the owner's account
+- static files return 200
+
+Cloudflare API calls are authenticated by the session proxy (no token in the repo).
+The preview and test Workers were deleted on the owner's request.
+
+**Testing:** Playwright + Chromium are pre-installed. Serve `dentagest-dz/` through `page.route` on a
+fake host, as in `marketing/capture2.js`.
+- To skip the install pop-up, set `sessionStorage.dg_install_skip='1'`.
+- Never complete the clinic setup against the *live* site: it registers a trial.
+
+## 3. Instagram and content
+
+| Item | Value |
+|---|---|
+| Account | @dentagest_dz (IG id `17841430174265201`), about 244 followers on 22 Nov |
+| Facebook Page | DentaGest Dz (`1434772993054182`) |
+| Bio | "🦷 Logiciel pour dentistes 🇩🇿 / 📅 Agenda · Rappels WhatsApp · Ordonnances · Caisse / 👥 Multi-dentistes · Hors connexion / 🎁 7 jours gratuits ↓", plus a link to the site |
+| Scheduler | Metricool, blogId `8277996`, timezone `Africa/Algiers` |
+| Analytics | Windsor.ai: connectors `instagram` and `facebook` (trial, 30 days, no `force_refresh`) |
+| Media hosting | Higgsfield `media_upload` → PUT → `media_confirm` gives public CloudFront URLs, which Metricool accepts |
+
+**Rules learned:**
+- Captions in French, Darija for the giveaway, and hashtags aimed at dentists, never patients.
+- Post at 10:00 and 18:00. The audit found the best slots are Wed–Fri at 10:00.
+- Every scheduled post has a `firstCommentText`:
+  - a question on Reels
+  - a "➕ Bonus" tip on carousels
+- A published caption can't be edited through the API. Post a first comment instead (Windsor `instagram` `create_comment`).
+
+**Calendar, 22 Nov – 6 Dec (Metricool, auto-publish):**
+- **10:00:** a feature Reel each day (11 s; generator `marketing/make_reels.js` + `reels.json`).
+  - 22 Nov: accueil (home screen)
+  - 23 Nov: rappels (reminders)
+  - 24 Nov: ordonnance (prescriptions)
+  - 25 Nov: agenda
+  - 26 Nov: caisse (cash register)
+  - 27 Nov: cabinet ★ boost
+  - 28 Nov: patient file
+  - 29 Nov: studio
+  - 30 Nov: attente (waiting room)
+  - 1 Dec: devis (quotes)
+  - 2 Dec: sourire IA ★ boost
+  - 3 Dec: stats
+  - 4 Dec: offline
+  - 5 Dec: assistante
+  - 6 Dec: prix (price)
+- **18:00:** a tips carousel each day (6 slides; `marketing/make_carousels.js` + `carousels.json`).
+  - 22 Nov at 18:00 is the per-dentist report Reel instead.
+  - On 6 Dec, the **guide Reel** ("Le guide existe aussi en arabe") replaces the FAQ carousel.
+- **Giveaway:**
+  - Posted 22 Nov at 11:51 (IG media `18320228818304947`, https://www.instagram.com/p/DgCoZfiisbF/).
+  - Reminder post on 3 Dec at 13:00.
+  - The big update Reel went out on 22 Nov at 02:40 (IG media `18085843973717848`).
+
+## 4. Giveaway: 1-year subscription (worth 20 000 DA)
+
+- **Rules (French + Darija):**
+  1. follow @dentagest_dz
+  2. share the post in Story, tagging @dentagest_dz
+  3. tag 3 dentist colleagues in the comments
+- **Conditions:** open to dental surgeons practising in Algeria; one winner; "not organised or sponsored by Instagram".
+- **Dates:** ends Sun 6 Dec at 23:59. Draw Mon 7 Dec, with the result announced in Story.
+- **Draw method:**
+  1. Read the post's comments.
+  2. Keep accounts that tagged 3 or more people.
+  3. Remove duplicates and @dentagest_dz itself.
+  4. Draw at random, and show the owner the full eligible list and the seed.
+  5. The owner checks the winner's Story share; only they can see Story mentions.
+  6. The owner gives the winner a 1-year licence from the admin page.
+- **To prepare:** a winner Story (French + Darija) and a DM. Nothing gets posted without the owner's OK.
+
+## 5. Meta ads (account `691091091354423`, USD)
+
+**Running now:**
+- Campaign "Boost Reels – Dentistes DZ" `120249198804100018`.
+- Ad set "Dentistes & cabinets DZ · Instagram · 25-55" `120249198804810018`:
+  - $3/day
+  - ends 6 Dec at 23:59
+  - optimisation POST_ENGAGEMENT, ON_POST
+  - Advantage+ audience OFF
+- Ads:
+  - `120249198820920018`: the update Reel
+  - `120249201905340018`: the giveaway post
+- Ads are created from an IG post with creative
+  `{source_instagram_media_id, object_id: 1434772993054182, instagram_user_id: 17841430174265201}`.
+
+**Audience (about 2 300–2 700 people):**
+- Algeria, ages 25–55, Instagram only (stream, reels, explore, story).
+- It's a `flexible_spec` with 2 layers, so a person must match both (AND).
+- **Layer 1 (any of these):**
+  - job titles: Dentist `108768179146852`, Dentist/Orthodontist `117785311602404`, Orthodontist/Small business owner `783786835008288`, Dental assistant `104023542966767`, Dental nurse `108086682552943`, Dental hygienist `106483076053821`
+  - studies: Dentistry `108158462546495`, BDS Dentistry `200504049960954`
+  - school: Faculty of Dentistry `110134172349057`
+  - interest: Dental school `6003382042002`
+- **Layer 2 (any of these):**
+  - industry: Medical and health services `6012903159383`
+  - the same job titles
+  - the same studies
+
+**Paused (keep paused):**
+- 6 old Instagram-app boosts with no targeting. They brought in young and off-target followers.
+  - Campaigns `120249110363770018`, `120249123639280018`, `120249125984210018`, `120249148488370018`, `120249159405490018`, `120249197121220018`.
+  - Pause at **campaign** level; Meta refuses ad-set level for these.
+- The 2 "Promotion du site web" campaigns: ad sets `120249148832740018` and `120249149024940018`.
+
+**Lessons:**
+- Never use Advantage+ audience for this niche.
+- Meta removed most dental interests. Windsor `search_targeting` hides result IDs, so look up IDs with Higgsfield `meta_ads_read` → card `meta_targeting`.
+  - That connection is bound to another ad account, `act_2128344177799262`. It's used only for searches and reach estimates.
+- Ads never reach under-18s. Young followers come from organic Explore reach (the humour Reels).
+- Starting an ad or raising a budget returns a confirmation token. Always get the owner's explicit OK on the amount first.
+
+**Upcoming boosts:**
+- On **27 Nov** (Cabinet Reel) and **2 Dec** (Sourire IA Reel), after it publishes at 10:00:
+  1. Find its IG media ID (Windsor `instagram`, field `media_id`).
+  2. Create an ad in ad set `120249198804810018`.
+  3. Ask the owner whether to raise the budget or keep $3/day.
+
+## 6. Reports and check-ins
+
+- Performance report (Claude Docs): https://claude.ai/artifact/PFNhxLkEGYANimWFQuPiLY
+  - $85.70 spent on the old untargeted ads, 274k impressions.
+  - The Reels' average skip rate was 61%.
+- **Check-ins scheduled from the old session.** They fire into *that* session, not a new one:
+  - 27 Nov at 10:30: Cabinet boost (`trig_015biedohHPC3T5uVAUfofZM`)
+  - 29 Nov at 20:00: weekly review (`trig_01QrB4wDPJn3KHFAsppfoxkW`)
+  - 2 Dec at 10:30: Sourire IA boost (`trig_013DaytYu67F1CwTGgt8en1J`)
+  - 7 Dec at 10:00: giveaway draw (`trig_01FFsdLqm4WWZ6Q2ZrhninSP`)
+  - If you work from a new session, do these tasks there on those dates (or recreate the reminders).
+
+## 7. Owner's open to-dos
+
+- [ ] Pin the giveaway post to the profile.
+- [ ] Remove the young / off-target followers by hand.
+- [ ] Have a native Arabic speaker read the 13 Arabic guide steps.
+- [ ] Reply to comments within the first hour after each post. Share posts to Story.
+- [ ] 7 Dec: check the winner's Story share and give them the 1-year licence.
+
+## 8. Marketing tools (`marketing/`)
+
+| File | What it does |
+|---|---|
+| `reel.html` + `make_reels.js` + `reels.json` | 11 s vertical Reels: hook → phone with app screenshot → CTA. Music comes from the app's own generator (`rlMusic`). `node make_reels.js video <id>`; `node make_reels.js preview` for a contact sheet. |
+| `carousel.html` + `make_carousels.js` + `carousels.json` | 6-slide tips carousels (1080×1350), black and gold |
+| `gw.html` + `make_gw.js` | giveaway slides in French + Darija (Cairo Arabic font in `fonts/`) |
+| `capture2.js`, `shot_guide.js` | app screenshots in `shots/` (390×844 @3x, demo data) |
+
+Outputs (`reels/`, `carousels/`, `giveaway/`, wav, mp4) are git-ignored.
+To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduledPost` in Metricool.

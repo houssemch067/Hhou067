@@ -1,0 +1,358 @@
+[
+ {
+  "date": "2026-11-22",
+  "id": "accueil",
+  "hook": [
+   "Toute votre",
+   "journée sur",
+   "un seul écran"
+  ],
+  "hl": "un seul écran",
+  "title": "Accueil",
+  "sub": "votre cabinet d’un coup d’œil",
+  "img": "home",
+  "scroll": 0,
+  "pills": [
+   "Rendez-vous du jour",
+   "Encaissé du mois",
+   "Reste à encaisser en rouge"
+  ],
+  "mood": "energie",
+  "caption": "Ouvrez l’application… et votre journée est déjà là ☀️\n\nRendez-vous du jour, patients, encaissé du mois et reste à encaisser : l’écran d’accueil de DentaGest DZ vous montre l’essentiel dès le matin. Un bouton pour un nouveau rendez-vous, un autre pour une ordonnance.\n\n✅ Tout le cabinet en un coup d’œil\n✅ Les impayés repérés tout de suite\n✅ Android · iPhone · PC\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-22",
+  "id": "rapport",
+  "hook": [
+   "Qu’a fait",
+   "chaque confrère",
+   "ce mois-ci ?"
+  ],
+  "hl": "chaque confrère",
+  "title": "Rapport par dentiste",
+  "sub": "en un clic",
+  "img": "detail",
+  "scroll": 0,
+  "pills": [
+   "Patients traités",
+   "Montant encaissé",
+   "Chaque acte facturé"
+  ],
+  "mood": "elegant",
+  "caption": "Titulaire d’un cabinet à plusieurs ? Voici ce que vous voyez en un clic 📋\n\nTouchez le nom d’un confrère : patients traités, montant encaissé, rendez-vous et le détail de chaque acte facturé, sur la période de votre choix.\n\n✅ Des comptes clairs entre associés\n✅ Plus besoin de tout recompter à la main\n✅ Chaque dentiste ne voit que ses propres chiffres\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-23",
+  "id": "rappels",
+  "hook": [
+   "Docteur,",
+   "combien de RDV",
+   "oubliés",
+   "cette semaine ?"
+  ],
+  "hl": "oubliés",
+  "title": "Rappels WhatsApp",
+  "sub": "en un geste",
+  "img": "rappels",
+  "scroll": 0.2,
+  "pills": [
+   "Le message est déjà rédigé",
+   "Un clic par patient",
+   "Fini les fauteuils vides"
+  ],
+  "mood": "energie",
+  "caption": "Docteur, combien de rendez-vous oubliés cette semaine ? 📅\n\nAvec DentaGest DZ, la veille au soir, vous voyez tous les patients de demain. Un clic sur « Envoyer sur WhatsApp » : le message est déjà rédigé, avec l’heure et le nom du cabinet.\n\n✅ Moins de fauteuils vides\n✅ Des patients qui se sentent suivis\n✅ 30 secondes au lieu de 30 minutes au téléphone\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-24",
+  "id": "ordonnance",
+  "hook": [
+   "Une ordonnance",
+   "propre en",
+   "10 secondes"
+  ],
+  "hl": "10 secondes",
+  "title": "Ordonnances",
+  "sub": "prêtes à imprimer",
+  "img": "ordonnance",
+  "scroll": 0.25,
+  "pills": [
+   "18 modèles prêts",
+   "134 médicaments, posologies incluses",
+   "PDF à votre en-tête"
+  ],
+  "mood": "elegant",
+  "caption": "Une ordonnance propre, à votre en-tête, en 10 secondes 📄\n\nChoisissez un modèle (antalgique, post-extraction, antibiotique…), ajustez la posologie, imprimez ou envoyez le PDF au patient.\n\n✅ 18 modèles prêts\n✅ 134 médicaments avec posologies\n✅ Alerte allergies du patient\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-25",
+  "id": "agenda",
+  "hook": [
+   "Votre semaine",
+   "entière",
+   "en un coup d’œil"
+  ],
+  "hl": "en un coup d’œil",
+  "title": "Agenda",
+  "sub": "de tout le cabinet",
+  "img": "agenda-all",
+  "scroll": 0.15,
+  "pills": [
+   "Toute la semaine d’un geste",
+   "Chaque dentiste a son agenda",
+   "Rappels WhatsApp intégrés"
+  ],
+  "mood": "energie",
+  "caption": "Votre semaine entière, en un coup d’œil 🗓️\n\nL’agenda de DentaGest DZ affiche tous vos rendez-vous, jour par jour et semaine par semaine. Un patient appelle ? Vous voyez tout de suite le créneau libre.\n\n✅ Chaque dentiste a son agenda, le titulaire voit tout le cabinet\n✅ L’assistante prend les RDV pour toute l’équipe\n✅ Rappel WhatsApp en un clic\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-26",
+  "id": "caisse",
+  "hook": [
+   "Vous savez",
+   "combien vos",
+   "patients vous",
+   "doivent ?"
+  ],
+  "hl": "doivent ?",
+  "title": "La caisse",
+  "sub": "enfin claire",
+  "img": "caisse",
+  "scroll": 0.3,
+  "pills": [
+   "Chaque versement daté",
+   "Les impayés en rouge",
+   "Reçus PDF en un clic"
+  ],
+  "mood": "energie",
+  "caption": "Docteur, vous savez exactement combien vos patients vous doivent ? 💰\n\nDans DentaGest DZ, chaque acte, chaque versement et chaque reste à payer est suivi. Les impayés sortent en rouge, le reçu PDF part en un clic.\n\n✅ Encaissé du mois en un coup d’œil\n✅ Paiements en plusieurs fois\n✅ Plus aucun dinar oublié\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-27",
+  "id": "cabinet",
+  "hook": [
+   "Plusieurs",
+   "dentistes dans",
+   "votre cabinet ?"
+  ],
+  "hl": "dentistes",
+  "title": "Onglet Cabinet",
+  "sub": "tout voir, tout suivre",
+  "img": "cabinet-full",
+  "scroll": 1,
+  "pills": [
+   "Agenda et caisse par dentiste",
+   "Patients traités et revenus",
+   "Le titulaire voit tout"
+  ],
+  "mood": "energie",
+  "boost": true,
+  "caption": "Plusieurs dentistes dans votre cabinet ? 👥\n\nAvec le Cloud du cabinet, chaque confrère a son agenda, sa caisse et ses devis, séparés et chiffrés. Vous, le titulaire, suivez tout dans l’onglet Cabinet : patients traités, revenus, reste à encaisser… par dentiste et par période.\n\n✅ L’assistante gère l’agenda de tous\n✅ Accès réglables pour chaque membre\n✅ Chiffré de bout en bout\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-28",
+  "id": "patient",
+  "hook": [
+   "Tout le dossier",
+   "patient dans",
+   "votre poche"
+  ],
+  "hl": "votre poche",
+  "title": "Dossier patient",
+  "sub": "complet",
+  "img": "patient",
+  "scroll": 0.35,
+  "pills": [
+   "Schéma dentaire",
+   "Alerte allergies et antécédents",
+   "Soins, devis et paiements"
+  ],
+  "mood": "doux",
+  "caption": "Tout le dossier du patient… dans votre poche 🦷\n\nAntécédents, allergies, schéma dentaire, soins réalisés, devis et paiements : une seule fiche, sur votre téléphone, votre tablette ou votre PC.\n\n✅ Alerte automatique (diabète, anticoagulants…)\n✅ Schéma dentaire interactif\n✅ Fonctionne même sans internet\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-29",
+  "id": "studio",
+  "hook": [
+   "Vos avant/après",
+   "méritent mieux",
+   "qu’une photo"
+  ],
+  "hl": "avant/après",
+  "title": "Studio vidéo",
+  "sub": "Signature",
+  "video": true,
+  "pills": [
+   "Reels premium en un clic",
+   "Musique incluse",
+   "Prêts pour Instagram"
+  ],
+  "mood": "elegant",
+  "caption": "Vos avant/après méritent mieux qu’une simple photo 🎬\n\nAjoutez la photo avant et après, choisissez un modèle Signature : DentaGest DZ crée un reel vertical avec musique, prêt à publier sur Instagram.\n\n✅ Sélection précise des dents\n✅ Rendu cinéma, sans montage\n✅ Votre nom et votre cabinet à la fin\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-11-30",
+  "id": "attente",
+  "hook": [
+   "Qui est",
+   "au fauteuil",
+   "en ce moment ?"
+  ],
+  "hl": "au fauteuil",
+  "title": "Salle d’attente",
+  "sub": "en direct",
+  "img": "attente",
+  "scroll": 0.2,
+  "pills": [
+   "Arrivé · au fauteuil · terminé",
+   "Patients sans RDV",
+   "Écran pour la salle d’attente"
+  ],
+  "mood": "doux",
+  "caption": "Qui attend ? Qui est au fauteuil ? Qui arrive ? ⏱️\n\nLa salle d’attente de DentaGest DZ suit votre journée en direct : un geste pour « arrivé », « au fauteuil », « terminé ». Votre assistante et vous voyez la même chose.\n\n✅ Patients sans rendez-vous en un clic\n✅ Temps d’attente moyen\n✅ Affichage pour l’écran de la salle\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-01",
+  "id": "devis",
+  "hook": [
+   "Un devis clair",
+   "= un patient",
+   "qui dit oui"
+  ],
+  "hl": "qui dit oui",
+  "title": "Devis",
+  "sub": "professionnels",
+  "img": "devis",
+  "pills": [
+   "Actes et tarifs pré-remplis",
+   "PDF à votre en-tête",
+   "Accepté → encaissement direct"
+  ],
+  "mood": "elegant",
+  "caption": "Un devis clair, c’est un patient qui dit oui ✍️\n\nActes, dents, tarifs, remise et validité : le devis est prêt en une minute, en PDF à votre en-tête. Le patient accepte ? Les encaissements se créent tout seuls.\n\n✅ Vos tarifs déjà enregistrés\n✅ Suivi des devis en attente\n✅ Plus de calculs à la main\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-02",
+  "id": "sourire",
+  "hook": [
+   "Montrez-lui",
+   "son futur",
+   "sourire"
+  ],
+  "hl": "futur",
+  "title": "Sourire IA",
+  "sub": "avant même de commencer",
+  "wh": true,
+  "whc": 0,
+  "pills": [
+   "Teinte calculée sur ses dents",
+   "Gencives et lèvres intactes",
+   "Le patient voit, le patient accepte"
+  ],
+  "mood": "elegant",
+  "boost": true,
+  "caption": "Montrez à votre patient son futur sourire… avant même de commencer ✨\n\nUne photo, et DentaGest DZ simule le résultat : teinte calculée sur ses propres dents, texture de l’émail préservée, gencives et lèvres intactes. Un argument très fort pour faire accepter un blanchiment ou des facettes.\n\n✅ Résultat réaliste, en quelques secondes\n✅ Avant/après prêt à partager\n✅ Avec l’accord du patient\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-03",
+  "id": "stats",
+  "hook": [
+   "Votre mois",
+   "en un coup",
+   "d’œil"
+  ],
+  "hl": "coup d’œil",
+  "title": "Statistiques",
+  "sub": "de votre cabinet",
+  "img": "stats",
+  "scroll": 0.3,
+  "pills": [
+   "Encaissé, facturé, reste",
+   "Nouveaux patients",
+   "Devis acceptés"
+  ],
+  "mood": "energie",
+  "caption": "Votre mois en un coup d’œil 📊\n\nEncaissé, facturé, reste à encaisser, nouveaux patients, rendez-vous manqués, devis acceptés : DentaGest DZ fait les comptes à votre place.\n\n✅ Par mois ou par année\n✅ Graphiques clairs\n✅ Aucune saisie en plus\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-04",
+  "id": "offline",
+  "hook": [
+   "Pas d’internet",
+   "au cabinet ?",
+   "Aucun problème."
+  ],
+  "hl": "Aucun problème.",
+  "title": "Hors connexion",
+  "sub": "et en sécurité",
+  "img": "params",
+  "pills": [
+   "Fonctionne sans internet",
+   "Vos données sur votre appareil",
+   "Cloud chiffré si vous le voulez"
+  ],
+  "mood": "doux",
+  "caption": "Pas d’internet au cabinet ? Aucun problème 📴\n\nDentaGest DZ fonctionne entièrement hors connexion : agenda, dossiers, ordonnances, caisse. Vos données restent sur votre appareil. Et si vous travaillez à plusieurs, le Cloud du cabinet synchronise tout, chiffré de bout en bout.\n\n✅ Android · iPhone · PC\n✅ Rien ne se perd\n✅ Vous restez propriétaire de vos données\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-05",
+  "id": "assistante",
+  "hook": [
+   "Votre assistante",
+   "gère l’agenda",
+   "de tous"
+  ],
+  "hl": "de tous",
+  "title": "Équipe",
+  "sub": "chacun son accès",
+  "img": "assistant-form",
+  "pills": [
+   "Elle choisit le praticien",
+   "Accès réglés par le titulaire",
+   "Chaque dentiste voit le sien"
+  ],
+  "mood": "energie",
+  "caption": "Votre assistante gère l’agenda de tous les praticiens 🧑‍⚕️\n\nChaque membre a son identifiant. L’assistante réserve pour le bon dentiste, vous décidez si elle voit aussi la caisse ou les ordonnances. Chaque dentiste ne voit que son agenda et sa caisse.\n\n✅ Accès modifiables à tout moment\n✅ Appareil perdu ? Déconnecté à distance\n✅ Historique de qui a fait quoi\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ },
+ {
+  "date": "2026-12-06",
+  "id": "prix",
+  "hook": [
+   "Moins cher",
+   "qu’un",
+   "détartrage"
+  ],
+  "hl": "détartrage",
+  "title": "Un seul prix",
+  "sub": "tout compris",
+  "price": true,
+  "pills": [
+   "7 jours gratuits",
+   "Sans engagement",
+   "Android · iPhone · PC"
+  ],
+  "mood": "energie",
+  "caption": "Votre logiciel de cabinet… moins cher qu’un détartrage 🦷\n\n2 000 DA par mois, tout compris : agenda, rappels WhatsApp, ordonnances, caisse, devis, statistiques, Studio vidéo. Ou 20 000 DA par an (2 mois offerts).\n\n🎁 Essayez 7 jours gratuitement, sans engagement : lien dans la bio"
+ },
+ {
+  "date": "2026-12-06",
+  "id": "guide",
+  "hook": [
+   "Le guide",
+   "existe aussi",
+   "en arabe"
+  ],
+  "hl": "en arabe",
+  "title": "Guide d’utilisation",
+  "sub": "en français et en arabe",
+  "img": "guide",
+  "scroll": 0,
+  "pills": [
+   "13 étapes, 2 minutes",
+   "Français ou arabe",
+   "À revoir dans Paramètres"
+  ],
+  "mood": "doux",
+  "caption": "Nouveau sur DentaGest DZ ? Suivez le guide 🧭\n\nDès votre inscription, un guide en 13 étapes vous montre tout : agenda, rappels WhatsApp, ordonnances, caisse, Studio vidéo, travail en équipe… En français ou en arabe, au choix.\n\nدليل الاستخدام متوفّر دركا بالعربية: 13 خطوة باش تفهم التطبيق كامل في دقيقتين.\n\n✅ S’ouvre dès la première utilisation\n✅ À revoir quand vous voulez : Paramètres → Guide d’utilisation\n\n🎁 7 jours d’essai gratuit : lien dans la bio"
+ }
+]

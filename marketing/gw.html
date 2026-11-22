@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Outfit;font-weight:600;src:url(fonts/Outfit-600-latin.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(fonts/Outfit-700-latin.woff2)}
+@font-face{font-family:Outfit;font-weight:800;src:url(fonts/Outfit-800-latin.woff2)}
+@font-face{font-family:DGSerif;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:DGSerif;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2)}
+@font-face{font-family:Cairo;font-weight:600;src:url(fonts/cairo-arabic-600-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:800;src:url(fonts/cairo-arabic-800-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;background:#0b0b0b;overflow:hidden}
+.s{position:relative;width:1080px;height:1350px;padding:110px 96px;color:#F5EFE6;font-family:Outfit;
+ background:radial-gradient(120% 70% at 85% 0%,#1d1913 0%,#0c0b09 55%,#050505 100%);display:flex;flex-direction:column}
+.s:after{content:"";position:absolute;inset:36px;border:1.5px solid rgba(216,189,134,.22);border-radius:6px;pointer-events:none}
+.brand{position:absolute;top:84px;left:96px;right:96px;display:flex;justify-content:space-between;font:600 24px Outfit;letter-spacing:.34em;color:#D8BD86;text-transform:uppercase}
+.brand .ar{font:700 26px Cairo;letter-spacing:0;color:rgba(245,239,230,.55);text-transform:none}
+.foot{position:absolute;bottom:84px;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:600 24px Outfit;color:rgba(245,239,230,.5)}
+.gold{color:#D8BD86}
+/* cover */
+.badge{align-self:flex-start;margin-top:190px;font:800 30px Outfit;letter-spacing:.22em;text-transform:uppercase;color:#0b0b0b;background:#D8BD86;padding:14px 26px;border-radius:60px}
+.cover h1{font:800 124px/1 Outfit;letter-spacing:-.03em;margin-top:44px}
+.cover .val{font:italic 500 56px DGSerif;color:#D8BD86;margin-top:26px}
+.cover .ar{font:800 64px/1.35 Cairo;direction:rtl;text-align:right;margin-top:60px;color:#F5EFE6}
+.cover .ar span{color:#D8BD86}
+.cover .swipe{margin-top:auto;margin-bottom:60px;font:600 34px Outfit;color:rgba(245,239,230,.75);display:flex;justify-content:space-between}
+.cover .swipe .r{font:700 34px Cairo}
+/* rules */
+.rules .kick{margin-top:190px;font:italic 500 52px DGSerif;color:#D8BD86}
+.rules h2{font:800 92px/1.04 Outfit;letter-spacing:-.02em;margin:14px 0 56px}
+.rules ol{list-style:none;display:grid;gap:30px}
+.rules li{display:flex;gap:30px;align-items:flex-start;font:600 44px/1.3 Outfit}
+.rules li i{flex:none;width:74px;height:74px;border-radius:50%;background:#D8BD86;color:#0b0b0b;font:800 38px Outfit;font-style:normal;display:grid;place-items:center;margin-top:-4px}
+.rules li b{color:#D8BD86;font-weight:700}
+.rules .draw{margin-top:56px;padding:26px 30px;border:1.5px solid rgba(216,189,134,.45);border-radius:22px;font:600 38px/1.35 Outfit}
+.rules .legal{margin-top:auto;margin-bottom:56px;font:600 24px/1.45 Outfit;color:rgba(245,239,230,.5)}
+.rules.ar{direction:rtl;font-family:Cairo}
+.rules.ar .kick{font:700 46px Cairo;font-style:normal;margin-top:160px}
+.rules.ar h2{font:800 84px/1.2 Cairo;letter-spacing:0;margin:6px 0 40px}
+.rules.ar li{font:700 41px/1.5 Cairo}.rules.ar ol{gap:22px}
+.rules.ar li i{font:800 40px Cairo}
+.rules.ar .draw{font:700 35px/1.55 Cairo;margin-top:40px}
+.rules.ar .legal{font:600 24px/1.6 Cairo;margin-bottom:60px}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:Outfit;font-weight:700}
+/* reminder */
+.rem h1{margin-top:260px;font:800 128px/1 Outfit;letter-spacing:-.03em}
+.rem .ar{font:800 96px/1.3 Cairo;direction:rtl;text-align:right;margin-top:40px}
+.rem .when{margin-top:70px;font:italic 500 60px DGSerif;color:#D8BD86}
+.rem .when-ar{font:700 50px Cairo;direction:rtl;text-align:right;color:#D8BD86;margin-top:14px}
+.rem .cta{margin-top:auto;margin-bottom:60px;font:600 34px/1.4 Outfit;color:rgba(245,239,230,.8)}
+</style></head><body><div id="root"></div><script>
+const S={
+cover:`<div class="s cover"><div class="brand"><span>DentaGest DZ</span><span class="ar">جيڤاواي</span></div>
+ <div class="badge">Giveaway</div>
+ <h1>1 an<br>d’abonnement<br><span class="gold">offert</span></h1>
+ <div class="val">Valeur 20 000 DA · tout compris</div>
+ <div class="ar">اربح <span>عام كامل</span><br>في <span class="ltr" style="color:#F5EFE6">DentaGest DZ</span></div>
+ <div class="swipe"><span>Glissez pour participer →</span><span class="r">← كيفاش تشارك</span></div>
+ <div class="foot"><span>@dentagest_dz</span><span>Tirage le 7 décembre</span></div></div>`,
+fr:`<div class="s rules"><div class="brand"><span>DentaGest DZ</span><span>Giveaway</span></div>
+ <div class="kick">Comment participer</div><h2>3 étapes, c’est tout.</h2>
+ <ol><li><i>1</i><span>Abonnez-vous à <b>@dentagest_dz</b></span></li>
+ <li><i>2</i><span>Partagez ce post en <b>story</b> en identifiant <b>@dentagest_dz</b></span></li>
+ <li><i>3</i><span>Identifiez <b>3 confrères</b> dentistes en commentaire</span></li></ol>
+ <div class="draw">Fin le dimanche 6 décembre à 23h59.<br>Tirage au sort le <span class="gold">lundi 7 décembre</span>, résultat annoncé en story.</div>
+ <div class="legal">Ouvert aux chirurgiens-dentistes exerçant en Algérie. Un gagnant, un abonnement d’un an. Ce concours n’est ni organisé ni sponsorisé par Instagram.</div>
+ <div class="foot"><span>@dentagest_dz</span><span>2 / 3</span></div></div>`,
+ar:`<div class="s rules ar"><div class="brand" style="direction:ltr"><span>DentaGest DZ</span><span class="ar">جيڤاواي</span></div>
+ <div class="kick">كيفاش تشارك؟</div><h2>3 خطوات برك.</h2>
+ <ol><li><i>١</i><span>تابع الصفحة <b class="ltr">@dentagest_dz</b></span></li>
+ <li><i>٢</i><span>دير بارطاج لهاد البوست في <b>الستوري</b> تاعك ومونسيوني <b class="ltr">@dentagest_dz</b></span></li>
+ <li><i>٣</i><span>طاغي <b>3 زملاء</b> أطباء أسنان في الكومنتار</span></li></ol>
+ <div class="draw">آخر أجل: الأحد 6 ديسمبر على <span class="ltr">23:59</span>.<br>القرعة نهار <span class="gold">الاثنين 7 ديسمبر</span>، ونعلنو الرابح في الستوري.</div>
+ <div class="legal">مفتوحة لجرّاحي الأسنان اللي يخدمو في الجزائر. رابح واحد، اشتراك عام كامل. هاد المسابقة ماشي منظّمة ولا مدعومة من طرف إنستغرام.</div>
+ <div class="foot" style="direction:ltr"><span>@dentagest_dz</span><span>3 / 3</span></div></div>`,
+rem:`<div class="s rem"><div class="brand"><span>DentaGest DZ</span><span class="ar">جيڤاواي</span></div>
+ <h1>Derniers<br><span class="gold">jours !</span></h1>
+ <div class="ar">آخر أيام للمشاركة!</div>
+ <div class="when">1 an d’abonnement à gagner · tirage lundi 7 décembre</div>
+ <div class="when-ar">القرعة نهار الاثنين 7 ديسمبر</div>
+ <div class="cta">Abonnez-vous · partagez en story · identifiez 3 confrères<br>Tous les détails dans le post épinglé</div>
+ <div class="foot"><span>@dentagest_dz</span><span>Fin le 6 décembre, 23h59</span></div></div>`};
+window.show=k=>{document.getElementById('root').innerHTML=S[k];return document.fonts.ready};
+</script></body></html>
