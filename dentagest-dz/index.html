@@ -484,6 +484,8 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-l{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .mp-l span{color:var(--muted)}
 .mp-who{font-weight:700;color:var(--tx,inherit)}
+.mp-share{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.mp-share i{display:block;height:100%;background:var(--accent,#0B7A6A);border-radius:3px}
+.mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 </head>
 <body>
@@ -4529,39 +4531,78 @@ vAgenda=mpScoped(vAgenda);vCaisse=mpScoped(vCaisse);vStats=mpScoped(vStats);
  openForm=function(title,fields,cb){
   if(ctx&&mp.canPick()&&/rendez-vous|paiement|encaissement/i.test(title))fields=[{k:'pr',l:'Praticien',t:'select',v:ctx.pr||mp.defPr(),o:mp.opts(),req:1,full:1},...fields];
   return _of.call(this,title,fields,cb)}}
-/* onglet Cabinet (titulaire) : remplace « Sourire IA » dans la barre du bas, Sourire IA reste dans le Studio */
+/* onglet Cabinet : remplace « Sourire IA » dans la barre du bas pour le titulaire (et sur un appareil sans cloud).
+   Sourire IA reste accessible depuis le Studio. Les dentistes collaborateurs et l'équipe gardent Sourire IA. */
 function mpNav(){
  const i=NAV.findIndex(n=>n[0]==='cabinet');if(i>=0)NAV.splice(i,1);
- if(!(mp.on()&&mp.owner()))return;
+ {const s=NAV.findIndex(n=>n[0]==='sourire');if(s>=0)NAV[s]=[NAV[s][0],NAV[s][1]]}
+ if(Cloud.on()&&!Cloud.isOwner())return;
  const s=NAV.findIndex(n=>n[0]==='sourire'),e=['cabinet','Cabinet'];
  if(s>=0){NAV[s]=[NAV[s][0],NAV[s][1],1];NAV.splice(s,0,e)}else NAV.push(e);
 }
+mpNav();
+/* période du rapport */
+const CAB_P=[['jour','Aujourd’hui'],['semaine','7 jours'],['mois','Ce mois'],['annee','Cette année']];
+function cabRange(){const t=today(),p=ui.cabP||'mois';
+ if(p==='jour')return [t,t];if(p==='semaine')return [addDays(t,-6),t];if(p==='annee')return [t.slice(0,4)+'-01-01',t];return [t.slice(0,7)+'-01',t]}
+const cabPrs=()=>mp.on()?Cloud.prs().slice().sort((a,b)=>(b.id===mp.me())-(a.id===mp.me())||(b.owner-a.owner)):[{id:mp.me()||'',name:S.config.praticien||'Vous',owner:true}];
+const cabMine=id=>x=>!mp.on()||mp.prOf(x)===id;
+/* activité d'un praticien sur la période */
 function mpStats(id){
- const t=today(),m=t.slice(0,7),mine=x=>mp.prOf(x)===id;
- const rd=S.rdv.filter(r=>mine(r)&&r.date===t).sort(byTime),pay=S.paiements.filter(mine);
- const enc=pay.reduce((s,x)=>s+vers(x).filter(v=>String(v.date||'').slice(0,7)===m).reduce((a,v)=>a+(Number(v.montant)||0),0),0);
- return {rd,next:rd.find(r=>r.heure>=new Date().toTimeString().slice(0,5)&&r.statut!=='fini'),salle:rd.filter(r=>r.statut==='salle').length,fauteuil:rd.filter(r=>r.statut==='fauteuil').length,
-  enc,du:pay.reduce((s,x)=>s+reste(x),0),devis:S.devis.filter(v=>mine(v)&&v.statut==='attente').length,mois:S.rdv.filter(r=>mine(r)&&String(r.date).slice(0,7)===m).length};
+ const [a,b]=cabRange(),t=today(),mine=cabMine(id),inR=d=>d>=a&&d<=b;
+ const rdv=S.rdv.filter(mine),pay=S.paiements.filter(mine),dv=S.devis.filter(mine);
+ const rp=rdv.filter(r=>inR(r.date)),done=rp.filter(r=>r.statut==='termine'),abs=rp.filter(r=>r.statut==='absent');
+ const today_=rdv.filter(r=>r.date===t).sort(byTime),now=new Date().toTimeString().slice(0,5);
+ const billed=pay.filter(x=>inR(x.date));
+ const enc=pay.reduce((s,x)=>s+vers(x).filter(v=>inR(v.date)).reduce((q,v)=>q+(Number(v.montant)||0),0),0);
+ const acts={};billed.forEach(x=>{const k=String(x.acte||'Acte').replace(/^Dent \d+ · /,'').trim();acts[k]=(acts[k]||0)+1});
+ const dvR=dv.filter(v=>inR(v.date));
+ return {rdv:rp.length,done:done.length,abs:abs.length,treated:new Set(done.map(r=>r.patientId)).size,doneList:done.sort((x,y)=>(y.date+y.heure).localeCompare(x.date+x.heure)),
+  enc,billed:billed.reduce((s,x)=>s+(Number(x.montant)||0),0),billedList:billed.sort((x,y)=>String(y.date).localeCompare(String(x.date))),du:pay.reduce((s,x)=>s+reste(x),0),
+  acts:Object.entries(acts).sort((x,y)=>y[1]-x[1]).slice(0,3),devis:dvR.length,devisOk:dvR.filter(v=>v.statut==='accepte').length,devisWait:dv.filter(v=>v.statut==='attente').length,
+  rd:today_,salle:today_.filter(r=>r.statut==='salle').length,fauteuil:today_.filter(r=>r.statut==='fauteuil').length,
+  next:today_.find(r=>r.heure>=now&&!['termine','absent'].includes(r.statut))};
 }
-function mpTeaser(){const ps=Cloud.prs(),tot=ps.reduce((s,p)=>s+mpStats(p.id).rd.length,0);
+function mpTeaser(){const ps=cabPrs(),tot=ps.reduce((s,p)=>s+S.rdv.filter(r=>cabMine(p.id)(r)&&r.date===today()).length,0);
  return '<a class="card attlink" href="#cabinet"><span><b>Vue du cabinet · '+ps.length+' praticiens</b><small>'+tot+' rendez-vous aujourd’hui pour tout le cabinet</small></span>'+ic('next')+'</a>'}
+const cabPct=(v,t)=>t>0?Math.round(v*100/t):0;
 function vCabinet(){
- if(!(mp.on()&&mp.owner()))return '<div class="empty">Réservé au titulaire du cabinet.</div>';
- const t=today(),ps=Cloud.prs().slice().sort((a,b)=>(b.id===mp.me())-(a.id===mp.me())),all=ps.map(p=>({p,s:mpStats(p.id)}));
- const sum=k=>all.reduce((s,x)=>s+x.s[k],0);
- let h='<div class="head"><div><h1>Cabinet</h1><p>'+longDate(t)+' · '+ps.length+' praticiens</p></div><div class="row"><button class="btn" data-a="cl-team">'+ic('patients')+'Équipe et accès</button></div></div>';
- h+='<div class="kpis"><div class="kpi"><span>Rendez-vous aujourd’hui</span><b class="num">'+all.reduce((s,x)=>s+x.s.rd.length,0)+'</b></div><div class="kpi"><span>En salle d’attente</span><b class="num">'+sum('salle')+'</b></div><div class="kpi"><span>Encaissé en '+MOIS[Number(t.slice(5,7))-1]+'</span><b class="num">'+da(sum('enc'))+'</b></div><div class="kpi"><span>Reste à encaisser</span><b class="num">'+da(sum('du'))+'</b></div></div>';
- h+='<div class="mp-grid">'+all.map(({p,s})=>'<div class="card mp-card"><div class="mp-h"><b>'+esc(p.id===mp.me()?'Vous':p.name)+'</b>'+(p.owner?'<span class="pill ok">Titulaire</span>':'<span class="pill plain">Dentiste</span>')+'</div>'+
-  '<div class="mp-k"><span><b class="num">'+s.rd.length+'</b>rdv aujourd’hui</span><span><b class="num">'+s.salle+'</b>en salle</span><span><b class="num">'+s.fauteuil+'</b>au fauteuil</span></div>'+
-  '<div class="mp-l"><span>Prochain patient</span><b>'+(s.next?esc(s.next.heure+' · '+pname(pat(s.next.patientId))):'—')+'</b></div>'+
-  '<div class="mp-l"><span>Encaissé ce mois</span><b>'+da(s.enc)+'</b></div><div class="mp-l"><span>Reste à encaisser</span><b>'+da(s.du)+'</b></div><div class="mp-l"><span>Devis en attente</span><b>'+s.devis+'</b></div><div class="mp-l"><span>Rendez-vous ce mois</span><b>'+s.mois+'</b></div>'+
-  '<div class="row"><button class="btn sm" data-a="mp-go" data-id="'+p.id+'" data-k="agenda">'+ic('agenda')+'Agenda</button><button class="btn sm" data-a="mp-go" data-id="'+p.id+'" data-k="caisse">Caisse</button></div></div>').join('')+'</div>';
+ if(Cloud.on()&&!Cloud.isOwner())return '<div class="empty">Réservé au titulaire du cabinet.</div>';
+ const p=ui.cabP||'mois',[a,b]=cabRange(),ps=cabPrs(),all=ps.map(x=>({p:x,s:mpStats(x.id)})),sum=k=>all.reduce((s,x)=>s+x.s[k],0),multi=mp.on();
+ const lab=(CAB_P.find(x=>x[0]===p)||CAB_P[2])[1],per=a===b?longDate(a):'du '+fr(a)+' au '+fr(b);
+ let h='<div class="head"><div><h1>Cabinet</h1><p>'+esc(per)+(multi?' · '+ps.length+' praticiens':'')+'</p></div>'+(Cloud.on()?'<div class="row"><button class="btn" data-a="cl-team">'+ic('patients')+'Équipe et accès</button></div>':'')+'</div>';
+ h+='<div class="chips mp-bar">'+CAB_P.map(([k,l])=>'<button data-a="cab-p" data-k="'+k+'" class="'+(p===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+ h+='<div class="kpis"><div class="kpi"><span>Patients traités</span><b class="num">'+sum('treated')+'</b></div><div class="kpi"><span>Encaissé · '+esc(lab.toLowerCase())+'</span><b class="num">'+da(sum('enc'))+'</b></div>'+
+  '<div class="kpi"><span>Rendez-vous terminés</span><b class="num">'+sum('done')+' <small style="font-size:13px;color:var(--muted)">/ '+sum('rdv')+'</small></b></div><div class="kpi"><span>Reste à encaisser</span><b class="num">'+da(sum('du'))+'</b></div></div>';
+ if(!Cloud.on())h+='<div class="card"><h2>Plusieurs dentistes dans votre cabinet ?</h2><p style="margin:0 0 12px;color:var(--muted)">Activez le cloud du cabinet et ajoutez vos collaborateurs : chacun a son agenda et sa caisse, et vous suivez ici l’activité et les revenus de chaque dentiste.</p><button class="btn pri" data-a="cl-open">Activer le cloud du cabinet</button></div>';
+ else if(!multi)h+='<div class="card"><h2>Ajoutez vos dentistes</h2><p style="margin:0 0 12px;color:var(--muted)">Créez un compte « Dentiste collaborateur » pour chaque confrère : vous verrez ici ses patients traités, ses rendez-vous et ses revenus.</p><button class="btn pri" data-a="cl-mem-add">'+ic('plus')+'Ajouter un dentiste</button></div>';
+ const tot=sum('enc');
+ h+='<div class="mp-grid">'+all.map(({p:x,s})=>'<div class="card mp-card"><div class="mp-h"><b>'+esc(x.id===mp.me()||!multi?'Vous':x.name)+'</b>'+(x.owner?'<span class="pill ok">Titulaire</span>':'<span class="pill plain">Dentiste</span>')+'</div>'+
+  (multi?'<div class="mp-share"><i style="width:'+cabPct(s.enc,tot)+'%"></i></div><small class="mp-sub">'+cabPct(s.enc,tot)+' % des encaissements du cabinet</small>':'')+
+  '<div class="mp-k"><span><b class="num">'+s.treated+'</b>patients traités</span><span><b class="num">'+s.done+'</b>rdv terminés</span><span><b class="num">'+s.abs+'</b>absents</span></div>'+
+  '<div class="mp-l"><span>Encaissé</span><b>'+da(s.enc)+'</b></div><div class="mp-l"><span>Actes facturés</span><b>'+da(s.billed)+'</b></div><div class="mp-l"><span>Reste à encaisser</span><b>'+da(s.du)+'</b></div>'+
+  '<div class="mp-l"><span>Devis</span><b>'+s.devis+(s.devisOk?' · '+s.devisOk+' accepté'+(s.devisOk>1?'s':''):'')+(s.devisWait?' · '+s.devisWait+' en attente':'')+'</b></div>'+
+  '<div class="mp-l"><span>Actes les plus fréquents</span><b>'+(s.acts.length?esc(s.acts.map(([k,n])=>k+' ('+n+')').join(', ')):'—')+'</b></div>'+
+  '<div class="mp-l"><span>Aujourd’hui</span><b>'+s.rd.length+' rdv'+(s.salle?' · '+s.salle+' en salle':'')+(s.fauteuil?' · '+s.fauteuil+' au fauteuil':'')+(s.next?' · prochain '+esc(s.next.heure):'')+'</b></div>'+
+  '<div class="row"><button class="btn sm pri" data-a="cab-detail" data-id="'+x.id+'">Détails</button>'+(multi?'<button class="btn sm" data-a="mp-go" data-id="'+x.id+'" data-k="agenda">'+ic('agenda')+'Agenda</button><button class="btn sm" data-a="mp-go" data-id="'+x.id+'" data-k="caisse">Caisse</button>':'')+'</div></div>').join('')+'</div>';
  return h;
+}
+/* détail d'un praticien : patients traités et encaissements de la période */
+function cabDetail(id){
+ const x=cabPrs().find(p=>p.id===id)||{name:'Praticien'},s=mpStats(id),[a,b]=cabRange(),nm=x.id===mp.me()||!mp.on()?'Votre activité':x.name;
+ const row=(l,r,m)=>'<div class="mp-l"><span>'+l+'</span><b>'+r+'</b></div>'+(m?'<small class="mp-sub" style="margin:-4px 0 6px;display:block">'+m+'</small>':'');
+ const body='<p style="margin:0 0 10px;color:var(--muted)">'+(a===b?longDate(a):'Du '+fr(a)+' au '+fr(b))+'</p>'+
+  '<div class="mp-k" style="margin-bottom:12px"><span><b class="num">'+s.treated+'</b>patients traités</span><span><b class="num">'+da(s.enc).replace(' DA','')+'</b>DA encaissés</span><span><b class="num">'+s.rdv+'</b>rendez-vous</span></div>'+
+  '<p class="lbl" style="margin:6px 0">Patients traités ('+s.doneList.length+' séances)</p>'+(s.doneList.slice(0,40).map(r=>row(esc(fr(r.date)+' · '+r.heure),esc(pname(pat(r.patientId))),esc(r.motif||''))).join('')||'<div class="empty">Aucune séance terminée sur la période.</div>')+
+  '<p class="lbl" style="margin:14px 0 6px">Actes facturés ('+s.billedList.length+')</p>'+(s.billedList.slice(0,40).map(p=>row(esc(fr(p.date)+' · '+pname(pat(p.patientId))),da(p.montant),esc(p.acte||'')+(reste(p)>0?' · reste '+da(reste(p)):' · réglé'))).join('')||'<div class="empty">Aucun acte facturé sur la période.</div>');
+ sheet(nm,body,'<button class="btn pri" data-a="close">Fermer</button>');
 }
 /* vue « Tous les praticiens » : chaque rendez-vous indique son praticien */
 {const _rr=rdvRow;rdvRow=function(r){const h=_rr.apply(this,arguments);if(!mp.on()||mp.dentist()||mp.sel())return h;const i=h.indexOf('<small>');return i<0?h:h.slice(0,i+7)+'<span class="mp-who">'+esc(mp.short(mp.prOf(r)))+'</span> · '+h.slice(i+7)}}
 Object.assign(A,{
  'mp-pr'(d){ui.pr=d.id;render()},
+ 'cab-p'(d){ui.cabP=d.k;render()},
+ 'cab-detail'(d){cabDetail(d.id)},
  'mp-go'(d){ui.pr=d.id;location.hash=d.k}
 });
 
