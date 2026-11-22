@@ -2605,6 +2605,112 @@ const MO_TPL=[
 ];
 RL_TPL.splice(SG_TPL.length,0,...MO_TPL);
 
+/* ---------- Collection Motion · vague 2 : mouvements de caméra, morphing, portrait vivant, analyse, glitch, rythme, tuiles ---------- */
+/* image plein cadre dans un tampon (pour découper, onduler ou retourner sans redessiner la photo à chaque bande) */
+function moFrameBuf(key,img,R,v,flt){const c=sgBuf(key,1080,1920),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.fillStyle='#000';x.fillRect(0,0,1080,1920);moDraw(x,img,R,v,1,flt);return c}
+/* ondulation horizontale par bandes (effet « liquide ») */
+function moWave(ctx,buf,amp,t,al){if(al<=0)return;ctx.save();ctx.globalAlpha=rlC(al);if(amp<0.5){ctx.drawImage(buf,0,0);ctx.restore();return}const st=12;for(let y=0;y<1920;y+=st){const dx=amp*Math.sin(y/70+t*7)+amp*0.4*Math.sin(y/23-t*4);ctx.drawImage(buf,0,y,1080,st,dx,y,1080,st)}ctx.restore()}
+/* points de contour pour le maillage « analyse » (calculés une fois par paire de photos) */
+function moLandmarks(R){if(R.moLm)return R.moLm;const E=rlExtras(R),c=E.edge,x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,k=R.w/W,b=R.tb,pad=(b.x1-b.x0)*0.25,pts=[];
+ const x0=Math.max(0,(b.x0-pad)/k|0),x1=Math.min(W-1,(b.x1+pad)/k|0),y0=Math.max(0,(b.y0-pad*1.4)/k|0),y1=Math.min(H-1,(b.y1+pad*1.2)/k|0);
+ for(let i=0;i<4000&&pts.length<70;i++){const px=x0+Math.floor(rgRnd(i*1.7)*(x1-x0)),py=y0+Math.floor(rgRnd(i*2.3+5)*(y1-y0));if(d[(py*W+px)*4+3]>150&&pts.every(q=>Math.hypot(q[0]-px*k,q[1]-py*k)>(b.x1-b.x0)*0.06))pts.push([px*k,py*k])}
+ const lines=[];pts.forEach((p,i)=>{const n=pts.map((q,j)=>[j,Math.hypot(q[0]-p[0],q[1]-p[1])]).filter(z=>z[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,2);n.forEach(([j])=>{if(j>i)lines.push([i,j])})});
+ return R.moLm={pts,lines}}
+
+const MO_TPL2=[
+ /* inclus : plongée continue du visage vers les dents, flash, retour sur le visage après */
+ {id:'mo-plongee',nom:'Plongée',dur:10,check:4.4,mo:1,portrait:1,cues:{drop:3.7,hits:[0.5,7.4]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,W=moView(R,'face'),M=moZ(R,moView(R,'mouth'),1.5);
+  const v=t<1?moZ(R,W,1+0.02*t):t<3.7?moMix(R,moZ(R,W,1.02),M,rlS(seg(1,3.7))):t<5?moZ(R,M,1+0.03*seg(3.7,5)):t<7.4?moMix(R,moZ(R,M,1.03),W,rlS(seg(5,7.4))):moZ(R,W,1+0.04*seg(7.4,10));
+  const dive=t>1&&t<3.7?Math.sin(Math.PI*seg(1,3.7)):t>5&&t<7.4?Math.sin(Math.PI*seg(5,7.4)):0;
+  moDraw(ctx,t<3.85?B:A,R,v,1,dive>0.15?'blur('+(dive*6).toFixed(1)+'px)':null);
+  moFlash(ctx,0.95*Math.sin(Math.PI*seg(3.6,4.15)));
+  if(t>4&&t<5.2)moShine(ctx,R,v,seg(4.1,5.1),1);
+  if(t>7.4){const c=moScr(R,v,R.tcx,R.tcy);rlSparkles(ctx,c[0],c[1],300,t,16)}
+  rlTag(ctx,'AVANT',540,250,seg(0.3,0.9)*(1-seg(2.8,3.3)),'center',46);rlTag(ctx,'APRÈS',540,250,seg(4.2,4.8),'center',48);
+  rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}},
+ /* inclus : écran partagé vivant, les deux moitiés glissent en sens opposé puis l'après prend tout l'écran */
+ {id:'mo-duo',nom:'Duo vivant',dur:10,check:3.4,mo:1,cues:{drop:6.2,hits:[0.4,6.2]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,tw=moTW(R),sc=1080/(tw*1.15),pan=tw*0.12*Math.sin(t*0.8),m=rlS(seg(6.2,7.4)),sx=rlL(540,0,m),a1=rlO(seg(0,0.8));
+  ctx.save();ctx.translate(0,-(1-a1)*400);moBox(ctx,B,R,{x:0,y:0,w:Math.max(1,sx-4),h:1920},R.tcx-tw*0.22,R.tcy-pan,sc,1,'saturate(.75)');ctx.restore();
+  ctx.save();ctx.translate(0,(1-a1)*400);moBox(ctx,A,R,{x:sx+4*(1-m),y:0,w:1080-sx-4*(1-m),h:1920},m>0.5?R.tcx:R.tcx+tw*0.22*(1-m),R.tcy+pan*(1-m),sc*(1+0.04*m));ctx.restore();
+  if(m<1){ctx.fillStyle='#fff';ctx.fillRect(sx-4,0,8,1920)}
+  rlLabel(ctx,'AVANT',sx/2,1600,a1*(1-m*2));rlLabel(ctx,'APRÈS',sx+(1080-sx)/2,1600,a1,1);
+  if(t>7.4){const c=[540,960];rlSparkles(ctx,c[0],c[1],320,t,17)}
+  rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}},
+
+ /* Premium : métamorphose « liquide » de l'avant vers l'après */
+ {id:'mo-metamorphose',nom:'Métamorphose',dur:10,check:4.3,mo:1,premium:1,cues:{drop:2.6,hits:[0.4,6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,v=moZ(R,moView(R,'arch'),1.03+0.07*rlS(t/10)),p=rlS(seg(2.6,6)),amp=Math.sin(Math.PI*p)*26;
+  const bB=moFrameBuf('mw1',B,R,v);moWave(ctx,bB,amp,t,1);if(p>0){const bA=moFrameBuf('mw2',A,R,v);moWave(ctx,bA,amp,t+0.5,p)}
+  const c=moScr(R,v,R.tcx,R.tcy),g=Math.sin(Math.PI*p);if(g>0.01){ctx.save();ctx.globalCompositeOperation='lighter';const r=rlL(120,900,p),gr=ctx.createRadialGradient(c[0],c[1],r*0.6,c[0],c[1],r);gr.addColorStop(0,'rgba(160,230,255,0)');gr.addColorStop(0.8,'rgba(160,230,255,'+(0.35*g)+')');gr.addColorStop(1,'rgba(160,230,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1080,1920);ctx.restore()}
+  moShine(ctx,R,v,seg(6.2,7.6),1);if(t>6)rlSparkles(ctx,c[0],c[1],320,t,18,'#e8fbff');
+  rlTag(ctx,'AVANT',540,250,seg(0.3,0.9)*(1-seg(2.4,2.9)),'center',46);sgCap(ctx,'MÉTAMORPHOSE',540,250,seg(2.8,3.4)*(1-seg(5.4,5.9)),'center',{size:30,ls:14,rule:0,ink:'#bfefff'});rlTag(ctx,'APRÈS',540,250,seg(6,6.6),'center',48);
+  rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}},
+ /* Premium : portrait vivant en 2,5D (arrière-plan flou qui bouge plus que le visage) */
+ {id:'mo-vivant',nom:'Portrait vivant',dur:10,check:6.6,mo:1,premium:1,portrait:1,cues:{drop:4.6,hits:[0.5,4.6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),E=rlExtras(R),B=R.hb||R.before,A=R.ha||R.after,aft=t>=4.6,W=moView(R,'face'),fc=moFaceC(R);
+  const ox=Math.sin(t*0.7)*1,oy=Math.cos(t*0.55)*1,z=1+0.06*rlS(t/10);
+  /* arrière-plan : grande amplitude */
+  moDraw(ctx,aft?E.blurA:E.blurB,R,moZ(R,W,z*1.18,ox*fc[2]*0.06,oy*fc[2]*0.04),1,'brightness(.8)');
+  /* visage net, masque adouci, petite amplitude */
+  const v=moZ(R,W,z*1.04,-ox*fc[2]*0.015,-oy*fc[2]*0.01),f=moScr(R,v,fc[0],fc[1]),rad=Math.max(330,fc[2]*v.sc*0.95);
+  const c=sgBuf('mv',1080,1920),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,1080,1920);moDraw(x,aft?A:B,R,v);x.globalCompositeOperation='destination-in';
+  const g=x.createRadialGradient(f[0],f[1]+rad*0.1,rad*0.55,f[0],f[1]+rad*0.1,rad*1.25);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.globalCompositeOperation='source-over';
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=60;ctx.drawImage(c,0,0);ctx.restore();
+  /* reflet de lumière qui traverse au changement */
+  if(t>3.8&&t<5.6){const sp=seg(3.8,5.6),xx=rlL(-500,1600,sp);ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createLinearGradient(xx-260,0,xx+260,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(0.5,'rgba(255,255,255,.6)');gg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gg;ctx.translate(540,960);ctx.rotate(0.35);ctx.translate(-540,-960);ctx.fillRect(xx-260,-400,520,2800);ctx.restore()}
+  moFlash(ctx,0.6*Math.sin(Math.PI*seg(4.4,4.9)));
+  if(aft){moShine(ctx,R,v,seg(5.2,6.6),1);const m=moScr(R,v,R.tcx,R.tcy);rlSparkles(ctx,m[0],m[1],260,t,19)}
+  rlTag(ctx,'AVANT',540,250,seg(0.3,0.9)*(1-seg(3.8,4.3)),'center',46);rlTag(ctx,'APRÈS',540,250,seg(4.9,5.5),'center',48);
+  rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}},
+ /* Premium : analyse façon IA (maillage de points, barres de progression), puis révélation */
+ {id:'mo-analyse',nom:'Analyse IA',dur:11,check:3.4,mo:1,premium:1,cues:{drop:6,hits:[0.4,2,6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#02060c');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,v=moZ(R,moView(R,'arch'),1.02+0.06*rlS(t/11)),L=moLandmarks(R),sp=rlS(seg(6,7.6)),by=rlL(-20,1940,sp);
+  moDraw(ctx,B,R,v,1,t<6?'brightness(.55) saturate(.6)':null);
+  if(by>0){ctx.save();ctx.beginPath();ctx.rect(0,0,1080,by);ctx.clip();moDraw(ctx,A,R,v);ctx.restore();if(sp<1)rlGlowLine(ctx,0,by,1080,by,'#6cf0ff',5,1)}
+  const ma=seg(1,1.6)*(1-seg(6.6,7.4));
+  if(ma>0&&!R.noTeeth){const P=L.pts.map(q=>moScr(R,v,q[0],q[1])),np=Math.ceil(P.length*seg(1.2,3.6));ctx.save();ctx.globalAlpha=ma;ctx.strokeStyle='rgba(108,240,255,.45)';ctx.lineWidth=1.6;
+   L.lines.forEach(([i,j])=>{if(i<np&&j<np){ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[j][0],P[j][1]);ctx.stroke()}});
+   ctx.fillStyle='#bff8ff';ctx.shadowColor='#6cf0ff';ctx.shadowBlur=10;P.slice(0,np).forEach((q,i)=>{ctx.beginPath();ctx.arc(q[0],q[1],3.5+1.5*Math.sin(t*6+i),0,7);ctx.fill()});ctx.restore();
+   const c=moScr(R,v,R.tcx,R.tcy),bw=Math.max(300,moTW(R)*v.sc*(v.ang?0.5:1.1)),bh=Math.max(220,moTH(R,v)*(v.ang?2.6:1.5)),k=rlO(seg(1.4,2));ctx.save();ctx.globalAlpha=ma*k;ctx.strokeStyle='#6cf0ff';ctx.lineWidth=4;ctx.shadowColor='#6cf0ff';ctx.shadowBlur=14;
+   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const x=c[0]+sx*bw/2,y=c[1]+sy*bh/2;ctx.beginPath();ctx.moveTo(x,y-sy*44);ctx.lineTo(x,y);ctx.lineTo(x-sx*44,y);ctx.stroke()});ctx.restore()}
+  if(t<6.6){const txt='ANALYSE DU SOURIRE · IA',n=Math.ceil(txt.length*seg(0.4,1.5)),al=1-seg(6.2,6.6);rlTag(ctx,txt.slice(0,n)+(Math.floor(t*4)%2?'_':''),70,230,al,'left',34);
+   const rows=[['Forme des dents',2,3.4],['Alignement',2.6,4.2],['Teinte',3.2,4.8],['Simulation du résultat',3.8,5.8]];
+   ctx.save();ctx.globalAlpha=al;rows.forEach(([lab,a,b],i)=>{const y=1440+i*86,q=rlS(seg(a,b)),k=seg(a-0.3,a);if(k<=0)return;ctx.globalAlpha=al*k;ctx.font='600 30px Outfit,Arial,sans-serif';ctx.fillStyle='#e8fbff';ctx.textAlign='left';ctx.fillText(lab,80,y);ctx.textAlign='right';ctx.fillText(q>=1?'✓':Math.round(q*100)+' %',1000,y);
+    ctx.fillStyle='rgba(108,240,255,.18)';rlRR(ctx,80,y+16,920,8,4);ctx.fill();ctx.fillStyle='#6cf0ff';ctx.shadowColor='#6cf0ff';ctx.shadowBlur=12;rlRR(ctx,80,y+16,Math.max(8,920*q),8,4);ctx.fill();ctx.shadowBlur=0});ctx.restore()}
+  if(t>7.6){moShine(ctx,R,v,seg(7.6,9),1);const c=moScr(R,v,R.tcx,R.tcy);rlSparkles(ctx,c[0],c[1],300,t,20,'#e8fbff');rlTag(ctx,'RÉSULTAT',540,250,seg(7.6,8.2),'center',48)}
+  rlChrome(ctx,{...o,titre:t>7.6?o.titre:'',nom:t>7?o.nom:''},t,11);rlFade(ctx,t,11)}},
+ /* Premium : glitch numérique qui « casse » l'avant et fait apparaître l'après */
+ {id:'mo-glitch',nom:'Glitch',dur:9,check:4.1,mo:1,premium:1,cues:{drop:4,hits:[1.2,2.6,4]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,v=moZ(R,moView(R,'arch'),1.03+0.05*rlS(t/9)),f=Math.floor(t*14);
+  const burst=[[1.1,1.35],[2.5,2.8],[3.6,4.35],[5.2,5.4]].reduce((m,[a,b])=>Math.max(m,t>=a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0),0),aft=t>=4||(t>=3.6&&rgRnd(f*3)>0.5);
+  const buf=moFrameBuf('mg',aft?A:B,R,v,aft?null:'saturate(.8)');ctx.drawImage(buf,0,0);
+  if(burst>0){const n=6+Math.round(14*burst);for(let i=0;i<n;i++){const y=Math.floor(rgRnd(f*7+i)*1900),h=8+Math.floor(rgRnd(f*11+i)*120*burst),dx=(rgRnd(f*13+i)-0.5)*240*burst;ctx.drawImage(buf,0,y,1080,h,dx,y,1080,h)}
+   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=0.55*burst;ctx.drawImage(buf,14*burst,0);ctx.fillStyle='rgba(255,0,90,.5)';ctx.globalCompositeOperation='multiply';ctx.fillRect(0,0,1080,1920);ctx.restore();
+   ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<4;i++){ctx.globalAlpha=0.25*burst;ctx.fillStyle=i%2?'#00f0ff':'#ff2bd6';ctx.fillRect(0,rgRnd(f*5+i)*1920,1080,4+rgRnd(f+i)*18)}ctx.restore()}
+  ctx.save();ctx.globalAlpha=0.08;ctx.fillStyle='#000';for(let y=(t*60)%6;y<1920;y+=6)ctx.fillRect(0,y,1080,2);ctx.restore();
+  if(t>5.6){const c=moScr(R,v,R.tcx,R.tcy);moShine(ctx,R,v,seg(5.6,7),1);rlSparkles(ctx,c[0],c[1],300,t,21)}
+  const lab=aft?'APRÈS':'AVANT',la=aft?seg(4.4,4.8):seg(0.2,0.6)*(1-seg(3.5,3.7));if(la>0){const jx=burst>0?(rgRnd(f)-0.5)*30:0;ctx.save();ctx.globalCompositeOperation='lighter';rlTag(ctx,lab,540+jx+4,250,la*0.6,'center',52);ctx.restore();rlTag(ctx,lab,540-jx,250,la,'center',52)}
+  rlChrome(ctx,o,t,9);rlFade(ctx,t,9)}},
+ /* Premium : coupes rythmées qui accélèrent, avant / après en alternance, puis pause sur l'après */
+ {id:'mo-rythme',nom:'Rythme',dur:9,check:5.6,mo:1,premium:1,cues:{drop:4.3,hits:[1,1.8,2.45,2.95,3.35,3.65,3.9,4.1]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,cuts=[1,1.8,2.45,2.95,3.35,3.65,3.9,4.1,4.3];let n=0,lc=0;for(const c of cuts)if(t>=c){n++;lc=c}
+  const aft=n%2===1||t>=4.3,punch=n?1+0.12*(1-rlO((t-lc)/0.3)):1,views=['arch','face','mouth'],V=moView(R,t>=4.3?'arch':views[n%3]),v=moZ(R,V,punch*(t>=4.3?1+0.06*seg(4.3,9):1)*(1+0.03*n));
+  moDraw(ctx,aft?A:B,R,v);if(n&&t<4.5)moFlash(ctx,0.5*(1-rlC((t-lc)/0.12)));
+  if(t<4.3){rlTag(ctx,aft?'APRÈS':'AVANT',540,250,1,'center',56)}else{rlTag(ctx,'APRÈS',540,250,seg(4.4,4.9),'center',48);moShine(ctx,R,v,seg(4.8,6.2),1);const c=moScr(R,v,R.tcx,R.tcy);rlSparkles(ctx,c[0],c[1],300,t,22)}
+  rlChrome(ctx,o,t,9);rlFade(ctx,t,9)}},
+ /* Premium : mosaïque de tuiles qui se retournent une à une */
+ {id:'mo-tuiles',nom:'Tuiles',dur:10,check:4.3,mo:1,premium:1,cues:{drop:2.6,hits:[0.4,6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const seg=(a,b)=>rlC((t-a)/(b-a)),B=R.hb||R.before,A=R.ha||R.after,v=moZ(R,moView(R,'arch'),1.03+0.05*rlS(t/10)),bB=moFrameBuf('mt1',B,R,v),bA=moFrameBuf('mt2',A,R,v),nx=4,ny=7,tw=1080/nx,th=1920/ny,gap=rlL(0,8,Math.sin(Math.PI*seg(2.4,6.2)));
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const d=(i+j)/(nx+ny-2),p=rlS(seg(2.6+d*2.4,3.4+d*2.4)),s=Math.abs(Math.cos(Math.PI*p)),img=p<0.5?bB:bA,x=i*tw,y=j*th;
+   ctx.save();ctx.translate(x+tw/2,y+th/2);ctx.scale(Math.max(0.01,s)*(1-gap/tw),1-gap/th);ctx.drawImage(img,x,y,tw,th,-tw/2,-th/2,tw,th);if(p>0&&p<1){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-s))+')';ctx.fillRect(-tw/2,-th/2,tw,th)}ctx.restore()}
+  if(t>6.2){moShine(ctx,R,v,seg(6.2,7.6),1);const c=moScr(R,v,R.tcx,R.tcy);rlSparkles(ctx,c[0],c[1],300,t,23)}
+  rlTag(ctx,'AVANT',540,250,seg(0.3,0.9)*(1-seg(2.4,2.9)),'center',46);rlTag(ctx,'APRÈS',540,250,seg(6,6.6),'center',48);
+  rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}}
+];
+RL_TPL.splice(SG_TPL.length+MO_TPL.length,0,...MO_TPL2);
+
 /* ---------- Guide photo avant / après (Studio) ---------- */
 function rlShotSVG(k){
  const mouth=(cx,cy,s)=>'<g transform="translate('+cx+' '+cy+') scale('+s+')"><path d="M-46 0 Q0 -26 46 0 Q0 34 -46 0Z" fill="#B85B62"/><path d="M-36 -2 Q0 -18 36 -2 L34 6 Q0 -6 -34 6Z" fill="#fff"/><path d="M-32 8 Q0 -2 32 8 L30 13 Q0 6 -30 13Z" fill="#F4F1EA"/>'+[-24,-12,0,12,24].map(x=>'<line x1="'+x+'" y1="-12" x2="'+x+'" y2="5" stroke="#d9d4ca" stroke-width="1.2"/>').join('')+'</g>';
@@ -2621,7 +2727,7 @@ function rlGuide(){
  const step=(n,t,d)=>'<div style="display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start"><b style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink,#0A0A0A);color:var(--bg,#fff);font-size:14px">'+n+'</b><div><b>'+t+'</b><div style="color:var(--muted);font-size:13.5px;margin-top:2px">'+d+'</div></div></div>';
  sheet('Guide photo avant / après','<div style="display:grid;gap:14px">'+
   '<p style="margin:0;color:var(--muted)">Les vidéos superposent la photo avant et la photo après. Plus les deux photos se ressemblent (cadrage, angle, lumière), plus la transformation est nette.</p>'+
-  rlShotCard('ok','ok',1,'Même cadrage, même distance')+
+  '<button class="btn primary" data-a="rl-cam" data-k="before" style="width:100%">📸 Utiliser la prise de vue guidée</button><p style="margin:-6px 0 0;color:var(--muted);font-size:13px">La caméra intégrée vous guide en direct (distance, centrage, inclinaison, lumière) et déclenche toute seule. Pour la photo après, elle reprend le cadrage de la photo avant.</p>'+rlShotCard('ok','ok',1,'Même cadrage, même distance')+
   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+rlShotCard('ok','nose',0,'Cadrage différent').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','tilt',0,'Tête ou téléphone penché').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','far',0,'Trop loin').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','dark',0,'Lumière différente').replace(/width="96" height="128"/g,'width="56" height="75"')+'</div>'+
   step(1,'Gardez exactement le même cadrage','Même distance et même zoom pour l’avant et l’après. Les dents doivent occuper environ les 2/3 de la largeur de la photo. Ne mettez pas le nez sur une photo et pas sur l’autre.')+
   step(2,'Téléphone dans le même sens','À l’horizontale pour un gros plan du sourire, à la verticale pour un visage entier. Utilisez le même sens pour les deux photos.')+
@@ -2643,10 +2749,108 @@ function rlGhost(){const c=$('#rl_cv'),R=RL.R;if(!c||!R||!RL.after||!RL.ghost||D
  rlBase(x,'#000');const sc=Math.min(1080/R.w,1500/R.h),w=R.w*sc,h=R.h*sc,X=(1080-w)/2,Y=(1920-h)/2;x.drawImage(R.before,X,Y,w,h);x.globalAlpha=0.5;x.drawImage(R.after,X,Y,w,h);x.globalAlpha=1;
  x.font='700 40px Outfit,Arial,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('Superposition avant / après',540,Y-70>80?Y-70:120);x.font='500 32px Outfit,Arial,sans-serif';x.fillStyle='rgba(255,255,255,.8)';x.fillText('Faites coïncider les dents, puis lancez l’aperçu',540,Math.min(1860,Y+h+80));
  const s=$('#rl_status');if(s)s.textContent='Mode superposition : ajustez le décalage et le zoom de la photo après.'}
+
+/* ---------- Prise de vue guidée : caméra intégrée, cible, conseils en direct, déclenchement automatique ----------
+   Photo avant : la bouche doit remplir la cible au centre. Photo après : on vise la même position et la même taille
+   de dents que sur la photo avant, avec la photo avant en transparence. */
+const CAM={k:null,stream:null,facing:'environment',raf:0,timer:0,good:0,ref:null,auto:true,msg:'',shot:null};
+function camStop(){cancelAnimationFrame(CAM.raf);clearInterval(CAM.timer);CAM.timer=0;if(CAM.stream){CAM.stream.getTracks().forEach(tr=>tr.stop());CAM.stream=null}}
+function camClose(){camStop();const el=document.getElementById('dgcam');if(el)el.remove();document.body.style.overflow=''}
+/* repère des dents (positions normalisées 0–1) sur une image ou une vidéo réduite */
+function camDetect(src,sw,sh){const W=320,H=Math.max(120,Math.round(W*sh/sw)),c=sgBuf('camd',W,H),x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,1,0,0);x.drawImage(src,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+ let lum=0;for(let p=0;p<d.length;p+=64)lum+=0.3*d[p]+0.59*d[p+1]+0.11*d[p+2];lum/=d.length/64;
+ let r=null;for(const sv of [55,45,70]){try{const s=rlSeg(d,W,H,RV.detect(d,W,H,{sens:sv}));if(s.ok){r=s;break}}catch(e){}}
+ return {lum,ok:!!r,cx:r?r.cx/W:0.5,cy:r?r.cy/H:0.5,w:r?r.width/W:0,ang:r&&r.angle||0,b:r?{x0:r.b.x0/W,x1:r.b.x1/W,y0:r.b.y0/H,y1:r.b.y1/H}:null}}
+function camOpen(k){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('La caméra n’est pas disponible sur ce navigateur : utilisez « Ajouter une photo ».');return}
+ camClose();CAM.k=k;CAM.good=0;CAM.shot=null;CAM.ref=null;
+ if(k==='after'&&RL.before){const im=RL.before;CAM.ref=camDetect(im,im.naturalWidth,im.naturalHeight);CAM.ref.ar=im.naturalWidth/im.naturalHeight}
+ const el=document.createElement('div');el.id='dgcam';el.setAttribute('role','dialog');el.setAttribute('aria-label','Prise de vue guidée');
+ el.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;font-family:Outfit,Arial,sans-serif';
+ el.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px"><button data-cam="close" aria-label="Fermer" style="background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px">✕</button><b style="flex:1;font-size:17px">'+(k==='before'?'Photo avant guidée':'Photo après guidée')+'</b><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-cam="auto"'+(CAM.auto?' checked':'')+'> Auto</label></div>'+
+  '<div style="position:relative;flex:1;min-height:0"><video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'+
+  '<div data-cam="msg" style="position:absolute;left:12px;right:12px;bottom:14px;text-align:center;font-weight:700;font-size:18px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.6)">Ouverture de la caméra…</div></div>'+
+  '<div style="display:flex;align-items:center;justify-content:space-around;padding:16px 14px max(16px,env(safe-area-inset-bottom))"><button data-cam="tips" style="background:rgba(255,255,255,.12);border:0;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700">Conseils</button><button data-cam="shoot" aria-label="Prendre la photo" style="width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25)"></button><button data-cam="flip" style="background:rgba(255,255,255,.12);border:0;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700">↺ Caméra</button></div>';
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;const a=b.dataset.cam;
+  if(a==='close')camClose();else if(a==='shoot')camShoot();else if(a==='flip'){CAM.facing=CAM.facing==='environment'?'user':'environment';camStart()}else if(a==='tips'){camClose();rlGuide()}
+  else if(a==='use')camUse();else if(a==='retake'){CAM.shot=null;camUI();camStart()}});
+ el.addEventListener('change',e=>{if(e.target.dataset.cam==='auto'){CAM.auto=e.target.checked;CAM.good=0}});
+ camStart();
+}
+async function camStart(){camStop();const el=document.getElementById('dgcam');if(!el)return;const vid=el.querySelector('video');
+ try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CAM.facing},width:{ideal:1920},height:{ideal:1440}},audio:false})}
+ catch(e){camMsg('Accès à la caméra refusé. Autorisez la caméra pour ce site, ou utilisez « Ajouter une photo ».','#ff8a80');return}
+ vid.srcObject=CAM.stream;try{await vid.play()}catch(e){}
+ const loop=()=>{camDraw();CAM.raf=requestAnimationFrame(loop)};loop();CAM.timer=setInterval(camAnalyse,380);
+}
+function camMsg(t,col){const m=document.querySelector('#dgcam [data-cam=msg]');if(m){m.textContent=t;m.style.color=col||'#fff'}CAM.msg=t}
+/* rectangle de la vidéo affichée (object-fit: contain) dans le calque */
+function camRect(cv,vid){const W=cv.width,H=cv.height,vw=vid.videoWidth||16,vh=vid.videoHeight||9,s=Math.min(W/vw,H/vh);return {x:(W-vw*s)/2,y:(H-vh*s)/2,w:vw*s,h:vh*s}}
+/* cible : position et largeur des dents attendues (normalisées dans l'image vidéo) */
+function camTarget(vid){const r=CAM.ref;if(r&&r.ok){/* la photo avant est recadrée « cover » dans le cadre de la vidéo */const va=(vid.videoWidth||4)/(vid.videoHeight||3),ar=r.ar;let sx=1,sy=1;if(ar>va)sx=va/ar;else sy=ar/va;return {cx:0.5+(r.cx-0.5)*sx,cy:0.5+(r.cy-0.5)*sy,w:r.w*sx,ang:r.ang,ref:1}}
+ return {cx:0.5,cy:0.5,w:0.62,ang:0,ref:0}}
+function camDraw(){const el=document.getElementById('dgcam');if(!el)return;const vid=el.querySelector('video'),cv=el.querySelector('canvas'),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const x=cv.getContext('2d');x.clearRect(0,0,W,H);if(!vid.videoWidth)return;const R=camRect(cv,vid),T=camTarget(vid);
+ /* photo avant en transparence pour la photo après */
+ if(CAM.k==='after'&&RL.before){const im=RL.before,s=Math.max(R.w/im.naturalWidth,R.h/im.naturalHeight);x.save();x.beginPath();x.rect(R.x,R.y,R.w,R.h);x.clip();x.globalAlpha=0.35;if(CAM.facing==='user'){x.translate(R.x*2+R.w,0);x.scale(-1,1)}x.drawImage(im,R.x+(R.w-im.naturalWidth*s)/2,R.y+(R.h-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);x.restore()}
+ /* voile autour de la cible */
+ const tw=T.w*R.w,th=tw*0.34,tx=R.x+T.cx*R.w,ty=R.y+T.cy*R.h,ok=CAM.good>0;
+ x.save();x.fillStyle='rgba(0,0,0,'+(CAM.k==='after'?0.18:0.42)+')';x.beginPath();x.rect(0,0,W,H);x.ellipse(tx,ty,tw*0.62,th*0.95,T.ang,0,Math.PI*2);x.fill('evenodd');
+ x.strokeStyle=ok?'#5dffa6':'#ffffff';x.lineWidth=4*dpr;x.setLineDash(ok?[]:[14*dpr,10*dpr]);x.beginPath();x.ellipse(tx,ty,tw*0.62,th*0.95,T.ang,0,Math.PI*2);x.stroke();x.setLineDash([]);
+ /* repère horizontal */x.globalAlpha=0.5;x.lineWidth=2*dpr;x.beginPath();x.moveTo(tx-tw*0.7,ty);x.lineTo(tx-tw*0.5,ty);x.moveTo(tx+tw*0.5,ty);x.lineTo(tx+tw*0.7,ty);x.stroke();x.restore();
+ /* dents détectées */
+ const d=CAM.last;if(d&&d.ok&&d.b){x.save();x.strokeStyle=ok?'#5dffa6':'#ffb74d';x.lineWidth=3*dpr;x.shadowColor=x.strokeStyle;x.shadowBlur=10;const fx=v=>CAM.facing==='user'?1-v:v,X0=R.x+Math.min(fx(d.b.x0),fx(d.b.x1))*R.w,X1=R.x+Math.max(fx(d.b.x0),fx(d.b.x1))*R.w;x.strokeRect(X0,R.y+d.b.y0*R.h,X1-X0,(d.b.y1-d.b.y0)*R.h);x.restore()}
+ /* compte à rebours */
+ if(CAM.auto&&CAM.good>0){x.save();x.fillStyle='#5dffa6';x.font='800 '+(64*dpr)+'px Outfit,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#000';x.shadowBlur=12;x.fillText(String(Math.max(1,4-CAM.good)),W/2,R.y+70*dpr);x.restore()}
+}
+function camAnalyse(){const el=document.getElementById('dgcam');if(!el||CAM.shot)return;const vid=el.querySelector('video');if(!vid.videoWidth)return;
+ const d=camDetect(vid,vid.videoWidth,vid.videoHeight);if(CAM.facing==='user'&&d.ok){d.cx=1-d.cx;d.ang=-d.ang}CAM.last=d;const T=camTarget(vid);let m='',good=false;
+ if(d.lum<60)m='💡 Plus de lumière : rapprochez-vous d’une fenêtre ou activez l’éclairage';
+ else if(!d.ok)m='😁 Montrez les dents : grand sourire ou écarteurs, bouche dans l’ovale';
+ else if(d.w<T.w*0.8)m='➕ Rapprochez-vous';
+ else if(d.w>T.w*1.25)m='➖ Reculez un peu';
+ else if(Math.abs(d.cx-T.cx)>0.07)m=(d.cx<T.cx?'⬅️ Déplacez le téléphone vers la gauche':'➡️ Déplacez le téléphone vers la droite');
+ else if(Math.abs(d.cy-T.cy)>0.07)m=(d.cy<T.cy?'⬆️ Visez un peu plus haut':'⬇️ Visez un peu plus bas');
+ else if(Math.abs(d.ang-T.ang)>0.07)m='↔️ Redressez le téléphone (dents bien horizontales)';
+ else {good=true;m=CAM.auto?'✓ Parfait, ne bougez plus…':'✓ Parfait : prenez la photo'}
+ CAM.good=good?CAM.good+1:0;camMsg(m,good?'#5dffa6':'#fff');
+ if(good&&CAM.auto&&CAM.good>=4)camShoot();
+}
+function camShoot(){const el=document.getElementById('dgcam');if(!el)return;const vid=el.querySelector('video');if(!vid.videoWidth){toast('La caméra n’est pas prête');return}
+ const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const x=c.getContext('2d');if(CAM.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(vid,0,0);
+ CAM.shot=c.toDataURL('image/jpeg',0.93);camStop();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}camUI()}
+function camUI(){const el=document.getElementById('dgcam');if(!el)return;const box=el.querySelector('video').parentNode,bar=el.lastElementChild;
+ if(CAM.shot){box.insertAdjacentHTML('beforeend','<img data-cam="prev" src="'+CAM.shot+'" alt="Photo prise" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000">');camMsg('Photo prise. Les dents sont nettes et bien éclairées ?','#fff');
+  bar.innerHTML='<button data-cam="retake" style="flex:1;margin:0 6px;background:rgba(255,255,255,.14);border:0;color:#fff;padding:14px;border-radius:99px;font-weight:800">Reprendre</button><button data-cam="use" style="flex:1;margin:0 6px;background:#fff;border:0;color:#000;padding:14px;border-radius:99px;font-weight:800">Utiliser la photo</button>'}
+ else{const p=box.querySelector('[data-cam=prev]');if(p)p.remove();bar.innerHTML='<button data-cam="tips" style="background:rgba(255,255,255,.12);border:0;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700">Conseils</button><button data-cam="shoot" aria-label="Prendre la photo" style="width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25)"></button><button data-cam="flip" style="background:rgba(255,255,255,.12);border:0;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700">↺ Caméra</button>'}}
+function camUse(){const k=CAM.k,u=CAM.shot;camClose();if(!u)return;const img=new Image();img.onload=()=>rlSetPhoto(k,img);img.src=u}
+/* même traitement qu'un fichier importé */
+function rlSetPhoto(k,img,ai){if(k==='after')RL.aiSim=!!ai;RL[k]=img;RL[k+'Th']=rlMini(img);RL.R=null;RL.err='';if(k==='after')RL.tf={dx:0,dy:0,s:1};RL.sensManual=false;RL.blob=null;RL.ghost=0;render();toast(k==='before'?'Photo avant ajoutée':'Photo après ajoutée')}
+
+/* ---------- Après généré par Sourire IA à partir de la seule photo avant ---------- */
+function rlAiSheet(){if(!RL.before)return toast('Ajoutez d’abord la photo avant');if(!isPremium()){PAYSEL='pm';payOpen();toast('Sourire IA fait partie de l’abonnement Premium');return}
+ sheet('Créer l’après avec Sourire IA','<p style="margin:0 0 10px;color:var(--muted)">L’IA crée une simulation du nouveau sourire à partir de la photo avant. La vidéo indiquera « Résultat simulé ».</p>'+
+  '<p class="lbl">Teinte</p><div class="chips">'+['BL1','BL2','BL3','A1'].map(s=>'<button data-a="rl-ai-shade" data-k="'+s+'" class="'+((RL.aiShade||'BL2')===s?'on':'')+'">'+s+'</button>').join('')+'</div>'+
+  '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:600"><input type="checkbox" id="rl_ai_ok"> J’ai le consentement du patient pour traiter sa photo par IA et publier la simulation.</label>'+
+  (SR.quota!=null?'<p style="margin:10px 0 0;color:var(--muted);font-size:13px">Utilisé ce mois : '+SR.used+' / '+SR.quota+'</p>':''),
+  '<button class="btn primary" data-a="rl-ai-run" style="width:100%">✨ Créer l’après</button>')}
+async function rlAiRun(){const ok=$('#rl_ai_ok');if(ok&&!ok.checked){toast('Cochez le consentement du patient');return}closeSheet();
+ if(navigator.onLine===false){toast('Sourire IA a besoin d’une connexion internet');return}
+ let P;try{P=srPrep(RL.before)}catch(e){P=null}if(!P||!P.ok){toast('Les dents ne sont pas assez visibles sur la photo avant');return}
+ const shade=RL.aiShade||'BL2';RL.aiBusy=true;const s=$('#rl_status');if(s)s.textContent='✨ Sourire IA crée l’après… (10 à 30 s)';toast('Sourire IA crée l’après…');
+ try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/ai/smile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({licence:S.config.licence,shade,n:1,...srCrop(P)})}),j=await r.json().catch(()=>({}));
+  if(r.status===429)throw new Error('Quota Sourire IA atteint ce mois-ci.');if(!r.ok||!Array.isArray(j.images)||!j.images.length)throw new Error(j.error||'Service indisponible, réessayez dans un instant.');
+  SR.used=j.used;SR.quota=j.quota;
+  const ai=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=j.images[0]});
+  const u=srCompose(P,ai,shade).toDataURL('image/jpeg',0.93),img=new Image();await new Promise(res=>{img.onload=res;img.src=u});rlSetPhoto('after',img,1);
+ }catch(e){console.warn(e);toast(e&&e.message?e.message:'Sourire IA indisponible')}RL.aiBusy=false}
+
+window.addEventListener('hashchange',()=>{if(document.getElementById('dgcam'))camClose()});
 try{document.fonts.load('600 40px DGSerif').then(()=>document.fonts.load('italic 500 40px DGSerif')).then(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs()}).catch(()=>{})}catch(e){}
 const rlTpl=()=>RL_TPL.find(x=>x.id===RL.tpl)||RL_TPL[0];
 function rlLogoImg(){const src=S.config.logo;if(!src)return null;if(RL.logoSrc!==src){RL.logoImg=new Image();RL.logoImg.src=src;RL.logoSrc=src}return RL.logoImg}
-const rlOpt=()=>({theme:RL.theme||'',titre:RL.titre||'',nom:RL.nom===undefined?S.config.praticien:RL.nom,sim:RL.R&&RL.R.sim,logo:RL.mark!==false&&!!S.config.logo,logoImg:rlLogoImg()});
+const rlOpt=()=>({theme:RL.theme||'',titre:RL.titre||'',nom:RL.nom===undefined?S.config.praticien:RL.nom,sim:RL.R&&(RL.R.sim||RL.aiSim),logo:RL.mark!==false&&!!S.config.logo,logoImg:rlLogoImg()});
 const rlTotal=tp=>tp.dur+(RL.endCard!==false?RL_END_D:0);
 function rlRender(tp,ctx,t,o){if(t<tp.dur)tp.frame(ctx,RL.R,t,o);else (tp.sg?sgEndCard:rlEndCard)(ctx,RL.R,t-tp.dur,o);rlFinish(ctx,t)}
 function rlMsg(tp){
@@ -2876,11 +3080,11 @@ function vReel(){
   return '<div class="shead" style="margin:0"><h2>Studio · '+RL_TPL.length+' modèles</h2></div><p style="margin:-8px 0 0;color:var(--muted)">Choisissez un modèle, ajoutez les photos avant/après, et exportez un reel vertical en MP4 avec musique.'+(isPremium()?'':' Les modèles <b>Premium</b> s’essaient librement ; l’export demande l’abonnement Premium.')+'</p>'+
   '<a class="card attlink" href="#sourire"><span><b>Sourire IA <span class="sr-prem">PREMIUM</span></b><small>Montrez au patient son futur sourire à partir d’une photo</small></span>'+ic('next')+'</a>'+
   '<div class="chips" style="margin:4px 0 -2px">'+RL_CATS.map(([k,n])=>'<button data-a="rl-cat" data-k="'+k+'" class="'+(cat===k?'on':'')+'">'+n+' <small>'+RL_TPL.filter(x=>rlInCat(x,k)).length+'</small></button>').join('')+'</div>'+
-  (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion · Nouveau <small style="font-weight:400;color:var(--muted)">(4 inclus, '+RL_TPL.filter(x=>x.mo&&x.premium).length+' Premium)</small></p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait&&!x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium&&!x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg&&!x.mo).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
+  (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion · Nouveau <small style="font-weight:400;color:var(--muted)">('+RL_TPL.filter(x=>x.mo&&!x.premium).length+' inclus, '+RL_TPL.filter(x=>x.mo&&x.premium).length+' Premium)</small></p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait&&!x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium&&!x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg&&!x.mo).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
  const tp=rlTpl(),slot=(k,lab)=>'<label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>';
  return '<div class="ed-top"><button class="back" data-a="rl-back" aria-label="Retour aux modèles">'+ic('back')+'</button><h1 id="rl_tname">'+esc(tp.nom)+'</h1><small id="rl_tdur">'+Math.round(rlTotal(tp))+' s</small></div>'+
  '<div class="ed"><div class="stage" id="rl_stage"><div class="sv"><canvas id="rl_cv" width="1080" height="1920"></canvas><button class="bigplay" data-a="rl-play" aria-label="Lire l’aperçu">'+PLAYC+'</button></div><div class="bar"><i id="rl_bar"></i></div><p id="rl_status"></p></div>'+
- '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'<div id="rl_warn">'+rlWarnHTML()+'</div><button class="btn sm" data-a="rl-guide" style="margin-top:8px">📷 Guide photo : réussir l’avant / après</button></div>'+
+ '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'<div id="rl_warn">'+rlWarnHTML()+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="rl-cam" data-k="before">📸 Avant guidé</button><button class="btn sm" data-a="rl-cam" data-k="after"'+(RL.before?'':' disabled')+'>📸 Après guidé</button>'+(RL.before&&!RL.after?'<button class="btn sm" data-a="rl-ai">✨ Après par IA</button>':'')+'<button class="btn sm" data-a="rl-guide">📷 Guide photo</button></div></div>'+
  '<div><p class="lbl">Modèle</p><div class="strip" id="rl_strip">'+rlStripHTML()+'</div></div>'+
  '<div><p class="lbl">Thème <small style="font-weight:400;color:var(--muted)">(modèles Premium)</small></p><div class="chips">'+[['','Par défaut'],...Object.entries(RG_TH).map(([k,x])=>[k,x.nom])].map(([k,n])=>'<button data-a="rl-theme" data-k="'+k+'" class="'+((RL.theme||'')===k?'on':'')+'">'+(k?'<i class="rg-dot" style="background:linear-gradient(135deg,'+RG_TH[k].c1+','+RG_TH[k].acc+')"></i>':'')+n+'</button>').join('')+'</div></div>'+
  '<div><p class="lbl">Musique</p><div class="chips">'+Object.entries(RL_MOODS).map(([k,n])=>'<button data-a="rl-mus" data-k="'+k+'" class="'+((RL.music||'energie')===k?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+
@@ -4281,6 +4485,10 @@ const A={
  'rl-back'(){rlStop();RL.view='gallery';if(route()==='reel')go(render,'back')},
  'rl-tpl'(d){rlStop();RL.tpl=d.k;document.querySelectorAll('[data-a="rl-tpl"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));rlMusicPrefetch();const n=$('#rl_tname');if(n)n.textContent=rlTpl().nom;const m=$('#rl_tdur');if(m)m.textContent=Math.round(rlTotal(rlTpl()))+' s';rlCheck()},
  'rl-guide'(){rlGuide()},
+ 'rl-cam'(d){closeSheet();camOpen(d.k)},
+ 'rl-ai'(){rlAiSheet()},
+ 'rl-ai-shade'(d){RL.aiShade=d.k;rlAiSheet()},
+ 'rl-ai-run'(){rlAiRun()},
  'rl-adjust'(){const d=[...document.querySelectorAll('details.adv')].find(x=>x.querySelector('#rl_dx'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}},
  'rl-auto'(){RL.sensManual=false;RL.ghost=0;RL.tf={dx:0,dy:0,s:1};render()},
  'rl-play'(){if(RL.exporting){RL.exporting=false;return}if(RL.busy){if(RL.rec)return;rlStop();rlCheck();return}try{RL.actx=RL.actx||new (window.AudioContext||window.webkitAudioContext)();RL.actx.resume()}catch(e){}rlStop();rlPlay(false)},
@@ -4367,7 +4575,7 @@ document.addEventListener('change',e=>{
  if(t.id==='e_img'&&ED&&t.files&&t.files[0]){readImage(t.files[0],(src,r)=>{if(!ED)return;const e={id:'n'+newId(),t:'img',x:54,y:90,w:40,src,r};ED.els.push(e);ED.sel=e.id;edCanvas();edTools()});return}
  if((t.id==='rl_before'||t.id==='rl_after')&&t.files&&t.files[0]){const k=t.id==='rl_before'?'before':'after';const f=t.files[0],heic=/hei[cf]/i.test(f.type+' '+f.name);t.value='';
   if(f.type&&!/^image\//.test(f.type)&&!heic){toast('Ce fichier n’est pas une photo. Choisissez un JPG ou un PNG.');return}
-  rlLoad(f).then(img=>{if(!img.naturalWidth){throw 0}RL[k]=img;RL[k+'Th']=rlMini(img);RL.R=null;RL.err='';if(k==='after')RL.tf={dx:0,dy:0,s:1};RL.sensManual=false;RL.blob=null;if(Math.min(img.naturalWidth,img.naturalHeight)<300)toast('Photo de petite taille : la vidéo sera moins nette.');render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : réglez Appareil photo › Formats sur « Le plus compatible », ou envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
+  rlLoad(f).then(img=>{if(!img.naturalWidth){throw 0}RL[k]=img;RL[k+'Th']=rlMini(img);RL.R=null;RL.err='';if(k==='after'){RL.tf={dx:0,dy:0,s:1};RL.aiSim=false}RL.sensManual=false;RL.blob=null;if(Math.min(img.naturalWidth,img.naturalHeight)<300)toast('Photo de petite taille : la vidéo sera moins nette.');render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : réglez Appareil photo › Formats sur « Le plus compatible », ou envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
  if((t.id==='ph_before'||t.id==='ph_after'||t.id==='ph_img')&&t.files&&t.files[0]){const f=t.files[0],heic=/hei[cf]/i.test(f.type+' '+f.name),k=t.id.slice(3);t.value='';
   rlLoad(f).then(img=>{if(!img.naturalWidth)throw 0;if(k==='img'){PH.img=img;PH.rot=0}else{PH[k]=img;PH[k==='before'?'fB':'fA']=phFocus(img)}render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
  if(t.id==='ph_labels'||t.id==='ph_logo'){PH[t.id.slice(3)]=t.checked;phDraw();return}
