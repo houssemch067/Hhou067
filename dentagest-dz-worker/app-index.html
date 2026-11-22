@@ -1827,7 +1827,7 @@ function rlBuild(){
   if(!noTeeth&&RL.tf.s===1&&!RL.tf.dx&&!RL.tf.dy&&(!da.ok||!da.b||da.b.y0<=2||da.b.y1>=h-3||da.width<det.width*0.55)){try{const nw=a.naturalWidth,nh=a.naturalHeight,s2=Math.min(w/nw,h/nh),ox=(w-nw*s2)/2,oy=(h-nh*s2)/2;xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,ox,oy,nw*s2,nh*s2);const d2=segA();
    if(d2.ok&&d2.width>8){const px=(d2.cx-ox)/s2,py=(d2.cy-oy)/s2,s3=Math.max(s2,Math.min(sc*4,det.width/(d2.width/s2)));const pl2=[det.cx-px*s3,det.cy-py*s3,nw*s3,nh*s3];xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl2);const d3=segA();if(d3.ok){pl=pl2;da=d3}}
    if(pl[2]===aw){xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl)}}catch(e){console.warn(e);xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl)}}
-  RL.aPl=pl;
+  RL.aPl=pl;RL.alignFail=!noTeeth&&!da.ok;
   /* 2. alignement automatique : même centre, même largeur et même inclinaison des dents que sur la photo avant */
   if(!noTeeth&&da.ok){const rg=RV.register(db,xt.getImageData(0,0,w,h).data,w,h,det,da),k=rg?rg.k:Math.max(0.5,Math.min(2,det.width/da.width)),rot=rg?rg.rot:0,ax=rg?rg.ax:da.cx,ay=rg?rg.ay:da.cy;RL.reg=rg;
    if(Math.abs(k-1)>0.02||Math.hypot(det.cx-ax,det.cy-ay)>4||Math.abs(rot)>0.01){
@@ -2604,6 +2604,45 @@ const MO_TPL=[
   rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}}
 ];
 RL_TPL.splice(SG_TPL.length,0,...MO_TPL);
+
+/* ---------- Guide photo avant / après (Studio) ---------- */
+function rlShotSVG(k){
+ const mouth=(cx,cy,s)=>'<g transform="translate('+cx+' '+cy+') scale('+s+')"><path d="M-46 0 Q0 -26 46 0 Q0 34 -46 0Z" fill="#B85B62"/><path d="M-36 -2 Q0 -18 36 -2 L34 6 Q0 -6 -34 6Z" fill="#fff"/><path d="M-32 8 Q0 -2 32 8 L30 13 Q0 6 -30 13Z" fill="#F4F1EA"/>'+[-24,-12,0,12,24].map(x=>'<line x1="'+x+'" y1="-12" x2="'+x+'" y2="5" stroke="#d9d4ca" stroke-width="1.2"/>').join('')+'</g>';
+ let inner;
+ if(k==='nose')inner='<path d="M50 34 Q60 64 48 74 Q60 80 72 74 Q60 64 70 34" fill="none" stroke="#9a7a66" stroke-width="3" stroke-linecap="round"/>'+mouth(60,118,0.7);
+ else if(k==='tilt')inner='<g transform="rotate(-16 60 80)">'+mouth(60,80,1)+'</g>';
+ else if(k==='far')inner='<circle cx="60" cy="70" r="30" fill="#E7C3A8"/>'+mouth(60,84,0.32);
+ else if(k==='dark')inner=mouth(60,80,1)+'<rect x="8" y="8" width="104" height="144" rx="10" fill="#000" opacity=".55"/>';
+ else inner=mouth(60,80,1);
+ return '<svg viewBox="0 0 120 160" width="96" height="128" aria-hidden="true"><rect x="2" y="2" width="116" height="156" rx="14" fill="#1b1b1d"/><rect x="8" y="8" width="104" height="144" rx="10" fill="#EBC9AE"/>'+inner+'</svg>';
+}
+function rlShotCard(a,b,ok,cap){return '<div style="border-radius:14px;padding:10px;background:'+(ok?'rgba(11,122,106,.10)':'rgba(200,40,50,.08)')+';border:1px solid '+(ok?'rgba(11,122,106,.35)':'rgba(200,40,50,.3)')+'"><div style="display:flex;gap:8px;justify-content:center;align-items:center">'+rlShotSVG(a)+'<span style="font-weight:800;font-size:20px;color:var(--muted)">→</span>'+rlShotSVG(b)+'</div><p style="margin:8px 0 0;text-align:center;font-weight:700;color:'+(ok?'#0B7A6A':'#B4232F')+'">'+(ok?'✓ ':'✗ ')+cap+'</p></div>'}
+function rlGuide(){
+ const step=(n,t,d)=>'<div style="display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start"><b style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink,#0A0A0A);color:var(--bg,#fff);font-size:14px">'+n+'</b><div><b>'+t+'</b><div style="color:var(--muted);font-size:13.5px;margin-top:2px">'+d+'</div></div></div>';
+ sheet('Guide photo avant / après','<div style="display:grid;gap:14px">'+
+  '<p style="margin:0;color:var(--muted)">Les vidéos superposent la photo avant et la photo après. Plus les deux photos se ressemblent (cadrage, angle, lumière), plus la transformation est nette.</p>'+
+  rlShotCard('ok','ok',1,'Même cadrage, même distance')+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+rlShotCard('ok','nose',0,'Cadrage différent').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','tilt',0,'Tête ou téléphone penché').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','far',0,'Trop loin').replace(/width="96" height="128"/g,'width="56" height="75"')+rlShotCard('ok','dark',0,'Lumière différente').replace(/width="96" height="128"/g,'width="56" height="75"')+'</div>'+
+  step(1,'Gardez exactement le même cadrage','Même distance et même zoom pour l’avant et l’après. Les dents doivent occuper environ les 2/3 de la largeur de la photo. Ne mettez pas le nez sur une photo et pas sur l’autre.')+
+  step(2,'Téléphone dans le même sens','À l’horizontale pour un gros plan du sourire, à la verticale pour un visage entier. Utilisez le même sens pour les deux photos.')+
+  step(3,'De face, tête droite','Téléphone à la hauteur de la bouche, parallèle au visage. Le patient regarde l’objectif, sans pencher la tête.')+
+  step(4,'Dents bien visibles','Grand sourire ou écarteurs, lèvres dégagées. Touchez l’écran sur les incisives pour faire la mise au point.')+
+  step(5,'Même lumière','Même pièce, même éclairage (flash ou lumière du jour), jamais à contre-jour.')+
+  step(6,'Astuce : reprenez la photo avant comme modèle','Avant de prendre la photo après, ouvrez la photo avant et reproduisez son cadrage. Si besoin, recadrez les deux photos de la même façon dans la galerie avant de les importer.')+
+  '<div style="border-radius:14px;padding:12px;background:var(--soft,rgba(127,127,127,.1))"><b>Les photos ne se superposent pas ?</b><div style="color:var(--muted);font-size:13.5px;margin-top:4px">Ouvrez « Texte et réglages » puis déplacez « Photo après : décalage » et « zoom » : l’aperçu montre les deux photos superposées, faites coïncider les dents.</div></div>'+
+  '</div>','<button class="btn primary" data-a="close" style="width:100%">J’ai compris</button>');
+}
+/* avertissement sous les photos quand l'alignement automatique échoue */
+function rlWarnHTML(){const R=RL.R;if(!R||!RL.before)return '';let m='';
+ if(R.noTeeth)m='Les dents ne sont pas bien détectées sur la photo avant : prenez un gros plan du sourire, de face et bien éclairé.';
+ else if(RL.after&&RL.alignFail)m='Les deux photos n’ont pas pu être superposées automatiquement (cadrages trop différents).';
+ if(!m)return '';
+ return '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(214,140,20,.12);border:1px solid rgba(214,140,20,.4);font-size:13.5px"><b>⚠ '+m+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="rl-guide">Guide photo</button>'+(RL.after&&!R.noTeeth?'<button class="btn sm" data-a="rl-adjust">Ajuster à la main</button>':'')+'</div></div>'}
+/* superposition des deux photos pendant les réglages manuels */
+function rlGhost(){const c=$('#rl_cv'),R=RL.R;if(!c||!R||!RL.after||!RL.ghost||Date.now()-RL.ghost>20000)return;const x=c.getContext('2d');
+ rlBase(x,'#000');const sc=Math.min(1080/R.w,1500/R.h),w=R.w*sc,h=R.h*sc,X=(1080-w)/2,Y=(1920-h)/2;x.drawImage(R.before,X,Y,w,h);x.globalAlpha=0.5;x.drawImage(R.after,X,Y,w,h);x.globalAlpha=1;
+ x.font='700 40px Outfit,Arial,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('Superposition avant / après',540,Y-70>80?Y-70:120);x.font='500 32px Outfit,Arial,sans-serif';x.fillStyle='rgba(255,255,255,.8)';x.fillText('Faites coïncider les dents, puis lancez l’aperçu',540,Math.min(1860,Y+h+80));
+ const s=$('#rl_status');if(s)s.textContent='Mode superposition : ajustez le décalage et le zoom de la photo après.'}
 try{document.fonts.load('600 40px DGSerif').then(()=>document.fonts.load('italic 500 40px DGSerif')).then(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs()}).catch(()=>{})}catch(e){}
 const rlTpl=()=>RL_TPL.find(x=>x.id===RL.tpl)||RL_TPL[0];
 function rlLogoImg(){const src=S.config.logo;if(!src)return null;if(RL.logoSrc!==src){RL.logoImg=new Image();RL.logoImg.src=src;RL.logoSrc=src}return RL.logoImg}
@@ -2628,7 +2667,7 @@ function rlAnalyse(){
  setTimeout(()=>{if(tok!==RL.tok)return;let R=null;
   try{R=RL.before?rlBuild():rlDemo()}catch(e){console.warn(e);RL.err='Cette photo n’a pas pu être analysée. Essayez une autre photo (JPG ou PNG).'}
   if(tok!==RL.tok)return;RL.R=R;const sl=$('#rl_sens');if(sl&&R&&RL.before&&!RL.sensManual){RL.sens=RL.sensUsed;sl.value=RL.sens}
-  const sp=$('#rl_strip');if(sp&&R&&RL.before)sp.innerHTML=rlStripHTML();rlCheck();rlThumbs();rlMusicPrefetch();if(R&&RL.pending!=null){const pd=RL.pending;RL.pending=null;if(pd)rlExport();else rlPlay(false)}},30);
+  const sp=$('#rl_strip');if(sp&&R&&RL.before)sp.innerHTML=rlStripHTML();rlCheck();{const wn=$('#rl_warn');if(wn)wn.innerHTML=rlWarnHTML()}rlGhost();rlThumbs();rlMusicPrefetch();if(R&&RL.pending!=null){const pd=RL.pending;RL.pending=null;if(pd)rlExport();else rlPlay(false)}},30);
 }
 function rlRecorder(cv,abuf){
  if(!window.MediaRecorder||!cv.captureStream)return null;
@@ -2841,12 +2880,12 @@ function vReel(){
  const tp=rlTpl(),slot=(k,lab)=>'<label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>';
  return '<div class="ed-top"><button class="back" data-a="rl-back" aria-label="Retour aux modèles">'+ic('back')+'</button><h1 id="rl_tname">'+esc(tp.nom)+'</h1><small id="rl_tdur">'+Math.round(rlTotal(tp))+' s</small></div>'+
  '<div class="ed"><div class="stage" id="rl_stage"><div class="sv"><canvas id="rl_cv" width="1080" height="1920"></canvas><button class="bigplay" data-a="rl-play" aria-label="Lire l’aperçu">'+PLAYC+'</button></div><div class="bar"><i id="rl_bar"></i></div><p id="rl_status"></p></div>'+
- '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'</div>'+
+ '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'<div id="rl_warn">'+rlWarnHTML()+'</div><button class="btn sm" data-a="rl-guide" style="margin-top:8px">📷 Guide photo : réussir l’avant / après</button></div>'+
  '<div><p class="lbl">Modèle</p><div class="strip" id="rl_strip">'+rlStripHTML()+'</div></div>'+
  '<div><p class="lbl">Thème <small style="font-weight:400;color:var(--muted)">(modèles Premium)</small></p><div class="chips">'+[['','Par défaut'],...Object.entries(RG_TH).map(([k,x])=>[k,x.nom])].map(([k,n])=>'<button data-a="rl-theme" data-k="'+k+'" class="'+((RL.theme||'')===k?'on':'')+'">'+(k?'<i class="rg-dot" style="background:linear-gradient(135deg,'+RG_TH[k].c1+','+RG_TH[k].acc+')"></i>':'')+n+'</button>').join('')+'</div></div>'+
  '<div><p class="lbl">Musique</p><div class="chips">'+Object.entries(RL_MOODS).map(([k,n])=>'<button data-a="rl-mus" data-k="'+k+'" class="'+((RL.music||'energie')===k?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+
  '<details class="adv"><summary>Texte et réglages</summary><div class="form"><label class="f">Titre affiché (facultatif)<input type="text" id="rl_titre" placeholder="Facettes, blanchiment…" value="'+esc(RL.titre||'')+'"></label><label class="f">Nom affiché<input type="text" id="rl_nom" value="'+esc(RL.nom===undefined?S.config.praticien:RL.nom)+'"></label>'+(RL.before?rng('rl_sens','Détection des dents',RL.sens,0,100,1):'')+
-  (RL.after?rng('rl_dx','Photo après : décalage horizontal',RL.tf.dx,-0.2,0.2,0.005)+rng('rl_dy','Photo après : décalage vertical',RL.tf.dy,-0.2,0.2,0.005)+rng('rl_s','Photo après : zoom',RL.tf.s,0.8,1.4,0.01):'')+(RL.before?'<button class="btn sm" data-a="rl-auto">Réglages automatiques</button>':'')+'</div></details>'+
+  (RL.after?rng('rl_dx','Photo après : décalage horizontal',RL.tf.dx,-0.6,0.6,0.005)+rng('rl_dy','Photo après : décalage vertical',RL.tf.dy,-0.6,0.6,0.005)+rng('rl_s','Photo après : zoom',RL.tf.s,0.5,2.5,0.01):'')+(RL.before?'<button class="btn sm" data-a="rl-auto">Réglages automatiques</button>':'')+'</div></details>'+
  '<details class="adv"><summary>Votre signature</summary><div class="form"><label class="f">Instagram (facultatif)<input type="text" id="rl_insta" placeholder="@moncabinet" value="'+esc(S.config.insta||'')+'"></label>'+
  '<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="rl_endc"'+(RL.endCard!==false?' checked':'')+'> Carte de fin : logo, nom, téléphone, Instagram</label>'+
  '<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="rl_mark"'+(RL.mark!==false?' checked':'')+'> Logo du cabinet en filigrane'+(S.config.logo?'':' (ajoutez un logo dans Ordonnances › Créer un logo)')+'</label></div></details>'+
@@ -4238,10 +4277,12 @@ const A={
  'guide-later'(){lsSet('dg_guide_seen','1');render()},
  'guide-go'(d){guideClose();location.hash='#'+d.h},
  'guide-act'(d){guideClose();const fn=A[d.k];if(fn)setTimeout(()=>fn({},null,{}),320)},
- 'rl-open'(d){closeSheet();rlStop();RL.tpl=d.k;RL.view='editor';if(route()==='reel')go(render,'up');else location.hash='#reel'},
+ 'rl-open'(d){closeSheet();rlStop();RL.tpl=d.k;RL.view='editor';if(route()==='reel')go(render,'up');else location.hash='#reel';let seen=1;try{seen=localStorage.getItem('dg_pguide');localStorage.setItem('dg_pguide','1')}catch(e){}if(!seen)setTimeout(rlGuide,700)},
  'rl-back'(){rlStop();RL.view='gallery';if(route()==='reel')go(render,'back')},
  'rl-tpl'(d){rlStop();RL.tpl=d.k;document.querySelectorAll('[data-a="rl-tpl"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));rlMusicPrefetch();const n=$('#rl_tname');if(n)n.textContent=rlTpl().nom;const m=$('#rl_tdur');if(m)m.textContent=Math.round(rlTotal(rlTpl()))+' s';rlCheck()},
- 'rl-auto'(){RL.sensManual=false;RL.tf={dx:0,dy:0,s:1};render()},
+ 'rl-guide'(){rlGuide()},
+ 'rl-adjust'(){const d=[...document.querySelectorAll('details.adv')].find(x=>x.querySelector('#rl_dx'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}},
+ 'rl-auto'(){RL.sensManual=false;RL.ghost=0;RL.tf={dx:0,dy:0,s:1};render()},
  'rl-play'(){if(RL.exporting){RL.exporting=false;return}if(RL.busy){if(RL.rec)return;rlStop();rlCheck();return}try{RL.actx=RL.actx||new (window.AudioContext||window.webkitAudioContext)();RL.actx.resume()}catch(e){}rlStop();rlPlay(false)},
  'rl-mus'(d){RL.music=d.k;rlMusicPrefetch();document.querySelectorAll('[data-a="rl-mus"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));if(RL.busy&&!RL.exporting&&!RL.rec){rlStop();rlPlay(false)}},
  'rl-cat'(d){RL.cat=d.k;render()},
@@ -4307,7 +4348,7 @@ document.addEventListener('input',e=>{
  if(t.id==='ph_titre'||t.id==='ph_nom'||t.id==='ph_txt'){PH[t.id.slice(3)]=t.value;clearTimeout(PH.tm);PH.tm=setTimeout(phDraw,120);return}
  if(t.id==='ph_size'||t.id==='ph_op'){PH[t.id.slice(3)]=Number(t.value);phDraw();return}
  if(t.id==='rl_titre'||t.id==='rl_nom'){RL[t.id==='rl_titre'?'titre':'nom']=t.value;rlCheck();return}
- if(t.id==='rl_sens'||t.id==='rl_dx'||t.id==='rl_dy'||t.id==='rl_s'){if(t.id==='rl_sens'){RL.sens=Number(t.value);RL.sensManual=true}else RL.tf[{rl_dx:'dx',rl_dy:'dy',rl_s:'s'}[t.id]]=Number(t.value);clearTimeout(RL.timer);RL.timer=setTimeout(rlAnalyse,350);return}
+ if(t.id==='rl_sens'||t.id==='rl_dx'||t.id==='rl_dy'||t.id==='rl_s'){if(t.id==='rl_sens'){RL.sens=Number(t.value);RL.sensManual=true}else{RL.tf[{rl_dx:'dx',rl_dy:'dy',rl_s:'s'}[t.id]]=Number(t.value);RL.ghost=Date.now()}clearTimeout(RL.timer);RL.timer=setTimeout(rlAnalyse,350);return}
  if(t.id==='pq'){ui.q=t.value;ui.patN=PAGE;$('#plist').innerHTML=patListHTML()}
  else if(t.id==='mq'){ui.mq=t.value;$('#mlist').innerHTML=medListHTML()}
  else if(t.id==='ed_search')drawMedResults(t.value);
