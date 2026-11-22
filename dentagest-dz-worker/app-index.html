@@ -1821,8 +1821,13 @@ function rlBuild(){
  if(RL.after){
   /* 1. photo après cadrée comme la photo avant (+ réglages manuels éventuels) */
   const a=RL.after,tmp=mk(),xt=tmp.getContext('2d',{willReadFrequently:true}),sc=Math.max(w/a.naturalWidth,h/a.naturalHeight)*RL.tf.s,aw=a.naturalWidth*sc,ah=a.naturalHeight*sc;
-  xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,(w-aw)/2+RL.tf.dx*w,(h-ah)/2+RL.tf.dy*h,aw,ah);
-  let da=(()=>{const dd=xt.getImageData(0,0,w,h).data;return rlSeg(dd,w,h,RV.detect(dd,w,h,{sens:Math.min(100,sens+10)}))})();
+  let pl=[(w-aw)/2+RL.tf.dx*w,(h-ah)/2+RL.tf.dy*h,aw,ah];xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl);
+  const segA=()=>{const dd=xt.getImageData(0,0,w,h).data;let r0=null;for(const sv of [sens+10,sens,sens+25,sens-10]){const r=rlSeg(dd,w,h,RV.detect(dd,w,h,{sens:Math.max(5,Math.min(100,sv))}));if(r.ok)return r;r0=r0||r}return r0};let da=segA();
+  /* 1b. photo après cadrée autrement (ex. nez visible, dents en bas) : on cherche les dents sur la photo entière puis on la place pour que ses dents tombent sur celles de la photo avant */
+  if(!noTeeth&&RL.tf.s===1&&!RL.tf.dx&&!RL.tf.dy&&(!da.ok||!da.b||da.b.y0<=2||da.b.y1>=h-3||da.width<det.width*0.55)){try{const nw=a.naturalWidth,nh=a.naturalHeight,s2=Math.min(w/nw,h/nh),ox=(w-nw*s2)/2,oy=(h-nh*s2)/2;xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,ox,oy,nw*s2,nh*s2);const d2=segA();
+   if(d2.ok&&d2.width>8){const px=(d2.cx-ox)/s2,py=(d2.cy-oy)/s2,s3=Math.max(s2,Math.min(sc*4,det.width/(d2.width/s2)));const pl2=[det.cx-px*s3,det.cy-py*s3,nw*s3,nh*s3];xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl2);const d3=segA();if(d3.ok){pl=pl2;da=d3}}
+   if(pl[2]===aw){xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl)}}catch(e){console.warn(e);xt.fillStyle='#000';xt.fillRect(0,0,w,h);xt.drawImage(a,...pl)}}
+  RL.aPl=pl;
   /* 2. alignement automatique : même centre, même largeur et même inclinaison des dents que sur la photo avant */
   if(!noTeeth&&da.ok){const rg=RV.register(db,xt.getImageData(0,0,w,h).data,w,h,det,da),k=rg?rg.k:Math.max(0.5,Math.min(2,det.width/da.width)),rot=rg?rg.rot:0,ax=rg?rg.ax:da.cx,ay=rg?rg.ay:da.cy;RL.reg=rg;
    if(Math.abs(k-1)>0.02||Math.hypot(det.cx-ax,det.cy-ay)>4||Math.abs(rot)>0.01){
@@ -1863,7 +1868,7 @@ function rlBuild(){
    let ha;
    if(RL.after){const a=RL.after,[c2,x2]=cv(),sc=Math.max(w/a.naturalWidth,h/a.naturalHeight)*RL.tf.s,aw=a.naturalWidth*sc,ah=a.naturalHeight*sc;
     if(xfA){const X=xfA;x2.translate(w/2,h/2);x2.scale(X.z,X.z);x2.translate(-X.c[0],-X.c[1]);x2.translate(X.dcx,X.dcy);x2.rotate(X.rot);x2.scale(X.k,X.k);x2.translate(-X.ax,-X.ay)}
-    x2.beginPath();x2.rect(0,0,w,h);x2.clip();x2.fillStyle='#000';x2.fillRect(0,0,w,h);x2.drawImage(a,(w-aw)/2+RL.tf.dx*w,(h-ah)/2+RL.tf.dy*h,aw,ah);x2.restore();
+    x2.beginPath();x2.rect(0,0,w,h);x2.clip();x2.fillStyle='#000';x2.fillRect(0,0,w,h);x2.drawImage(a,...(RL.aPl||[(w-aw)/2+RL.tf.dx*w,(h-ah)/2+RL.tf.dy*h,aw,ah]));x2.restore();
     if(close){const ka=blk(bg,bgA);if(ka)x2.drawImage(ka,0,0,W2,H2)}ha=c2}
    else{/* simulation : le même blanchiment, calculé en haute définition */
     const [c2,x2]=cv();x2.restore();x2.drawImage(hb,0,0);const sm=rlBox(m,w,h,1),mc=mk(),mx=mc.getContext('2d'),mi=mx.createImageData(w,h);for(let i=0;i<w*h;i++)mi.data[i*4+3]=Math.min(255,Math.round(sm[i]/9*255));mx.putImageData(mi,0,0);
