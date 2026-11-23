@@ -2423,6 +2423,25 @@ function moWord(ctx,txt,x,y,size,al,o){if(al<=0||!txt)return;o=o||{};ctx.save();
  ctx.fillStyle=o.ink||'#fff';ctx.fillText(txt,0,size*0.04,1000);ctx.restore()}
 /* cadrage d'une vignette : toute la bouche visible dans un petit rectangle */
 function moBoxV(R,v,box,k){const sc=v.sc*box.w/1080*(k||1),hw=box.w/2/sc,hh=box.h/2/sc;return {sc,cx:Math.max(hw,Math.min(R.w-hw,v.cx)),cy:Math.max(hh,Math.min(R.h-hh,v.cy))}}
+/* outils Motion : cadre de la bouche à l'écran, crochets, lignes lumineuses, étiquettes, texte vertical, pixels */
+/* cadre du sourire à l'écran : centré sur les dents, largeur des dents (bornée), proportions d'un sourire */
+function moBox(R,v,pad){const b=R.tb,[x0]=sgScr(R,v,b.x0,b.y0),[x1]=sgScr(R,v,b.x1,b.y1),[cx,cy]=sgScr(R,v,R.tcx,R.tcy),p=pad||0,w=Math.max(240,Math.min(R.mode==='closeup'?940:Math.max(300,Math.min(600,v.sc*R.w*0.42)),(x1-x0)*(1+2*p))),h=w*(0.34+p*0.6);return {x:Math.max(30,Math.min(1050-w,cx-w/2)),y:Math.max(120,Math.min(1800-h,cy-h/2)),w,h}}
+function moBrackets(ctx,b,L,col,al,lw){if(al<=0)return;ctx.save();ctx.globalAlpha=rlC(al);ctx.strokeStyle=col;ctx.lineWidth=lw||4;ctx.shadowColor=col;ctx.shadowBlur=18;ctx.lineCap='round';ctx.beginPath();
+ [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]].forEach(([x,y,dx,dy])=>{ctx.moveTo(x+dx*L,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*L)});ctx.stroke();ctx.restore()}
+function moLine(ctx,x0,y0,x1,y1,p,col,al,lw,dash){if(al<=0||p<=0)return;ctx.save();ctx.globalAlpha=rlC(al);ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.lineWidth=lw||2.5;if(dash)ctx.setLineDash(dash);
+ const mx=(x0+x1)/2,my=(y0+y1)/2;ctx.beginPath();ctx.moveTo(rlL(mx,x0,p),rlL(my,y0,p));ctx.lineTo(rlL(mx,x1,p),rlL(my,y1,p));ctx.stroke();ctx.restore()}
+function moDot(ctx,x,y,r,col,al){if(al<=0)return;ctx.save();ctx.globalAlpha=rlC(al);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=20;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
+function moPill(ctx,txt,x,y,al,o){if(al<=0)return;o=o||{};const sz=o.size||30;ctx.save();ctx.globalAlpha=rlC(al);ctx.font='600 '+sz+'px Outfit,Arial,sans-serif';ctx.letterSpacing=(o.ls==null?5:o.ls)+'px';const w=ctx.measureText(txt).width+70,h=sz*2.1;
+ ctx.shadowColor=o.glow||'rgba(255,255,255,.65)';ctx.shadowBlur=o.noGlow?0:28;ctx.fillStyle=o.bg||'rgba(255,255,255,.95)';rlRR(ctx,x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle=o.ink||'#141414';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x+(o.ls==null?5:o.ls)/2,y+2);ctx.restore()}
+function moVText(ctx,txt,x,y,size,al,o){if(al<=0||!txt)return;o=o||{};ctx.save();ctx.globalAlpha=rlC(al);ctx.translate(x,y);ctx.rotate(-Math.PI/2);ctx.font=(o.w||800)+' '+size+'px '+(o.serif?SG_F:'Outfit,Arial,sans-serif');ctx.letterSpacing=(o.ls||0)+'px';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=o.ink||'#fff';ctx.fillText(txt,0,0,o.max||1600);ctx.restore()}
+function moPix(ctx,img,R,v,px){if(px<=1.5){sgDraw(ctx,img,R,v);return}const w=Math.max(4,Math.round(1080/px)),h=Math.max(6,Math.round(1920/px)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,w,h);x.scale(w/1080,h/1920);sgDraw(x,img,R,v);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,1080,1920);ctx.restore()}
+/* vue zoomée autour d'un point de l'écran (loupe) */
+function moZoomAt(v,x,y,k){const sx=v.cx+(x-540)/v.sc,sy=v.cy+(y-960)/v.sc,sc=v.sc*k;return {sc,cx:sx-(x-540)/sc,cy:sy-(y-960)/sc}}
+/* interpolation par étapes [[t,valeur],…] */
+function moKey(K,t){if(t<=K[0][0])return K[0][1];for(let i=0;i<K.length-1;i++)if(t<K[i+1][0])return rlL(K[i][1],K[i+1][1],rlS((t-K[i][0])/(K[i+1][0]-K[i][0])));return K[K.length-1][1]}
 const MO_TPL=[
  /* Flash : coupes sur chaque temps (zoom « punch »), glitch au moment fort, puis l'après, final haut/bas */
  {id:'mo-flash',nom:'Flash',dur:9.5,check:4.6,sg:1,mo:1,premium:1,cues:{drop:3,hits:[0.75,1.5,2.25,6.2]},frame(ctx,R,t,o){
@@ -2486,7 +2505,153 @@ const MO_TPL=[
   const out=1-seg(3.1,3.5),up=90*S(seg(3.1,3.5));
   [['POV :',0.3,740,150,'#fff'],[o.titre||'vous osez enfin',1.0,910,90,'#fff'],['sourire',1.7,1070,160,SG_GOLD]].forEach(([w,at,y,sz,ink])=>moWord(ctx,w,540,y-up,sz,seg(at,at+0.15)*out,{pop:seg(at,at+0.45),ink}));
   sgCap(ctx,'AVANT',540,300,seg(3.6,4.1)*(1-seg(4.8,5.2)),'center',{rule:0,ls:14});sgCap(ctx,'APRÈS',540,300,seg(6,6.6),'center',{rule:0,ls:14});
-  moFlash(ctx,t,5.2,0.08,0.35);sgChrome(ctx,{...o,titre:''},t,this.dur);sgFade(ctx,t,this.dur,0.4)}}
+  moFlash(ctx,t,5.2,0.08,0.35);sgChrome(ctx,{...o,titre:''},t,this.dur);sgFade(ctx,t,this.dur,0.4)}},
+ /* Contour : le contour des dents se dessine en lumière bleue, puis l'après apparaît */
+ {id:'mo-contour',nom:'Contour',dur:10,check:3,sg:1,mo:1,premium:1,cues:{drop:4,hits:[1.2,6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  const v=sgZ(R,t<6?sgMix(R,W,M,S(seg(0,2))):sgMix(R,M,W,S(seg(7,10))*0.6),1+0.03*S(seg(0,10)));
+  const b=moBox(R,v,0.15),tr=S(seg(1.2,3.8)),X=rlL(b.x-40,b.x+b.w+40,tr),rv=S(seg(4,5.6));
+  sgDraw(ctx,R.hb,R,v);ctx.fillStyle='rgba(0,0,0,'+(0.5*S(seg(0.6,1.6))*(1-rv))+')';ctx.fillRect(0,0,1080,1920);
+  sgReveal(ctx,R,v,'h',rv,{f:240});
+  const oa=1-S(seg(4,5));if(oa>0&&tr>0){ctx.save();ctx.beginPath();ctx.rect(0,0,X,1920);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#3fd0ff';ctx.shadowBlur=22;sgDraw(ctx,R.bblue,R,v,oa);ctx.shadowBlur=0;sgDraw(ctx,R.white,R,v,0.5*oa);ctx.restore();
+   if(tr<1){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(X-70,0,X+6,0);g.addColorStop(0,'rgba(63,208,255,0)');g.addColorStop(1,'rgba(170,240,255,.85)');ctx.fillStyle=g;ctx.fillRect(X-70,b.y-140,76,b.h+280);ctx.restore()}}
+  sgShine(ctx,R,v,seg(6,7.2),1);sgScrim(ctx,[420,0.45],[460,0.6]);
+  sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(3.8,4.3)));sgCap(ctx,'APRÈS',80,300,seg(5.2,5.8));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Deux visages : l'avant en noir et blanc sous une lumière froide, l'après en couleur, séparés par un trait lumineux */
+ {id:'mo-duo',nom:'Deux visages',dur:9.5,check:4.4,sg:1,mo:1,premium:1,cues:{drop:3,hits:[0.6,6.2]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.3+0.3*S(seg(0,9.5))),1.02);
+  const x=1080*moKey([[0.6,1.05],[3,0.5],[6.2,0.5],[7.6,-0.05]],t);
+  if(x>0){ctx.save();ctx.beginPath();ctx.rect(0,0,x,1920);ctx.clip();ctx.filter='grayscale(1) contrast(1.08)';sgDraw(ctx,R.hb,R,v);ctx.filter='none';ctx.globalCompositeOperation='screen';const g=ctx.createLinearGradient(0,0,Math.max(2,x),0);g.addColorStop(0,'rgba(30,90,255,.08)');g.addColorStop(1,'rgba(70,150,255,.5)');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);ctx.restore()}
+  if(x<1080){ctx.save();ctx.beginPath();ctx.rect(Math.max(0,x),0,1080,1920);ctx.clip();sgDraw(ctx,R.ha,R,v);ctx.restore()}
+  if(x>0&&x<1080){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(x-110,0,x+14,0);g.addColorStop(0,'rgba(80,150,255,0)');g.addColorStop(0.85,'rgba(120,185,255,.6)');g.addColorStop(1,'rgba(255,255,255,.95)');ctx.fillStyle=g;ctx.fillRect(x-110,0,124,1920);ctx.restore()}
+  sgShine(ctx,R,v,seg(7.8,9),1);sgScrim(ctx,[420,0.5],[460,0.6]);
+  sgCap(ctx,'AVANT',80,300,rlC((x-330)/160)*seg(0.6,1.2));sgCap(ctx,'APRÈS',1000,300,rlC((750-x)/160),'right');
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Diagonale : une bande de lumière en biais traverse le visage et l'élargit jusqu'à l'après */
+ {id:'mo-diagonale',nom:'Diagonale',dur:9,check:3.9,sg:1,mo:1,premium:1,cues:{drop:2.6,hits:[0.4,6.4]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.35*S(seg(0,9))),1+0.03*S(seg(0,9))),A=-0.45,p=seg(2.6,6.6);
+  sgDraw(ctx,R.hb,R,v);
+  if(p>0){const c=rlL(-1300,0,S(Math.min(1,p*1.7))),bw=rlL(240,2700,S(seg(4.4,6.6)));
+   ctx.save();ctx.translate(540,960);ctx.rotate(A);ctx.beginPath();ctx.rect(-1700,c-bw/2,3400,bw);ctx.rotate(-A);ctx.translate(-540,-960);ctx.clip();sgDraw(ctx,R.ha,R,v);ctx.restore();
+   if(bw<2600){ctx.save();ctx.translate(540,960);ctx.rotate(A);ctx.globalCompositeOperation='lighter';[c-bw/2,c+bw/2].forEach(y=>{const g=ctx.createLinearGradient(0,y-34,0,y+34);g.addColorStop(0,'rgba(170,220,255,0)');g.addColorStop(0.5,'rgba(225,242,255,.85)');g.addColorStop(1,'rgba(170,220,255,0)');ctx.fillStyle=g;ctx.fillRect(-1700,y-34,3400,68)});ctx.restore()}}
+  sgShine(ctx,R,v,seg(6.6,7.8),1);sgScrim(ctx,[420,0.45],[460,0.6]);
+  sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(2.8,3.3)));sgCap(ctx,'APRÈS',80,300,seg(5.6,6.2));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Fenêtre : visage en noir et blanc, une fenêtre lumineuse sur le sourire passe de l'avant à l'après, puis s'ouvre en grand */
+ {id:'mo-fenetre',nom:'Fenêtre',dur:9.5,check:4.6,sg:1,mo:1,premium:1,cues:{drop:3.4,hits:[0.8,3.4,6.6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.25*S(seg(0,6.6))),1+0.02*S(seg(0,9.5)));
+  const b0=moBox(R,v,0.32),e=S(seg(6.6,7.8)),b={x:rlL(b0.x,0,e),y:rlL(b0.y,0,e),w:rlL(b0.w,1080,e),h:rlL(b0.h,1920,e)},sw=t>=3.4,img=sw?R.ha:R.hb,sh=sw?Math.exp(-(t-3.4)*9):0,dx=Math.sin(t*90)*18*sh,ap=S(seg(0.8,1.6));
+  ctx.save();ctx.filter='grayscale(1) brightness(.72)';sgDraw(ctx,img,R,v);ctx.restore();
+  if(ap>0){ctx.save();ctx.translate(dx,0);ctx.beginPath();rlRR(ctx,b.x,b.y,b.w,b.h,18*(1-e));ctx.clip();ctx.translate(-dx,0);sgDraw(ctx,img,R,v,ap);if(sw)sgShine(ctx,R,v,seg(4,5.2),1);ctx.restore();
+   if(e<1){ctx.save();ctx.translate(dx,0);ctx.globalAlpha=ap*(1-e);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.shadowColor='#9fd8ff';ctx.shadowBlur=26;ctx.lineWidth=3;rlRR(ctx,b.x,b.y,b.w,b.h,18);ctx.stroke();ctx.restore()}}
+  sgCap(ctx,sw?'APRÈS':'AVANT',b.x+b.w/2+dx,b.y+b.h+46,ap*(1-e)*(sw?seg(3.5,3.9):1),'center',{size:24,ls:9,rule:0,ink:sw?SG_GOLD:null});
+  if(e>=1)sgCap(ctx,'APRÈS',80,300,seg(7.6,8.2));sgScrim(ctx,[300,0.35],[460,0.6]);
+  moFlash(ctx,t,3.4,0.05,0.45);sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Proportions : lignes de mesure posées sur les vraies dents (axe, ligne du sourire, repères), puis l'après en doré */
+ {id:'mo-mesures',nom:'Proportions',dur:10,check:6.4,sg:1,mo:1,premium:1,cues:{drop:4.2,hits:[0.8,6.8]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgCam(R,'mouth'),1.04+0.05*S(seg(0,10))),rv=S(seg(4.2,5.6));
+  sgDraw(ctx,R.hb,R,v);sgReveal(ctx,R,v,'v',rv,{f:300});sgShine(ctx,R,v,seg(6.8,8),1);
+  const b=moBox(R,v,0.06),[cx,cy]=sgScr(R,v,R.tcx,R.tcy),ga=t<4.4?1:seg(5,5.6),col=t<4.4?'#9fdcff':SG_GOLD,out=(1-seg(4.2,4.6))+(t>=4.6?ga:0),end=1-seg(8.6,9.4),al=Math.min(1,out)*end;
+  ctx.fillStyle='rgba(0,0,0,'+(0.22*al)+')';ctx.fillRect(0,0,1080,1920);
+  moLine(ctx,cx,b.y-260,cx,b.y+b.h+260,S(seg(0.8,1.8)),col,al,2.5);
+  moLine(ctx,b.x-160,cy,b.x+b.w+160,cy,S(seg(1.2,2.2)),col,al*0.85,2,[10,10]);
+  moBrackets(ctx,b,44,col,seg(1.8,2.5)*al,3);
+  const bt=(R.bolt||[]).filter((_,i)=>i%3===0),ty=b.y+b.h+70;moLine(ctx,b.x,ty,b.x+b.w,ty,S(seg(2,2.6)),col,al*0.7,1.5);
+  bt.forEach((q,i)=>{const [x]=sgScr(R,v,q[0],q[1]),a=seg(2.2+i*0.06,2.5+i*0.06)*al;if(x>b.x&&x<b.x+b.w)moLine(ctx,x,ty-14,x,ty+14,1,col,a,2)});
+  [[cx,b.y-260],[cx,b.y+b.h+260],[b.x-160,cy],[b.x+b.w+160,cy]].forEach(([x,y],i)=>moDot(ctx,x,y,7,col,seg(1.6+i*0.1,2+i*0.1)*al));
+  moVText(ctx,t<4.4?'PROPORTIONS':'ÉQUILIBRE',90,960,40,(t<4.4?seg(1.5,2.4)*(1-seg(4,4.4)):seg(5,5.8))*end,{w:600,ls:18,ink:t<4.4?'#cfeeff':SG_GOLD});
+  sgScrim(ctx,[420,0.45],[460,0.6]);sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(4,4.4)));sgCap(ctx,'APRÈS',80,300,seg(5.4,6));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Viseur : quatre repères lumineux se resserrent sur le sourire comme une mise au point, déclic, l'après */
+ {id:'mo-viseur',nom:'Viseur',dur:9.5,check:4.8,sg:1,mo:1,premium:1,cues:{drop:3.6,hits:[0.6,2.4,3.6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  let v=t<3.6?sgMix(R,W,M,S(seg(2.4,3.6))*0.6):sgMix(R,sgMix(R,W,M,0.6),W,S(seg(6.5,9.2))*0.8);v=sgZ(R,v,1.02);
+  sgDraw(ctx,t<3.6?R.hb:R.ha,R,v);if(t>=3.6)sgShine(ctx,R,v,seg(4.4,5.6),1);sgScrim(ctx,[360,0.4],[460,0.55]);
+  const mb=moBox(R,v,0.3),F={x:60,y:150,w:960,h:1620},k=t<3.6?S(seg(0.9,2.4)):1-S(seg(5.8,6.8)),B={x:rlL(F.x,mb.x,k),y:rlL(F.y,mb.y,k),w:rlL(F.w,mb.w,k),h:rlL(F.h,mb.h,k)},al=seg(0.3,0.9)*(1-seg(9,9.4)),col='#36f5b0',pu=1+0.25*Math.sin(t*7);
+  moBrackets(ctx,B,Math.min(80,B.w*0.22),col,al,4);[[B.x,B.y],[B.x+B.w,B.y],[B.x,B.y+B.h],[B.x+B.w,B.y+B.h]].forEach(([x,y])=>moDot(ctx,x,y,7*pu,col,al));
+  if(t>2.4&&t<3.6){const [x,y]=[B.x+B.w/2,B.y+B.h/2];moLine(ctx,x-26,y,x+26,y,1,col,seg(2.4,2.6),2);moLine(ctx,x,y-26,x,y+26,1,col,seg(2.4,2.6),2)}
+  moPill(ctx,'MISE AU POINT',540,Math.min(1700,B.y+B.h+80),seg(2.3,2.6)*(1-seg(3.4,3.6)),{size:24,bg:'rgba(10,30,22,.75)',ink:col,glow:'rgba(54,245,176,.6)'});
+  moWord(ctx,'APRÈS',540,330,110,seg(3.7,3.95)*(1-seg(6.4,6.8)),{pop:seg(3.6,4.1),ls:6,ink:SG_GOLD});
+  moFlash(ctx,t,3.6,0.06,0.75);sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Loupe : une loupe dorée glisse sur les dents et montre l'après en gros plan, puis s'ouvre sur tout l'écran */
+ {id:'mo-loupe',nom:'Loupe',dur:9.5,check:3.4,sg:1,mo:1,premium:1,cues:{drop:1.6,hits:[1.6,6.2]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.7),1.02+0.03*S(seg(6,9.5))),b=moBox(R,v,0),[mx,my]=sgScr(R,v,R.tcx,R.tcy);
+  sgDraw(ctx,R.hb,R,v);
+  const ex=S(seg(6,7.3)),r=rlL(230*rlO(seg(1,1.6)),1600,ex),lx=rlL(b.x+b.w*moKey([[1.6,0.12],[4,0.88],[5.8,0.5]],t),mx,ex*0+0),ly=my+14*Math.sin(t*2.2)*(1-ex),k=rlL(1.55,1,ex);
+  if(r>2){ctx.save();ctx.beginPath();ctx.arc(lx,ly,r,0,Math.PI*2);ctx.clip();const vz=moZoomAt(v,lx,ly,k);ctx.fillStyle='#000';ctx.fillRect(0,0,1080,1920);sgDraw(ctx,R.ha,R,vz);sgShine(ctx,R,vz,seg(6.8,8),1);ctx.restore();
+   if(ex<1){ctx.save();ctx.globalAlpha=1-ex;ctx.strokeStyle=SG_GOLD;ctx.lineWidth=7;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=30;ctx.beginPath();ctx.arc(lx,ly,r,0,Math.PI*2);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(lx,ly,r-10,0,Math.PI*2);ctx.stroke();ctx.restore();
+    sgCap(ctx,'APRÈS',lx,ly-r-36,seg(1.5,2)*(1-ex),'center',{size:22,ls:8,rule:0,ink:SG_GOLD})}}
+  sgScrim(ctx,[420,0.45],[460,0.6]);sgCap(ctx,'AVANT',80,300,seg(0.4,1)*(1-seg(1.4,1.8)));sgCap(ctx,'APRÈS',80,300,seg(7.2,7.8));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Pixels : l'avant se décompose en gros pixels, qui se recomposent en après */
+ {id:'mo-pixels',nom:'Pixels',dur:9,check:2.8,sg:1,mo:1,premium:1,cues:{drop:3,hits:[0.4,6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.3+0.4*S(seg(0,9))),1.02);
+  const px=t<3?rlL(1,72,Math.pow(seg(1.3,3),2)):rlL(72,1,S(seg(3,4.8)));moPix(ctx,t<3?R.hb:R.ha,R,v,px);
+  if(px>10){ctx.save();ctx.globalAlpha=Math.min(0.22,px/300);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=1080;x+=1080/Math.round(1080/px)){ctx.moveTo(x,0);ctx.lineTo(x,1920)}for(let y=0;y<=1920;y+=1920/Math.round(1920/px)){ctx.moveTo(0,y);ctx.lineTo(1080,y)}ctx.stroke();ctx.restore()}
+  if(t>=3)sgShine(ctx,R,v,seg(5.2,6.4),1);sgScrim(ctx,[420,0.45],[460,0.6]);
+  sgCap(ctx,'AVANT',80,300,seg(0.4,1)*(1-seg(2.4,2.8)));sgCap(ctx,'APRÈS',80,300,seg(4.6,5.2));
+  moFlash(ctx,t,3,0.05,0.35);sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Poussière d'étoiles : une traînée d'étincelles balaie les dents et laisse l'après derrière elle */
+ {id:'mo-poussiere',nom:'Étincelles',dur:9.5,check:4.4,sg:1,mo:1,premium:1,cues:{drop:3,hits:[0.4,6.2]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),v=sgZ(R,sgMix(R,sgCam(R,'wide'),sgCam(R,'mouth'),0.6+0.4*S(seg(0,3))),1+0.03*S(seg(3,9.5))),b=moBox(R,v,0.25),p=seg(3,5.8);
+  sgDraw(ctx,R.hb,R,v);sgReveal(ctx,R,v,'h',S(p),{f:200});const X=rlL(-200,1280,S(p))-100;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  if(p>0&&p<1)for(let i=0;i<240;i++){const u=moRnd(i),w=moRnd(i+500),z=moRnd(i+900),x=X+(u-0.8)*320,y=b.y+w*b.h+Math.sin(t*4+i)*12-(0.8-u)*60,a=Math.max(0,1-Math.abs(u-0.8)*2.6)*(0.5+0.5*Math.sin(t*20+i));if(a<=0.02)continue;ctx.globalAlpha=a;ctx.fillStyle=z>0.6?'#FFE7B0':'#fff';ctx.beginPath();ctx.arc(x,y,2.2+z*5,0,Math.PI*2);ctx.fill()}
+  for(let i=0;i<90;i++){const x=b.x+moRnd(i+1300)*b.w,y=b.y+b.h*0.25+moRnd(i+1700)*b.h*0.5,st=3+((x+100)/1480)*2.8,a=seg(st,st+0.2)*(1-seg(7.4,8.4))*Math.max(0,Math.sin(t*5+i*1.7));if(a<=0.02)continue;const s=3+moRnd(i+2100)*7;ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.fillRect(x-s*2,y-0.8,s*4,1.6);ctx.fillRect(x-0.8,y-s*2,1.6,s*4)}
+  ctx.restore();sgShine(ctx,R,v,seg(6,7.2),1);sgScrim(ctx,[420,0.45],[460,0.6]);
+  sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(2.8,3.3)));sgCap(ctx,'APRÈS',80,300,seg(5.4,6));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Galerie 3D : quatre cartes en perspective défilent (visage avant, sourire avant, sourire après, visage après) */
+ {id:'mo-galerie',nom:'Galerie 3D',dur:10,check:4.3,sg:1,mo:1,premium:1,cues:{drop:2,hits:[0.5,3.6,5.2,7]},frame(ctx,R,t,o){
+  rlBase(ctx,'#121216','#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  const C=[{img:R.hb,cam:W,lab:'AVANT'},{img:R.hb,cam:M,lab:'AVANT · SOURIRE'},{img:R.ha,cam:M,lab:'APRÈS · SOURIRE'},{img:R.ha,cam:W,lab:'APRÈS'}];
+  const s=moKey([[0.6,-1.2],[1.6,0],[3,0],[3.6,1],[4.6,1],[5.2,2],[6.2,2],[6.8,3]],t),e=S(seg(7,8.2));
+  C.map((c,i)=>({...c,i,o:i-s})).sort((a,b)=>Math.abs(b.o)-Math.abs(a.o)).forEach(c=>{const ao=Math.abs(c.o),last=c.i===3;if(ao>2.6)return;let w=600,h=920,cx=540+c.o*440,sc=1-0.2*Math.min(1.6,ao),sk=-c.o*0.16;
+   if(last&&e>0){w=rlL(w,1080,e);h=rlL(h,1920,e);cx=rlL(cx,540,e);sc=rlL(sc,1,e);sk=rlL(sk,0,e)}else if(e>0&&!last)return;
+   ctx.save();ctx.translate(cx,960);ctx.transform(sc,sk*sc,0,sc,0,0);const box={x:-w/2,y:-h/2,w,h,r:30*(1-e)};
+   ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=50;ctx.fillStyle='#222';rlRR(ctx,box.x,box.y,w,h,box.r);ctx.fill();ctx.shadowBlur=0;
+   sgDraw(ctx,c.img,R,moBoxV(R,c.cam,box,1.02),1,box);if(last&&c.i===3)sgShine(ctx,R,moBoxV(R,c.cam,box,1.02),seg(8.2,9.3),1,box);
+   if(ao>0.05){ctx.fillStyle='rgba(0,0,0,'+Math.min(0.6,ao*0.45)+')';rlRR(ctx,box.x,box.y,w,h,box.r);ctx.fill()}
+   if(e<1){ctx.strokeStyle='rgba(255,255,255,'+(0.35*(1-e))+')';ctx.lineWidth=2;rlRR(ctx,box.x,box.y,w,h,box.r);ctx.stroke()}ctx.restore();
+   if(ao<0.3&&e<0.5)sgCap(ctx,c.lab,540,960+h*sc/2+56,(1-ao/0.3)*(1-e*2),'center',{size:24,ls:8,rule:0,ink:c.i>1?SG_GOLD:null})});
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Portfolio : grand titre vertical, photo encadrée et sommaire qui suit chaque étape */
+ {id:'mo-portfolio',nom:'Portfolio',dur:10,check:5.4,sg:1,mo:1,premium:1,cues:{drop:4.4,hits:[0.4,2.4,6.6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#2A2B31','#1B1C20');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  const st=[{img:R.hb,cam:W,n:'Visage avant',f:'grayscale(.85)'},{img:R.hb,cam:M,n:'Sourire avant',f:'grayscale(.85)'},{img:R.ha,cam:M,n:'Sourire après',f:'none'},{img:R.ha,cam:W,n:'Visage après',f:'none'}],T=[0,2.4,4.4,6.6],ai=t<2.4?0:t<4.4?1:t<6.6?2:3;
+  const box={x:300,y:330,w:700,h:960,r:22},enter=rlO(seg(0.2,1.1));
+  moVText(ctx,o.titre||'Avant · Après',165,960,140,seg(0.3,1.2),{w:800});
+  if(o.nom)sgSerif(ctx,o.nom,box.x+box.w,290,46,seg(0.6,1.4),{it:1,align:'right'});
+  ctx.save();ctx.translate(0,60*(1-enter));ctx.globalAlpha=enter;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=50;ctx.fillStyle='#000';rlRR(ctx,box.x,box.y,box.w,box.h,box.r);ctx.fill();ctx.shadowBlur=0;
+  for(let i=0;i<=ai;i++){const s=st[i],k=i===0?1:S(seg(T[i],T[i]+0.6));if(k<=0)continue;ctx.save();ctx.beginPath();rlRR(ctx,box.x,box.y,box.w,box.h*k,box.r);ctx.clip();const z=1+0.05*seg(T[i],T[i]+2.4);ctx.filter=s.f;sgDraw(ctx,s.img,R,moBoxV(R,s.cam,box,z),1,box);ctx.restore()}
+  if(ai>=2)sgShine(ctx,R,moBoxV(R,st[ai].cam,box,1.05),seg(T[ai]+0.6,T[ai]+1.6),1,box);ctx.restore();
+  st.forEach((s,i)=>{const y=1400+i*82,on=i===ai,a=seg(1+i*0.15,1.6+i*0.15);ctx.save();ctx.globalAlpha=a*(on?1:0.35);ctx.font=(on?'700 ':'500 ')+(on?44:38)+'px Outfit,Arial,sans-serif';ctx.fillStyle=on?(i>1?SG_GOLD:'#fff'):'#fff';ctx.textBaseline='middle';ctx.fillText(s.n,box.x+(on?40:0),y);if(on){ctx.fillStyle=SG_GOLD;ctx.fillRect(box.x,y-1,26,3)}ctx.restore()});
+  sgChrome(ctx,{...o,titre:'',nom:''},t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Bilan : étiquette « avant le soin », déclic vers l'après, puis une fiche résultat se coche ligne par ligne */
+ {id:'mo-bilan',nom:'Bilan',dur:9.5,check:6.2,sg:1,mo:1,premium:1,cues:{drop:3.2,hits:[0.4,4.4,5,5.6]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  const sw=t>=3.2,v=sw?sgZ(R,sgMix(R,W,M,0.35*S(seg(3.2,9.5))),1+0.1*Math.exp(-(t-3.2)*6)):sgZ(R,W,1+0.03*seg(0,3.2));
+  sgDraw(ctx,sw?R.ha:R.hb,R,v);if(sw)sgShine(ctx,R,v,seg(3.8,5),1);sgScrim(ctx,[420,0.45],[700,0.65]);
+  moPill(ctx,sw?'APRÈS LE SOIN':'AVANT LE SOIN',540,250,sw?seg(3.3,3.6):seg(0.3,0.7),sw?{bg:'rgba(255,246,228,.96)',glow:'rgba(216,189,134,.8)'}:{});
+  const k=rlO(seg(3.9,4.5));if(k>0){const x=60-640*(1-k),y=1250,w=600,h=380;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=40;ctx.fillStyle='rgba(250,250,248,.95)';rlRR(ctx,x,y,w,h,30);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#141414';ctx.font='800 44px Outfit,Arial,sans-serif';ctx.textBaseline='middle';ctx.fillText('Résultat',x+40,y+62);
+   ['Teinte plus lumineuse','Sourire harmonieux','Résultat naturel'].forEach((s,i)=>{const a=seg(4.4+i*0.6,4.7+i*0.6),yy=y+150+i*76;ctx.globalAlpha=0.25+0.75*a;ctx.fillStyle=a>0?SG_GOLD:'#ccc';ctx.beginPath();ctx.arc(x+58,yy,20,0,Math.PI*2);ctx.fill();
+    if(a>0){ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x+48,yy+1);ctx.lineTo(x+48+7*Math.min(1,a*2),yy+1+7*Math.min(1,a*2));if(a>0.5)ctx.lineTo(x+55+13*(a-0.5)*2,yy+8-16*(a-0.5)*2);ctx.stroke()}
+    ctx.fillStyle='#222';ctx.font='600 34px Outfit,Arial,sans-serif';ctx.fillText(s,x+100,yy+2)});ctx.restore()}
+  moFlash(ctx,t,3.2,0.06,0.7);sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur)}},
+ /* Écran : la photo dans un écran, un curseur touche le bouton « avant le soin », l'écran passe à l'après */
+ {id:'mo-ecran',nom:'Écran',dur:9.5,check:3.4,sg:1,mo:1,premium:1,cues:{drop:3.5,hits:[0.4,3.5]},frame(ctx,R,t,o){
+  rlBase(ctx,'#0B0B0D','#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth'),sw=t>=3.5;
+  const pn={x:110,y:240,w:860,h:1300,r:46},box={x:136,y:266,w:808,h:1060,r:30},en=rlO(seg(0.1,0.9));
+  ctx.save();ctx.translate(0,80*(1-en));ctx.globalAlpha=en;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=60;ctx.fillStyle='#17171A';rlRR(ctx,pn.x,pn.y,pn.w,pn.h,pn.r);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;rlRR(ctx,pn.x,pn.y,pn.w,pn.h,pn.r);ctx.stroke();
+  const cam=sw?sgMix(R,W,M,S(seg(5.6,8.6))*0.8):W,vb=moBoxV(R,cam,box,1+0.04*seg(0,3.5)+(sw?0.1*Math.exp(-(t-3.5)*6):0));sgDraw(ctx,sw?R.ha:R.hb,R,vb,1,box);if(sw)sgShine(ctx,R,vb,seg(4.2,5.4),1,box);
+  const fl=Math.exp(-Math.pow((t-3.5)/0.07,2));if(fl>0.02){ctx.fillStyle='rgba(255,255,255,'+0.8*fl+')';rlRR(ctx,box.x,box.y,box.w,box.h,box.r);ctx.fill()}
+  const pr=t>3.4&&t<3.62?0.94:1;ctx.save();ctx.translate(540,1436);ctx.scale(pr,pr);moPill(ctx,sw?'APRÈS LE SOIN':'AVANT LE SOIN',0,0,1,sw?{bg:'rgba(255,246,228,.97)',glow:'rgba(216,189,134,.9)'}:{});ctx.restore();ctx.restore();
+  const rp=seg(3.5,4.2);if(rp>0&&rp<1){ctx.save();ctx.globalAlpha=1-rp;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(540,1436,30+rp*120,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  const cp=S(seg(2.2,3.3)),co=S(seg(4.2,5.2)),cx=rlL(rlL(930,560,cp),980,co),cy=rlL(rlL(1820,1452,cp),1900,co),ca=seg(2,2.3)*(1-co);
+  if(ca>0){ctx.save();ctx.globalAlpha=ca;ctx.translate(cx,cy);ctx.scale(t>3.4&&t<3.62?0.88:1,t>3.4&&t<3.62?0.88:1);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,58);ctx.lineTo(15,45);ctx.lineTo(26,70);ctx.lineTo(37,65);ctx.lineTo(26,41);ctx.lineTo(45,41);ctx.closePath();ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
+  sgChrome(ctx,{...o,titre:''},t,this.dur);if(o.titre)sgSerif(ctx,o.titre,540,170,62,seg(0.4,1.2),{});sgFade(ctx,t,this.dur)}}
 ];
 RL_TPL.unshift(...MO_TPL);
 try{document.fonts.load('600 40px DGSerif').then(()=>document.fonts.load('italic 500 40px DGSerif')).then(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs()}).catch(()=>{})}catch(e){}
