@@ -141,7 +141,7 @@ const MO_TPL3=[
 RL_TPL.splice(SG_TPL.length,0,...MO_TPL3);
 
 /* ---------- après l'export : partage, carrousel, légende ---------- */
-function rlOutExtra(){return '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn sm" data-a="rl-share">📤 Partager (Instagram…)</button><button class="btn sm" data-a="rl-caption">✍️ Légende + hashtags</button><button class="btn sm" data-a="rl-carousel">🖼️ Carrousel 4:5</button></div>'+
+function rlOutExtra(){try{localStorage.setItem('dg_vid','1')}catch(e){}return '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn sm" data-a="rl-share">📤 Partager (Instagram…)</button><button class="btn sm" data-a="rl-caption">✍️ Légende + hashtags</button><button class="btn sm" data-a="rl-carousel">🖼️ Carrousel 4:5</button></div>'+
  ((RL.music||'energie')==='aucune'?'<p style="margin:8px 0 0;text-align:center;color:var(--muted);font-size:13px">🎵 Vidéo sans musique : dans Instagram, touchez ♫ et choisissez un son marqué ↗ (tendance).</p>':'<p style="margin:8px 0 0;text-align:center;color:var(--muted);font-size:13px">Astuce : un son tendance d’Instagram donne souvent plus de portée. Choisissez « Sans musique » puis ajoutez-le dans Instagram.</p>')}
 async function rlShareFiles(files,text){try{if(text&&navigator.clipboard)await navigator.clipboard.writeText(text)}catch(e){}
  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});if(text)toast('Légende copiée : collez-la dans Instagram');return true}catch(e){if(e&&e.name==='AbortError')return true}}

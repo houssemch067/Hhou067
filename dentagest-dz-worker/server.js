@@ -1,12 +1,13 @@
 // DentaGest DZ — site + Cloud du cabinet (synchronisation chiffrée de bout en bout, équipe, multi-praticiens)
 import APP from "./app-index.html";
 import GUIDE from "./installer-android.html";
+import LANDING from "./landing.html";
 var __name = (f) => f;
 var WA_ROUTES = {};
 var WaError = class extends Error {};
 var webhook = async () => new Response("Bientôt disponible", { status: 404 });
 var TYPES = { woff2: "font/woff2", png: "image/png", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", webmanifest: "application/manifest+json" };
-var PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE };
+var PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE, "/decouvrir": LANDING, "/decouvrir.html": LANDING };
 var COLS = { patients: "", rdv: "", ordos: "o", certifs: "o", modeles: "o", meds: "o", paiements: "f", devis: "f", config: "" };
 var PERMS = /^[fopd]*$/;
 var SCOPED = ["rdv", "paiements", "devis"];
