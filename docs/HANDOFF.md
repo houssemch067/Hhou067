@@ -157,18 +157,13 @@ fake host, as in `marketing/capture2.js`.
 - Ads are created from an IG post with creative
   `{source_instagram_media_id, object_id: 1434772993054182, instagram_user_id: 17841430174265201}`.
 
-**Audience (about 2 300–2 700 people):**
-- Algeria, ages 25–55, Instagram only (stream, reels, explore, story).
-- It's a `flexible_spec` with 2 layers, so a person must match both (AND).
-- **Layer 1 (any of these):**
-  - job titles: Dentist `108768179146852`, Dentist/Orthodontist `117785311602404`, Orthodontist/Small business owner `783786835008288`, Dental assistant `104023542966767`, Dental nurse `108086682552943`, Dental hygienist `106483076053821`
-  - studies: Dentistry `108158462546495`, BDS Dentistry `200504049960954`
-  - school: Faculty of Dentistry `110134172349057`
-  - interest: Dental school `6003382042002`
-- **Layer 2 (any of these):**
-  - industry: Medical and health services `6012903159383`
-  - the same job titles
-  - the same studies
+**Audience since 23 Nov (about 23 500–27 600 people), ad set renamed "Dentistes & cabinets DZ · FB+IG · 25-60":**
+- Why it changed: the 22 Nov audience (job titles AND industry, Instagram only) was about 1 000 people in reality. Few Algerian dentists fill in their job on Facebook. It spent only $0.49 on day one.
+- Algeria, ages 25–60, **Facebook + Instagram** (FB feed, story, reels; IG stream, reels, explore, story). `video_feeds` is refused by the API (deprecated).
+- `flexible_spec` with 2 layers (AND):
+- **Layer 1, dental signal (any):** interest Dental school `6003382042002`; job titles Dentist `108768179146852`, Dentist/Orthodontist `117785311602404`, Orthodontist `783786835008288`; studies Dentistry `108158462546495`, BDS Dentistry `200504049960954`
+- **Layer 2, runs a practice (any):** behaviours "Administrateurs de Pages Santé et beauté" `6020568271383`, "Administrateurs de Page professionnelle" `6020530281783`; or the same job titles or studies
+- Estimates tested: layer 1 alone ≈ 390–450k (too broad, includes patients and students); layer 2 with health page admins only ≈ 10–12k; adding small business owners `6002714898572` and all page admins `6015683810783` ≈ 175–205k.
 
 **Paused (keep paused):**
 - 6 old Instagram-app boosts with no targeting. They brought in young and off-target followers.
