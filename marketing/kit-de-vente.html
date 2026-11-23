@@ -1,0 +1,119 @@
+<title>Kit de vente DentaGest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout : une colonne de lecture, des fiches de messages à copier, galeries de carrousels défilantes */
+:root{--bg:#F6F7F6;--surface:#FFFFFF;--fg:#141716;--muted:#5D6663;--line:#DDE3E0;--acc:#0B7A6A;--acc-soft:#E3F3EF;--wa:#1E9E50;
+ --f-disp:Outfit,"Segoe UI",system-ui,sans-serif;--f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D0F0F;--surface:#161A19;--fg:#EEF2F0;--muted:#9AA5A1;--line:#2A302E;--acc:#8BEAD6;--acc-soft:#173430;--wa:#3DDC84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D0F0F;--surface:#161A19;--fg:#EEF2F0;--muted:#9AA5A1;--line:#2A302E;--acc:#8BEAD6;--acc-soft:#173430;--wa:#3DDC84;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.w{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0;letter-spacing:-.01em}
+header.top{padding-block:40px 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eb{font:700 12px var(--f-disp);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(30px,6vw,44px);margin:8px 0 10px}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+nav.toc a{font:600 14px var(--f-disp);text-decoration:none;color:var(--fg);padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.toc a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{padding-block:34px 6px}
+section>h2{font-size:26px;margin-bottom:6px}
+section>p.sub{color:var(--muted);margin:0 0 16px;max-width:64ch}
+.plan{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.plan div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.plan b{display:block;font:700 15px var(--f-disp);margin-bottom:2px}.plan span{color:var(--muted);font-size:14.5px}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.msg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 10px}
+.msg-h h3{font-size:18px}.msg-h small{display:block;color:var(--muted);font:500 13.5px var(--f-body);margin-top:2px}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);padding:3px;border-radius:999px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 13px var(--f-disp);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--acc);color:var(--surface)}
+.txt{margin:0 16px;padding:14px 16px;background:var(--bg);border-radius:12px;white-space:pre-wrap;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.txt[dir="rtl"]{font-family:Tahoma,"Noto Sans Arabic",var(--f-body);font-size:16px}
+.msg-f{display:flex;justify-content:flex-end;padding:10px 16px 14px}
+.copy{font:700 14px var(--f-disp);border:1.5px solid var(--acc);color:var(--acc);background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer}
+.copy.ok{background:var(--acc);color:var(--surface)}
+.caro{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.caro h3{font-size:19px;margin-bottom:10px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.strip img{width:200px;max-width:60vw;aspect-ratio:4/5;border-radius:10px;border:1px solid var(--line);scroll-snap-align:start;flex:none}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
+.kpi{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.kpi b{display:block;font:800 22px var(--f-disp);color:var(--acc)}.kpi span{font-size:13.5px;color:var(--muted)}
+@media (max-width:520px){.kpi{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="w">
+<header class="top">
+ <div class="eb">DentaGest DZ · usage interne</div>
+ <h1>Kit de vente</h1>
+ <p class="lead">Les messages prêts à envoyer pour trouver vos premiers cabinets clients, en français et en darja, et 3 carrousels à partager dans les groupes de dentistes. Remplacez les mots entre crochets avant d’envoyer.</p>
+ <nav class="toc" aria-label="Sommaire"><a href="#rythme">Rythme</a><a href="#dm">Prospection Instagram</a><a href="#wa">WhatsApp</a><a href="#essai">Suivi de l’essai</a><a href="#objections">Objections</a><a href="#groupes">Groupes</a><a href="#partenaires">Partenaires</a><a href="#carrousels">Carrousels</a></nav>
+</header>
+
+<section id="rythme"><h2>Le rythme qui marche</h2><p class="sub">La régularité compte plus que le volume. Une heure par jour suffit au début.</p>
+ <div class="plan">
+  <div><b>Chaque jour</b><span>10 messages à des comptes de dentistes algériens (offre vidéo gratuite), et réponse à tous les commentaires.</span></div>
+  <div><b>Chaque essai</b><span>Messages WhatsApp à J1, J3 et J6 (modèles plus bas). L’application affiche aussi ses propres rappels.</span></div>
+  <div><b>Chaque semaine</b><span>1 carrousel partagé dans 3 groupes de dentistes, et une démo chez un distributeur ou un labo.</span></div>
+ </div>
+ <p class="note">À suivre chaque lundi :</p>
+ <div class="kpi"><div><b>Essais</b><span>démarrés cette semaine</span></div><div><b>Activés</b><span>1re vidéo ou ordonnance faite</span></div><div><b>Payants</b><span>cabinets abonnés</span></div></div>
+</section>
+
+<section id="dm"><h2>Prospection Instagram</h2><p class="sub">Visez les dentistes qui publient déjà leurs cas : ils comprennent tout de suite l’intérêt du Studio vidéo.</p><div data-group="dm"></div></section>
+<section id="wa"><h2>WhatsApp</h2><p class="sub">Pour répondre aux personnes qui écrivent depuis la page de découverte ou la bio.</p><div data-group="wa"></div></section>
+<section id="essai"><h2>Suivi de l’essai</h2><p class="sub">Un message court et personnel, envoyé à la main, convertit bien mieux qu’une relance automatique.</p><div data-group="essai"></div></section>
+<section id="objections"><h2>Réponses aux objections</h2><p class="sub">Restez factuel et ne promettez jamais de résultat clinique.</p><div data-group="obj"></div></section>
+<section id="groupes"><h2>Publications pour groupes de dentistes</h2><p class="sub">Partagez d’abord quelque chose d’utile (un carrousel), le lien vient à la fin.</p><div data-group="grp"></div></section>
+<section id="partenaires"><h2>Partenaires</h2><p class="sub">Distributeurs et labos voient des dizaines de cabinets chaque semaine. Fixez la commission avant d’envoyer.</p><div data-group="part"></div></section>
+
+<section id="carrousels"><h2>Carrousels</h2><p class="sub">Images 4:5 (1080 × 1350) aux couleurs de DentaGest. Les fichiers sont aussi fournis à part, prêts à publier.</p>
+ <div class="caro"><h3>Réussir ses photos avant/après</h3><div class="strip" data-caro="photos" data-n="7"></div></div>
+ <div class="caro"><h3>6 idées de Reels qui attirent des patients</h3><div class="strip" data-caro="reels" data-n="8"></div></div>
+ <div class="caro"><h3>Cabinet sans papier en 7 jours</h3><div class="strip" data-caro="sans-papier" data-n="7"></div></div>
+ <div data-group="caro"></div>
+</section>
+</div>
+
+<script>
+var LINK='https://dentagest-dz.dentagestdz.workers.dev/decouvrir';
+var M=[
+ {g:'dm',t:'Premier message',d:'Offre d’une vidéo avant/après gratuite',fr:'Bonjour Docteur 👋\nJ’ai vu vos cas sur Instagram, très beau travail !\nJe développe DentaGest DZ, une application pour les cabinets dentaires en Algérie. Je vous propose de transformer gratuitement un de vos avant/après en Reel animé, prêt à publier.\nEnvoyez-moi les 2 photos ici (avec l’accord du patient) et je vous renvoie la vidéo. Ça vous intéresse ?',dz:'Salam alikoum Docteur 👋\nChefna les cas ta3kom f Instagram, khedma chaba bezzaf !\nAna li dert DentaGest DZ, application l les cabinets dentaires f Dzayer. Ndirelkom gratuit un Reel avant/après animé b tsawer ta3kom, wajed bach tpubliwah.\nAb3atouli les 2 tsawer hna (b l’accord ta3 le patient) w nrej3elkom la vidéo. Wach raykom ?'},
+ {g:'dm',t:'Après l’envoi de la vidéo',d:'Le moment de proposer l’essai',fr:'Voici votre vidéo 🎬 Vous pouvez la publier telle quelle.\nSi vous voulez en faire vous-même, c’est 2 minutes dans DentaGest DZ, avec aussi l’agenda, les ordonnances et la caisse du cabinet.\nEssai gratuit 7 jours : '+LINK,dz:'Hak la vidéo ta3kom 🎬 Tqedrou tpubliwha kima rahi.\nIla habbitou tdirouhom wahedkom, 2 minutes ghir f DentaGest DZ, w fiha zeda l’agenda, les ordonnances w la caisse ta3 le cabinet.\n7 ayam gratuit : '+LINK},
+ {g:'dm',t:'Relance (3 jours sans réponse)',d:'Une seule relance, courte',fr:'Bonjour Docteur, je reviens vers vous pour la vidéo avant/après offerte. Si vous avez un cas dont vous êtes fier, envoyez-le-moi, je m’en occupe 😊',dz:'Salam Docteur, ghir nfekkrekom b la vidéo avant/après gratuite. Ila 3andkom cas tfakhrou bih, ab3atouh w ana nkhdemhoulkom 😊'},
+ {g:'wa',t:'Réponse à une première question',d:'Quelqu’un écrit depuis la page ou la bio',fr:'Bonjour et merci pour votre message 🙂\nDentaGest DZ regroupe l’agenda, les dossiers patients, les ordonnances, la caisse et le Studio vidéo avant/après. Ça marche sur téléphone, tablette et PC, même sans internet.\nVous pouvez essayer gratuitement 7 jours ici : '+LINK+'\nQuelle est votre question ?',dz:'Salam w merci 3la le message 🙂\nDentaGest DZ fiha l’agenda, les dossiers ta3 les patients, les ordonnances, la caisse w le Studio vidéo avant/après. Temchi 3la téléphone, tablette w PC, hatta bla internet.\nTqedrou tjerbouha 7 ayam gratuit hna : '+LINK+'\nWach hiya la question ta3kom ?'},
+ {g:'wa',t:'Offre fondateurs',d:'Pour les 30 premiers cabinets',fr:'Avec plaisir ! L’offre fondateurs est réservée aux 30 premiers cabinets : un tarif réduit à vie, en échange d’un court témoignage vidéo une fois que l’application vous a convaincu.\nCommencez par l’essai gratuit de 7 jours ; je bloque votre place dès aujourd’hui. Quel est le nom de votre cabinet et votre ville ?',dz:'Avec plaisir ! L’offre fondateurs ghir l les 30 cabinets lowlin : prix réduit pour toujours, w f l’mqabel témoignage vidéo sghir ki tchoufou l’application nafe3tkom.\nBdaw b l’essai gratuit 7 ayam, w ana nhabeslkom la place men lyoum. Wach howa esm le cabinet ta3kom w f ayya wilaya ?'},
+ {g:'essai',t:'Jour 1',d:'Aider à faire la première vidéo',fr:'Bonjour Docteur, merci d’avoir démarré l’essai DentaGest DZ !\nLe plus rapide pour voir ce que ça vaut : faites votre première vidéo avant/après avec la prise de vue guidée (onglet Studio). Si vous voulez, je vous montre en 5 minutes par appel.',dz:'Salam Docteur, merci 3la l’essai ta3 DentaGest DZ !\nBach tchoufou wach tsswa, dirou awel vidéo avant/après b la prise de vue guidée (onglet Studio). Ila habbitou, nwerrilkom f 5 minutes b appel.'},
+ {g:'essai',t:'Jour 3',d:'Vérifier que tout va bien',fr:'Bonjour Docteur, comment se passe l’essai ? Une astuce : envoyez l’ordonnance en PDF au patient par WhatsApp, et ajoutez vos rendez-vous de la semaine pour les rappels de la veille.\nUne question, un blocage ? Je suis là.',dz:'Salam Docteur, kifach rahi l’application m3akom ? Astuce : ab3atou l’ordonnance PDF l le patient f WhatsApp, w dkhlou les rendez-vous ta3 la semaine bach tfekrouhom nhar 9bel.\nKayen haja ma fhemtouhach ? Rani hna.'},
+ {g:'essai',t:'Jour 6',d:'Avant la fin de l’essai',fr:'Bonjour Docteur, votre essai se termine demain.\nPour garder vos patients, ordonnances et vidéos sans interruption, l’abonnement est à 2 000 DA par mois (ou 20 000 DA par an). Et si vous voulez faire partie des 30 cabinets fondateurs, je vous réserve le tarif réduit à vie.\nOn active ?',dz:'Salam Docteur, l’essai ta3kom ykemmel ghodwa.\nBach ma ykhessrouch les patients, les ordonnances w les vidéos, l’abonnement b 2000 DA f chhar (wela 20 000 DA f l’3am). W ila habbitou tkounou men les 30 cabinets fondateurs, nhabeslkom le prix réduit pour toujours.\nNactiviw ?'},
+ {g:'obj',t:'« C’est trop cher »',fr:'Je comprends. 2 000 DA par mois, c’est environ 70 DA par jour. Un seul reste à payer oublié dans le mois coûte souvent plus que ça, et la caisse de l’application les fait ressortir automatiquement. L’essai est gratuit 7 jours pour juger sur pièce.',dz:'Nfhemkom. 2000 DA f chhar, ya3ni ta9riban 70 DA f nhar. Versement wahed tensaweh f chhar ykelfkom ktar, w la caisse ta3 l’application tkherjelkom les restes à payer wahedha. Jerbouha 7 ayam gratuit w hakmou.'},
+ {g:'obj',t:'« J’ai déjà un logiciel »',fr:'Très bien ! Beaucoup de confrères gardent leur logiciel et utilisent DentaGest DZ pour le Studio vidéo et les ordonnances sur téléphone. Essayez juste le Studio pendant l’essai : une vidéo avant/après en 2 minutes.',dz:'Mlih ! Bezzaf men les confrères khallaw le logiciel ta3hom w ysta3mlou DentaGest DZ l le Studio vidéo w les ordonnances f le téléphone. Jerbou ghir le Studio f l’essai : vidéo avant/après f 2 minutes.'},
+ {g:'obj',t:'« Je n’ai pas le temps »',fr:'C’est justement le but : l’ordonnance se fait en 10 secondes à partir d’un modèle, et le rappel des rendez-vous en un clic. Commencez seulement par les patients du jour, sans tout ressaisir.',dz:'Hadi hiya l’fekra : l’ordonnance tetdar f 10 secondes men un modèle, w le rappel ta3 les rendez-vous b clic wahed. Bdaw ghir b les patients ta3 lyoum, bla ma t3awdou ga3 kolech.'},
+ {g:'obj',t:'« Et mes données ? »',fr:'Vos données restent sur votre appareil. Si vous travaillez à plusieurs avec le Cloud du cabinet, elles sont chiffrées de bout en bout. Vous pouvez faire une sauvegarde à tout moment depuis les Paramètres.',dz:'Les données ta3kom yeb9aw f l’appareil ta3kom. Ila tkhedmou b zouj wela ktar b le Cloud ta3 le cabinet, ykounou chiffrés de bout en bout. W tqedrou dirou sauvegarde wa9t ma habbitou men les Paramètres.'},
+ {g:'obj',t:'« Publier des avant/après, c’est permis ? »',fr:'Toujours avec l’accord écrit du patient, et sans promettre de résultat. Les simulations IA sont indiquées « résultat simulé » dans les vidéos. Je vous conseille aussi de vérifier les règles de votre Ordre sur la publicité.',dz:'Dima b l’accord écrit ta3 le patient, w bla ma twa3dou b résultat. Les simulations IA mktoub 3lihom « résultat simulé » f les vidéos. W n9olelkom tchoufou zeda les règles ta3 l’Ordre 3la la publicité.'},
+ {g:'grp',t:'Partage d’un carrousel',d:'Groupes Facebook et WhatsApp de dentistes',fr:'Bonjour à tous 👋 J’ai préparé un petit guide pour réussir ses photos avant/après (cadrage, lumière, mise au point). Si ça peut servir à quelqu’un 👇\n[Images du carrousel]\nP.S. Je développe DentaGest DZ, une application pour nos cabinets : agenda, ordonnances, caisse et vidéos avant/après. Essai gratuit : '+LINK,ar:'السلام عليكم زملائي 👋 حضّرت دليلًا قصيرًا لنجاح صور قبل/بعد (التأطير، الإضاءة، التركيز). إن كان مفيدًا لأحدكم 👇\n[صور الكاروسيل]\nملاحظة: أطوّر تطبيق DentaGest DZ لعياداتنا: المواعيد، الوصفات، الصندوق وفيديوهات قبل/بعد. تجربة مجانية: '+LINK},
+ {g:'part',t:'Distributeurs et labos',d:'Proposer un partenariat',fr:'Bonjour [Prénom],\nVous voyez beaucoup de cabinets chaque semaine. Je développe DentaGest DZ, une application de gestion et de vidéos avant/après pour les dentistes algériens.\nJe vous propose une commission de [montant] sur chaque cabinet abonné grâce à vous, avec un lien personnel pour suivre vos clients. On en parle 10 minutes cette semaine ?',dz:'Salam [Prénom],\nNta tchouf bezzaf men les cabinets kol semaine. Ana ndir DentaGest DZ, application ta3 gestion w vidéos avant/après l les dentistes f Dzayer.\nN9tarhelek commission [montant] 3la kol cabinet yabonni men 3andek, b lien personnel bach tsuivi les clients ta3ek. Nahadrou 10 minutes had la semaine ?'},
+ {g:'part',t:'Facultés et étudiants',d:'Associations d’étudiants en médecine dentaire',fr:'Bonjour,\nJe développe DentaGest DZ, une application pour les cabinets dentaires algériens. J’aimerais la présenter gratuitement à vos étudiants de dernière année (20 minutes : organisation d’un cabinet, ordonnances, photos avant/après). Seriez-vous intéressés ?',dz:'Salam,\nAna ndir DentaGest DZ, application l les cabinets dentaires f Dzayer. Nhab nprésentiha gratuit l les étudiants ta3 l’3am lakher (20 minutes : organisation ta3 le cabinet, les ordonnances, les photos avant/après). Rakom intéressés ?'},
+ {g:'caro',t:'Légende : photos avant/après',fr:'📸 Vos avant/après rendent-ils justice à votre travail ?\n6 règles simples pour des photos qui se superposent parfaitement. Enregistrez ce post pour votre prochain cas 🔖\n\n#chirurgiendentiste #dentistedz #dentistealgerie #avantapres #photographiedentaire'},
+ {g:'caro',t:'Légende : idées de Reels',fr:'🎬 6 idées de Reels pour attirer de nouveaux patients, sans danser ni parler face caméra.\nLaquelle allez-vous tester cette semaine ? 👇\n\n#chirurgiendentiste #dentistedz #marketingdentaire #instagramdentiste #cabinetdentaire'},
+ {g:'caro',t:'Légende : cabinet sans papier',fr:'🗂️ Passer au cabinet sans papier en 7 jours, sans arrêter les consultations.\nEnregistrez ce plan et partagez-le avec votre assistante 📲\n\n#chirurgiendentiste #dentistedz #gestioncabinet #cabinetdentaire #logicieldentaire'}
+];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+M.forEach(function(m,i){var host=document.querySelector('[data-group="'+m.g+'"]');if(!host)return;
+ var langs=[['fr','Français'],['dz','Darja'],['ar','العربية']].filter(function(l){return m[l[0]]});
+ var el=document.createElement('div');el.className='msg';
+ el.innerHTML='<div class="msg-h"><div><h3>'+esc(m.t)+'</h3>'+(m.d?'<small>'+esc(m.d)+'</small>':'')+'</div>'+(langs.length>1?'<div class="tabs" role="group" aria-label="Langue">'+langs.map(function(l,j){return '<button type="button" id="t'+i+'-'+l[0]+'" data-l="'+l[0]+'" aria-pressed="'+(j===0)+'">'+l[1]+'</button>'}).join('')+'</div>':'')+'</div>'+
+  '<div class="txt" id="m'+i+'" dir="auto">'+esc(m[langs[0][0]])+'</div><div class="msg-f"><button type="button" class="copy" id="c'+i+'">Copier</button></div>';
+ host.appendChild(el);var txt=el.querySelector('.txt');
+ el.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){el.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});txt.textContent=m[b.dataset.l];txt.dir=b.dataset.l==='ar'?'rtl':'auto'})});
+ el.querySelector('.copy').addEventListener('click',function(){var btn=this,done=function(){btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(function(){btn.textContent='Copier';btn.classList.remove('ok')},1800)};
+  var sel=function(){var r=document.createRange();r.selectNodeContents(txt);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Texte sélectionné : copiez-le'};
+  try{navigator.clipboard.writeText(txt.textContent).then(done,sel)}catch(e){sel()}});
+});
+document.querySelectorAll('[data-caro]').forEach(function(s){var id=s.dataset.caro,n=+s.dataset.n;for(var k=1;k<=n;k++){var im=document.createElement('img');im.src='caro/'+id+'-'+k+'.jpg';im.alt='Diapositive '+k;im.loading='lazy';s.appendChild(im)}});
+</script>
