@@ -108,6 +108,17 @@ fake host, as in `marketing/capture2.js`.
   - Reminder post on 3 Dec at 13:00.
   - The big update Reel went out on 22 Nov at 02:40 (IG media `18085843973717848`).
 
+**23 Nov update.**
+- **Reel opening (v2):** the 22 Nov Reels lost 80–86% of viewers in the first 3 s, with an average watch time of 2–3 s.
+  - The cause was the old opening: 2.1 s of white text on black. That version is kept as `marketing/reel-v1.html`.
+  - `marketing/reel.html` now shows the app on the phone from frame 0 (with a slight zoom) and the hook as captions above it.
+  - All 14 Reels from 24 Nov to 6 Dec were re-rendered and swapped in Metricool. Captions, times and first comments are unchanged.
+  - On 29 Nov, compare the skip rate with the 22 Nov Reels.
+- **A post this session did not create:** Fri 27 Nov at 12:00, a Reel "🚀 Nouvelle mise à jour… 26 modèles vidéo animés…".
+  - It was added in Metricool on 23 Nov at 01:57 with a $10 Metricool boost.
+  - It uses patient-oriented hashtags (#sourire #smilemakeover) and is marked AI-generated.
+  - Check with the owner before changing it. Its boost doesn't use the Dentistes & cabinets audience.
+
 ## 4. Giveaway: 1-year subscription (worth 20 000 DA)
 
 - **Rules (French + Darija):**
