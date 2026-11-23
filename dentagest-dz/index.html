@@ -1560,17 +1560,19 @@ function rlLoad(file){return new Promise((res,rej)=>{const i=new Image(),u=URL.c
    Auto : sourire au centre de la photo avant (gros plan), puis photo après cadrée pour que les dents aient
    la même taille et la même place que sur la photo avant. À la main : glisser, pincer, pivoter. */
 function rlDet(img){if(img._dg!==undefined)return img._dg;const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,760/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let out=null;
- for(const s of [50,62,38,74]){let r=null;try{r=RV.detect(d,w,h,{sens:s})}catch(e){}if(r&&r.ok&&r.b&&r.b.x1>r.b.x0){out={cx:(r.b.x0+r.b.x1)/2/k,cy:(r.b.y0+r.b.y1)/2/k,tw:(r.b.x1-r.b.x0)/k,mode:r.mode};break}}
+ for(const s of [50,62,38,74]){let r=null;try{r=RV.detect(d,w,h,{sens:s})}catch(e){}if(r&&r.ok&&r.b&&r.b.x1>r.b.x0){out={cx:(r.b.x0+r.b.x1)/2/k,cy:(r.b.y0+r.b.y1)/2/k,tw:(r.b.x1-r.b.x0)/k,mode:r.mode,conf:r.conf||0};break}}
  img._dg=out;return out}
 function rlFull(img,A){const W=img.naturalWidth,H=img.naturalHeight,vw=Math.min(W,H*A);return {cx:W/2,cy:H/2,vw,vh:vw/A,rot:0}}
 function rlClampFr(img,f){const W=img.naturalWidth,H=img.naturalHeight,r=(f.rot||0)*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));let hw=f.vw/2,hh=f.vh/2,ex=hw*c+hh*s,ey=hw*s+hh*c;const q=Math.min(1,W/2/ex,H/2/ey);hw*=q;hh*=q;ex*=q;ey*=q;
  return {cx:Math.min(W-ex,Math.max(ex,f.cx)),cy:Math.min(H-ey,Math.max(ey,f.cy)),vw:hw*2,vh:hh*2,rot:f.rot||0}}
 /* position des dents dans un cadre : sert de modèle pour cadrer la photo après comme la photo avant */
 function rlRef(img,f){const d=rlDet(img);return d?{ratio:d.tw/f.vw,u:(d.cx-(f.cx-f.vw/2))/f.vw,v:(d.cy-(f.cy-f.vh/2))/f.vh}:null}
-function rlAutoFr(img,A,ref){const F=rlFull(img,A),d=rlDet(img);if(!d)return F;const W=img.naturalWidth,H=img.naturalHeight;let vw,u=0.5,v=0.5;
+function rlAutoFr(img,A,ref){const F=rlFull(img,A),d=rlDet(img);const W=img.naturalWidth,H=img.naturalHeight;
+ /* prudence : pas de recadrage si la détection est incertaine, trop petite, ou si les dents remplissent déjà la photo */
+ if(!d||d.conf<0.3||d.tw<F.vw*0.28||d.cx<W*0.25||d.cx>W*0.75||d.cy<H*0.22||d.cy>H*0.78||(!ref&&d.tw>F.vw*0.5))return F;let vw,u=0.5,v=0.5;
  if(ref){vw=d.tw/ref.ratio;u=Math.min(0.8,Math.max(0.2,ref.u));v=Math.min(0.8,Math.max(0.2,ref.v))}
  else{vw=Math.min(F.vw,2*Math.min(d.cx,W-d.cx),2*Math.min(d.cy,H-d.cy)*A);if(d.mode!=='closeup')vw=Math.max(vw,F.vw*0.72)} /* visage entier : on garde l'essentiel du visage */
- vw=Math.min(F.vw,Math.max(vw,d.tw/0.85,F.vw*0.3));const vh=vw/A;
+ vw=Math.min(F.vw,Math.max(vw,d.tw/0.85,F.vw*0.62)); /* jamais plus de ~1,6× de zoom */const vh=vw/A;
  return rlClampFr(img,{cx:d.cx+(0.5-u)*vw,cy:d.cy+(0.5-v)*vh,vw,vh,rot:0})}
 function rlFramed(img,f){const W=img.naturalWidth,H=img.naturalHeight;if(!f.rot&&Math.abs(f.vw-W)<1&&Math.abs(f.vh-H)<1)return img;
  const OW=Math.round(Math.min(2200,Math.max(480,f.vw))),OH=Math.max(8,Math.round(OW*f.vh/f.vw)),c=document.createElement('canvas');c.width=OW;c.height=OH;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#000';x.fillRect(0,0,OW,OH);
@@ -2295,6 +2297,8 @@ function sgCam(R,kind){R.sgc=R.sgc||{};if(R.sgc[kind])return R.sgc[kind];
  let cx=R.tcx,cy=R.tcy,sc;
  if(kind==='wide'){if(R.mode==='portrait'||R.face){const v=rlFace(R);cx=v.cx;cy=v.cy+(R.tcy-v.cy)*0.25;sc=v.sc*0.9}else sc=cov}
  else sc=(kind==='macro'?1000:kind==='mouth'?820:600)/tw;
+ /* gros plan (dents qui remplissent déjà la photo) : zoom limité, pour ne jamais montrer seulement deux dents */
+ if(R.mode==='closeup'&&kind!=='wide')sc=Math.min(sc,cov*(kind==='macro'?1.9:1.5));
  return R.sgc[kind]=sgClamp(R,{cx,cy,sc:Math.max(cov,Math.min(max,sc))});
 }
 function sgClamp(R,v){const cov=Math.max(1080/R.w,1920/R.h),sc=Math.max(cov,v.sc),hw=540/sc,hh=960/sc;
