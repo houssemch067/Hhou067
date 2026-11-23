@@ -28,7 +28,7 @@ const MO_TPL2=[
   ctx.save();ctx.translate(0,-(1-a1)*400);moBox(ctx,B,R,{x:0,y:0,w:Math.max(1,sx-4),h:1920},R.tcx-tw*0.22,R.tcy-pan,sc,1,'saturate(.75)');ctx.restore();
   ctx.save();ctx.translate(0,(1-a1)*400);moBox(ctx,A,R,{x:sx+4*(1-m),y:0,w:1080-sx-4*(1-m),h:1920},m>0.5?R.tcx:R.tcx+tw*0.22*(1-m),R.tcy+pan*(1-m),sc*(1+0.04*m));ctx.restore();
   if(m<1){ctx.fillStyle='#fff';ctx.fillRect(sx-4,0,8,1920)}
-  rlLabel(ctx,'AVANT',sx/2,1600,a1*(1-m*2));rlLabel(ctx,'APRÈS',sx+(1080-sx)/2,1600,a1,1);
+  rlLabel(ctx,'AVANT',sx/2,1380,a1*(1-m*2));rlLabel(ctx,'APRÈS',sx+(1080-sx)/2,1380,a1,1);
   if(t>7.4){const c=[540,960];rlSparkles(ctx,c[0],c[1],320,t,17)}
   rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}},
 

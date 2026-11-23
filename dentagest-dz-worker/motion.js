@@ -248,7 +248,7 @@ const MO_TPL=[
    if(t>3.9){rlSparkles(ctx,m[0],m[1],280,t,15);rlTag(ctx,'APRÈS',540,250,seg(4,4.6)*(1-seg(6.2,6.6)),'center',48)}}
   else{const p=rlO(seg(6.6,7.4)),w=532,sc=w/(fc[2]*1.35),z=1+0.05*rlS(seg(6.6,10));
    ctx.save();ctx.translate(-(1-p)*600,0);moBox(ctx,B,R,{x:0,y:0,w,h:1920},fc[0],fc[1],sc*z);ctx.restore();ctx.save();ctx.translate((1-p)*600,0);moBox(ctx,A,R,{x:548,y:0,w,h:1920},fc[0],fc[1],sc*z);ctx.restore();
-   ctx.fillStyle='#0A0A0A';ctx.fillRect(532,0,16,1920);ctx.fillStyle='#fff';ctx.fillRect(538,0,4,1920*p);rlLabel(ctx,'AVANT',266,1560,seg(7.2,7.7));rlLabel(ctx,'APRÈS',814,1560,seg(7.4,7.9),1)}
+   ctx.fillStyle='#0A0A0A';ctx.fillRect(532,0,16,1920);ctx.fillStyle='#fff';ctx.fillRect(538,0,4,1920*p);rlLabel(ctx,'AVANT',266,1380,seg(7.2,7.7));rlLabel(ctx,'APRÈS',814,1380,seg(7.4,7.9),1)}
   rlChrome(ctx,o,t,10);rlFade(ctx,t,10)}}
 ];
 RL_TPL.splice(SG_TPL.length,0,...MO_TPL);
