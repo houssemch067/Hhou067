@@ -1,11 +1,10 @@
 {
  "host": "dentagest-fr.dentagestdz.workers.dev",
- "_checkout": "Lemon Squeezy checkout links (Share > Checkout URL of each variant). Empty = 'Paiement en ligne bientôt disponible'.",
+ "_checkout": "Polar checkout links of the two products (monthly 29 €, yearly 290 €). Empty = 'Paiement en ligne bientôt disponible'.",
  "checkout": {
   "m": "",
   "y": ""
  },
- "_store_id": "Lemon Squeezy store id (number). Licence keys from any other store are refused. Also set in server-fr.js via STORE_ID env var.",
  "lic_pub": {
   "kty": "EC",
   "crv": "P-256",
@@ -158,5 +157,7 @@
    "1 comprimé matin et soir au milieu des repas",
    "3 jours"
   ]
- ]
+ ],
+ "_org_id": "Polar organization id (Settings). Licence keys from any other organization are refused; empty = activation closed.",
+ "org_id": ""
 }

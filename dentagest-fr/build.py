@@ -10,7 +10,7 @@ France differences:
   - "N° RPPS" instead of "N° d'ordre", French phone numbers (WhatsApp +33), French demo data
   - no Arabic guide toggle, no "Cloud du cabinet" (patient data online needs an HDS-certified host in France),
     no Sourire IA (runs on the Algerian payment server)
-  - subscription paid on Lemon Squeezy (card or PayPal); the licence key is checked by server-fr.js,
+  - subscription paid on Polar (card, Apple Pay, Google Pay); the licence key is checked by server-fr.js,
     which returns an activation code signed with the French key (public key LIC_PUB_FR below)
 
 Usage: python3 dentagest-fr/build.py
@@ -91,7 +91,7 @@ rep("if(f)f.insertAdjacentHTML('afterend','<button class=\"btn ob-join\"", "if(0
 rep("'<a class=\"card attlink\" href=\"#sourire\"><span><b>Sourire IA <span class=\"sr-prem\">PREMIUM</span></b><small>Montrez au patient son futur sourire à partir d’une photo</small></span>'+ic('next')+'</a>'+", "")
 rep("+t('data-a=\"go\" data-h=\"sourire\"','sourire','Sourire IA <span class=\"sr-prem\">PREMIUM</span>','Aperçu du futur sourire du patient')", "")
 
-# ---------- subscription: Lemon Squeezy ----------
+# ---------- subscription: Polar ----------
 i = s.find("const PAY={api:"); j = s.find("\n", i)
 s = s[:i] + "const PAY={api:'',checkout:" + json.dumps(CFG["checkout"]) + ",prix:{m:29,y:290},essai:7,limit:3};" + s[j:]
 i = s.find("const LIC_PUB={"); j = s.find("\n", i)

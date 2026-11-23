@@ -2,7 +2,7 @@
 """Deploy DentaGest France to the Cloudflare Worker `dentagest-fr`.
 
 What it uploads (one new Worker version), after running build.py:
-  - server-fr.js              main module (Lemon Squeezy licence activation + serves the pages)
+  - server-fr.js              main module (Polar licence activation + serves the pages)
   - index.html                as `app-index.html`  (the French app)
   - installer-android.html    the Android install page
   - public/sw.js              as `sw-fr.txt`       (offline service worker, served at /sw.js)
@@ -10,7 +10,7 @@ What it uploads (one new Worker version), after running build.py:
 Fonts, icons, demo photos and jsPDF are identical to DentaGest DZ: the Worker fetches them from the DZ Worker
 (STATIC_ORIGIN), so no Workers Assets upload is needed (that upload is refused through this environment's proxy).
 
-Bindings: STORE_ID (Lemon Squeezy store id from config.json, plain text), STATIC_ORIGIN (plain text), DZ (service binding
+Bindings: ORG_ID (Polar organization id from config.json, plain text), STATIC_ORIGIN (plain text), DZ (service binding
 to the dentagest-dz Worker, which serves the shared static files),
 LIC_PRIV secret (signing key, kept with keep_bindings; set once with --set-key FILE, never stored in the repo).
 No database: patient data never leaves the dentist's device.
@@ -48,9 +48,9 @@ def check():
 
 def deploy():
     subprocess.run([sys.executable, os.path.join(HERE, "build.py")], check=True)
-    store = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8")).get("store_id", "")
+    org = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8")).get("org_id", "")
     meta = {"main_module": "server-fr.js", "compatibility_date": "2025-06-01",
-            "bindings": [{"type": "plain_text", "name": "STORE_ID", "text": str(store)},
+            "bindings": [{"type": "plain_text", "name": "ORG_ID", "text": str(org)},
                          {"type": "plain_text", "name": "STATIC_ORIGIN", "text": STATIC_ORIGIN},
                          {"type": "service", "name": "DZ", "service": "dentagest-dz", "environment": "production"}],
             "keep_bindings": ["secret_text"]}
