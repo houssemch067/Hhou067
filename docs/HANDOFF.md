@@ -23,6 +23,9 @@ Features:
   - the owner sees everything, including the Cabinet tab with a per-dentist report
   - dentists see their own agenda and cash
   - assistants have adjustable rights
+- Studio vidéo, added and deployed 23 Nov:
+  - **Photo framing:** "Recadrer" button on each photo, a two-step crop screen (avant, then après with the avant in transparency), "Cadrage des photos" row (Auto / Photo entière / À la main). Auto centres the smile and gives the after photo the same tooth size and place. Code: search `rlApplyFr` / `rlcSheet` (originals in `RL.ph`; `RL.src` is the audio source, don't reuse it).
+  - **18 "Motion · Nouveau" templates** (Premium, shown first): Flash, Rideau, Mosaïque, Attendez la fin, POV, Contour, Deux visages, Diagonale, Fenêtre, Proportions, Viseur, Loupe, Pixels, Étincelles, Galerie 3D, Portfolio, Bilan, Écran. Code: `MO_TPL`. Studio now has 138 templates.
 - 13-step **usage guide in French and Arabic** (added 22 Nov):
   - opens after the clinic setup
   - Home card until it has been seen
