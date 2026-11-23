@@ -210,6 +210,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:
 .sch{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid #fff;background:rgba(11,122,106,.35);box-shadow:0 0 0 2px #0B7A6A,0 4px 12px rgba(0,0,0,.35);touch-action:none;cursor:grab}
 .scout{max-width:260px;width:100%;margin:0 auto}
 .scout canvas{width:100%;display:block;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.rlc-wrap{position:relative;margin:0 auto;max-width:100%;border-radius:14px;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.rlc-wrap canvas{display:block;width:100%;height:100%}.rlc-g{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(transparent calc(50% - 1px),rgba(216,189,134,.9) calc(50% - 1px),rgba(216,189,134,.9) calc(50% + 1px),transparent calc(50% + 1px))}.rl-fr .chips button svg{width:15px;height:15px;margin-right:5px;vertical-align:-2px}
 .sccheck{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
 .cv.edit .el-l{height:16px;margin-top:-8px}.cv.edit .el-l::before{top:8px}
 .sheet.wide{max-width:760px;max-height:96%}
@@ -1096,7 +1097,7 @@ function initDictation(){
 function sheet(title,body,footer){
  $('#modal').innerHTML='<div class="overlay" data-a="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheet-h"><h2>'+esc(title)+'</h2><button class="iconbtn" data-a="close" aria-label="Fermer">'+ic('x')+'</button></div><div class="sheet-b" id="sheet-b">'+body+'</div>'+(footer?'<div class="sheet-f">'+footer+'</div>':'')+'</div></div>';
 }
-function closeSheet(){$('#modal').innerHTML='';formCb=null;TS=null;ED=null;SC=null}
+function closeSheet(){$('#modal').innerHTML='';formCb=null;TS=null;ED=null;SC=null;RLC=null;RLCP.clear()}
 let formCb=null,confirmCb=null;
 function field(f){
  const id='f_'+f.k,v=f.v??'';let h;
@@ -1552,6 +1553,69 @@ document.addEventListener('pointermove',ev=>{if(SCD===null||!SC)return;const r=$
 const RL={view:'gallery',before:null,after:null,tf:{dx:0,dy:0,s:1},sens:50,R:null,raf:0,rec:null,blob:null,url:null,ext:'webm',busy:false,timer:0};
 const RW=1100;
 function rlLoad(file){return new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej()};i.src=u})}
+/* ---------- Cadrage des photos avant/après ----------
+   Les photos d'origine restent dans RL.ph ; RL.before / RL.after sont les versions cadrées que les modèles utilisent.
+   Cadre = {cx,cy,vw,vh,rot} en pixels de la photo d'origine (centre, taille visible, rotation en degrés).
+   Auto : sourire au centre de la photo avant (gros plan), puis photo après cadrée pour que les dents aient
+   la même taille et la même place que sur la photo avant. À la main : glisser, pincer, pivoter. */
+function rlDet(img){if(img._dg!==undefined)return img._dg;const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,760/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let out=null;
+ for(const s of [50,62,38,74]){let r=null;try{r=RV.detect(d,w,h,{sens:s})}catch(e){}if(r&&r.ok&&r.b&&r.b.x1>r.b.x0){out={cx:(r.b.x0+r.b.x1)/2/k,cy:(r.b.y0+r.b.y1)/2/k,tw:(r.b.x1-r.b.x0)/k,mode:r.mode};break}}
+ img._dg=out;return out}
+function rlFull(img,A){const W=img.naturalWidth,H=img.naturalHeight,vw=Math.min(W,H*A);return {cx:W/2,cy:H/2,vw,vh:vw/A,rot:0}}
+function rlClampFr(img,f){const W=img.naturalWidth,H=img.naturalHeight,r=(f.rot||0)*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));let hw=f.vw/2,hh=f.vh/2,ex=hw*c+hh*s,ey=hw*s+hh*c;const q=Math.min(1,W/2/ex,H/2/ey);hw*=q;hh*=q;ex*=q;ey*=q;
+ return {cx:Math.min(W-ex,Math.max(ex,f.cx)),cy:Math.min(H-ey,Math.max(ey,f.cy)),vw:hw*2,vh:hh*2,rot:f.rot||0}}
+/* position des dents dans un cadre : sert de modèle pour cadrer la photo après comme la photo avant */
+function rlRef(img,f){const d=rlDet(img);return d?{ratio:d.tw/f.vw,u:(d.cx-(f.cx-f.vw/2))/f.vw,v:(d.cy-(f.cy-f.vh/2))/f.vh}:null}
+function rlAutoFr(img,A,ref){const F=rlFull(img,A),d=rlDet(img);if(!d)return F;const W=img.naturalWidth,H=img.naturalHeight;let vw,u=0.5,v=0.5;
+ if(ref){vw=d.tw/ref.ratio;u=Math.min(0.8,Math.max(0.2,ref.u));v=Math.min(0.8,Math.max(0.2,ref.v))}
+ else{vw=Math.min(F.vw,2*Math.min(d.cx,W-d.cx),2*Math.min(d.cy,H-d.cy)*A);if(d.mode!=='closeup')vw=Math.max(vw,F.vw*0.72)} /* visage entier : on garde l'essentiel du visage */
+ vw=Math.min(F.vw,Math.max(vw,d.tw/0.85,F.vw*0.3));const vh=vw/A;
+ return rlClampFr(img,{cx:d.cx+(0.5-u)*vw,cy:d.cy+(0.5-v)*vh,vw,vh,rot:0})}
+function rlFramed(img,f){const W=img.naturalWidth,H=img.naturalHeight;if(!f.rot&&Math.abs(f.vw-W)<1&&Math.abs(f.vh-H)<1)return img;
+ const OW=Math.round(Math.min(2200,Math.max(480,f.vw))),OH=Math.max(8,Math.round(OW*f.vh/f.vw)),c=document.createElement('canvas');c.width=OW;c.height=OH;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#000';x.fillRect(0,0,OW,OH);
+ x.translate(OW/2,OH/2);x.rotate((f.rot||0)*Math.PI/180);x.scale(OW/f.vw,OW/f.vw);x.translate(-f.cx,-f.cy);x.drawImage(img,0,0);
+ Object.defineProperty(c,'naturalWidth',{value:OW});Object.defineProperty(c,'naturalHeight',{value:OH});return c}
+function rlFrameOf(k,A,ref){const img=RL.ph[k],cur=RL.fr[k]||{mode:'auto'};let f;
+ if(cur.mode==='manual'&&cur.vw)f=rlClampFr(img,{...cur,vh:cur.vw/A});else if(cur.mode==='full')f=rlFull(img,A);else f=rlAutoFr(img,A,ref);
+ RL.fr[k]={...f,mode:cur.mode};RL.frMiss[k]=cur.mode==='auto'&&!rlDet(img);return RL.fr[k]}
+function rlApplyFr(){const S=RL.ph;if(!S)return;RL.fr=RL.fr||{};RL.frMiss={};let A=null,ref=null;
+ if(S.before){const b=S.before,f=rlFrameOf('before',b.naturalWidth/b.naturalHeight,null);A=f.vw/f.vh;ref=rlRef(b,f);RL.before=rlFramed(b,f);RL.beforeTh=rlMini(RL.before)}
+ if(S.after){const a=S.after,f=rlFrameOf('after',A||a.naturalWidth/a.naturalHeight,ref);RL.after=rlFramed(a,f);RL.afterTh=rlMini(RL.after)}
+ RL.tf={dx:0,dy:0,s:1};RL.R=null;RL.blob=null}
+function rlFrHTML(){if(!RL.ph||!RL.ph.before)return '';const fr=RL.fr||{},man=['before','after'].some(k=>fr[k]&&fr[k].mode==='manual'),m=man?'manual':(RL.frMode||'auto'),miss=RL.frMiss||{};
+ const lost=['before','after'].filter(k=>RL.ph[k]&&miss[k]).map(k=>k==='before'?'avant':'après');
+ return '<div class="rl-fr"><p class="lbl">Cadrage des photos</p><div class="chips"><button data-a="rl-fr" data-k="auto" class="'+(m==='auto'?'on':'')+'">Auto</button><button data-a="rl-fr" data-k="full" class="'+(m==='full'?'on':'')+'">Photo entière</button><button data-a="rlc-open" class="'+(m==='manual'?'on':'')+'">'+ic('crop')+'À la main</button></div>'+
+  '<small style="color:var(--muted);display:block;margin-top:6px">'+(lost.length?'Sourire non trouvé sur la photo '+lost.join(' et ')+' : utilisez « À la main » pour placer les dents au centre.':m==='auto'?'Le sourire est centré et mis à la même taille sur les deux photos.':m==='full'?'Les photos sont utilisées entières, sans recadrage.':'Cadrage réglé à la main.')+'</small></div>'}
+/* éditeur de cadrage à la main */
+let RLC=null,RLCP=new Map();
+function rlcOpen(){if(!RL.ph||!RL.ph.before)return;rlStop();const cp=f=>f?{cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,rot:f.rot||0}:null;RLC={k:'before',fr:{before:cp(RL.fr.before),after:cp(RL.fr.after)},ghost:true};rlcSheet()}
+function rlcA(){const f=RLC.fr.before;return f.vw/f.vh}
+function rlcZoom(k){const img=RL.ph[k],F=rlFull(img,rlcA());return F.vw/RLC.fr[k].vw}
+function rlcSheet(){const k=RLC.k,has=!!RL.ph.after,A=rlcA(),f=RLC.fr[k];
+ sheet('Cadrer les photos','<div class="note">Faites glisser la photo pour la déplacer et pincez pour zoomer (ou utilisez les curseurs). Placez les dents au centre'+(has?', à la même taille sur les deux photos':'')+'.</div>'+
+  (has?'<div class="chips">'+['before','after'].map(x=>'<button data-a="rlc-tab" data-k="'+x+'" class="'+(k===x?'on':'')+'">'+(x==='before'?'Photo avant':'Photo après')+'</button>').join('')+'</div>':'')+
+  '<div class="rlc-wrap" id="rlc_wrap" style="width:min(100%,'+(56*A).toFixed(2)+'vh);aspect-ratio:'+A.toFixed(4)+'"><canvas id="rlc_cv"></canvas><i class="rlc-g"></i></div>'+
+  '<label class="f">Zoom<input type="range" id="rlc_z" min="1" max="4" step="0.01" value="'+rlcZoom(k).toFixed(2)+'"></label>'+
+  '<label class="f">Rotation<input type="range" id="rlc_r" min="-20" max="20" step="0.5" value="'+(f.rot||0)+'"></label>'+
+  (k==='after'?'<label class="sccheck"><input type="checkbox" id="rlc_gh"'+(RLC.ghost?' checked':'')+'> Afficher la photo avant en transparence pour aligner</label>':'')+
+  '<div class="row"><button class="btn sm" data-a="rlc-auto">Auto</button><button class="btn sm" data-a="rlc-full">Photo entière</button></div>',
+  '<button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="rlc-ok">Valider</button>');
+ $('.sheet').classList.add('wide');rlcDraw()}
+function rlcDraw(){const cv=$('#rlc_cv');if(!cv||!RLC)return;const k=RLC.k,A=rlcA(),CW=900,CH=Math.round(CW/A);if(cv.width!==CW||cv.height!==CH){cv.width=CW;cv.height=CH}
+ const x=cv.getContext('2d'),pic=(img,f,al)=>{x.save();x.globalAlpha=al;x.translate(CW/2,CH/2);x.rotate((f.rot||0)*Math.PI/180);x.scale(CW/f.vw,CW/f.vw);x.translate(-f.cx,-f.cy);x.drawImage(img,0,0);x.restore()};
+ x.fillStyle='#000';x.fillRect(0,0,CW,CH);pic(RL.ph[k],RLC.fr[k],1);if(k==='after'&&RLC.ghost&&RLC.fr.before)pic(RL.ph.before,RLC.fr.before,0.4)}
+function rlcSet(f){const k=RLC.k;RLC.fr[k]=rlClampFr(RL.ph[k],{...f,vh:f.vw/rlcA()});cancelAnimationFrame(RLC.raf);RLC.raf=requestAnimationFrame(rlcDraw)}
+function rlcSync(){const z=$('#rlc_z'),r=$('#rlc_r');if(z)z.value=rlcZoom(RLC.k).toFixed(2);if(r)r.value=RLC.fr[RLC.k].rot||0}
+/* déplacement à un doigt (ou souris), zoom à deux doigts ou à la molette */
+function rlcPan(dx,dy){const w=$('#rlc_wrap');if(!w)return;const f=RLC.fr[RLC.k],s=f.vw/w.getBoundingClientRect().width,r=-(f.rot||0)*Math.PI/180,c=Math.cos(r),n=Math.sin(r);rlcSet({...f,cx:f.cx-(dx*c-dy*n)*s,cy:f.cy-(dx*n+dy*c)*s})}
+function rlcScale(q){const f=RLC.fr[RLC.k],F=rlFull(RL.ph[RLC.k],rlcA());rlcSet({...f,vw:Math.min(F.vw,Math.max(F.vw/4,f.vw/q))});rlcSync()}
+document.addEventListener('pointerdown',ev=>{if(!RLC||!ev.target.closest||!ev.target.closest('#rlc_wrap'))return;RLCP.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{ev.target.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
+document.addEventListener('pointermove',ev=>{if(!RLC||!RLCP.has(ev.pointerId))return;const p=RLCP.get(ev.pointerId),pts=[...RLCP.values()];
+ if(pts.length===1)rlcPan(ev.clientX-p.x,ev.clientY-p.y);
+ else if(pts.length===2){const o=pts.find(q=>q!==p),d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(ev.clientX-o.x,ev.clientY-o.y);if(d0>10)rlcScale(d1/d0);rlcPan((ev.clientX-p.x)/2,(ev.clientY-p.y)/2)}
+ RLCP.set(ev.pointerId,{x:ev.clientX,y:ev.clientY})});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,ev=>RLCP.delete(ev.pointerId)));
+document.addEventListener('wheel',ev=>{if(!RLC||!ev.target.closest||!ev.target.closest('#rlc_wrap'))return;ev.preventDefault();rlcScale(Math.exp(-ev.deltaY*0.0015))},{passive:false});
 function rlBox(m,w,h,r){const t=new Int32Array(w*h),o=new Int32Array(w*h);for(let y=0;y<h;y++){let s=0;const row=y*w;for(let x=-r;x<w;x++){const a=x+r,b=x-r-1;if(a<w)s+=m[row+a];if(b>=0)s-=m[row+b];if(x>=0)t[row+x]=s}}for(let x=0;x<w;x++){let s=0;for(let y=-r;y<h;y++){const a=y+r,b=y-r-1;if(a<h)s+=t[a*w+x];if(b>=0)s-=t[b*w+x];if(y>=0)o[y*w+x]=s}}return o}
 const rlDil=(m,w,h,r)=>{const b=rlBox(m,w,h,r),o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=b[i]>0?1:0;return o};
 const rlEro=(m,w,h,r)=>{const b=rlBox(m,w,h,r),n=(2*r+1)*(2*r+1),o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=b[i]===n?1:0;return o};
@@ -2582,12 +2646,12 @@ function vReel(){
  const tp=rlTpl(),slot=(k,lab)=>'<label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>';
  return '<div class="ed-top"><button class="back" data-a="rl-back" aria-label="Retour aux modèles">'+ic('back')+'</button><h1 id="rl_tname">'+esc(tp.nom)+'</h1><small id="rl_tdur">'+Math.round(rlTotal(tp))+' s</small></div>'+
  '<div class="ed"><div class="stage" id="rl_stage"><div class="sv"><canvas id="rl_cv" width="1080" height="1920"></canvas><button class="bigplay" data-a="rl-play" aria-label="Lire l’aperçu">'+PLAYC+'</button></div><div class="bar"><i id="rl_bar"></i></div><p id="rl_status"></p></div>'+
- '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'</div>'+
+ '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0"><div><p class="lbl">Photos</p><div class="slots">'+slot('before','AVANT')+slot('after','APRÈS')+'</div>'+(RL.before&&!RL.after?'<small style="color:var(--muted);display:block;margin-top:6px">Sans photo après, le résultat est simulé par blanchiment.</small>':'')+'</div>'+rlFrHTML()+
  '<div><p class="lbl">Modèle</p><div class="strip" id="rl_strip">'+rlStripHTML()+'</div></div>'+
  '<div><p class="lbl">Thème <small style="font-weight:400;color:var(--muted)">(modèles Premium)</small></p><div class="chips">'+[['','Par défaut'],...Object.entries(RG_TH).map(([k,x])=>[k,x.nom])].map(([k,n])=>'<button data-a="rl-theme" data-k="'+k+'" class="'+((RL.theme||'')===k?'on':'')+'">'+(k?'<i class="rg-dot" style="background:linear-gradient(135deg,'+RG_TH[k].c1+','+RG_TH[k].acc+')"></i>':'')+n+'</button>').join('')+'</div></div>'+
  '<div><p class="lbl">Musique</p><div class="chips">'+Object.entries(RL_MOODS).map(([k,n])=>'<button data-a="rl-mus" data-k="'+k+'" class="'+((RL.music||'energie')===k?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+
  '<details class="adv"><summary>Texte et réglages</summary><div class="form"><label class="f">Titre affiché (facultatif)<input type="text" id="rl_titre" placeholder="Facettes, blanchiment…" value="'+esc(RL.titre||'')+'"></label><label class="f">Nom affiché<input type="text" id="rl_nom" value="'+esc(RL.nom===undefined?S.config.praticien:RL.nom)+'"></label>'+(RL.before?rng('rl_sens','Détection des dents',RL.sens,0,100,1):'')+
-  (RL.after?rng('rl_dx','Photo après : décalage horizontal',RL.tf.dx,-0.2,0.2,0.005)+rng('rl_dy','Photo après : décalage vertical',RL.tf.dy,-0.2,0.2,0.005)+rng('rl_s','Photo après : zoom',RL.tf.s,0.8,1.4,0.01):'')+(RL.before?'<button class="btn sm" data-a="rl-auto">Réglages automatiques</button>':'')+'</div></details>'+
+  (RL.before?'<button class="btn sm" data-a="rl-auto">Réglages automatiques</button>':'')+'</div></details>'+
  '<details class="adv"><summary>Votre signature</summary><div class="form"><label class="f">Instagram (facultatif)<input type="text" id="rl_insta" placeholder="@moncabinet" value="'+esc(S.config.insta||'')+'"></label>'+
  '<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="rl_endc"'+(RL.endCard!==false?' checked':'')+'> Carte de fin : logo, nom, téléphone, Instagram</label>'+
  '<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="rl_mark"'+(RL.mark!==false?' checked':'')+'> Logo du cabinet en filigrane'+(S.config.logo?'':' (ajoutez un logo dans Ordonnances › Créer un logo)')+'</label></div></details>'+
@@ -3215,6 +3279,7 @@ ICON.wa='<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><pat
 ICON.guide='<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M12 7v.01M12 10v4"/>';
 ICON.data='<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>';
 ICON.ok='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+ICON.crop='<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>';
 /* Chaque étape : icône, texte FR/AR, et éventuellement un bouton qui ouvre l'écran concerné.
    Les libellés de l'application (boutons, onglets) restent en français dans le texte arabe, entre « », car l'interface est en français. */
 const GUIDE=[
@@ -3983,6 +4048,12 @@ const A={
  'rl-back'(){rlStop();RL.view='gallery';if(route()==='reel')go(render,'back')},
  'rl-tpl'(d){rlStop();RL.tpl=d.k;document.querySelectorAll('[data-a="rl-tpl"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));rlMusicPrefetch();const n=$('#rl_tname');if(n)n.textContent=rlTpl().nom;const m=$('#rl_tdur');if(m)m.textContent=Math.round(rlTotal(rlTpl()))+' s';rlCheck()},
  'rl-auto'(){RL.sensManual=false;RL.tf={dx:0,dy:0,s:1};render()},
+ 'rl-fr'(d){RL.frMode=d.k;['before','after'].forEach(k=>{if(RL.ph&&RL.ph[k])RL.fr[k]={mode:d.k}});rlApplyFr();render()},
+ 'rlc-open'(){rlcOpen()},
+ 'rlc-tab'(d){if(!RLC||!RL.ph[d.k])return;if(d.k==='after'&&!RLC.fr.after)RLC.fr.after=rlFull(RL.ph.after,rlcA());RLC.k=d.k;rlcSheet()},
+ 'rlc-auto'(){if(!RLC)return;const k=RLC.k,A=rlcA();RLC.fr[k]=k==='before'?rlAutoFr(RL.ph.before,RL.ph.before.naturalWidth/RL.ph.before.naturalHeight,null):rlAutoFr(RL.ph.after,A,rlRef(RL.ph.before,RLC.fr.before));if(k==='before'&&RLC.fr.after)RLC.fr.after=rlClampFr(RL.ph.after,{...RLC.fr.after,vh:RLC.fr.after.vw/rlcA()});rlcSheet()},
+ 'rlc-full'(){if(!RLC)return;const k=RLC.k;RLC.fr[k]=rlFull(RL.ph[k],k==='before'?RL.ph.before.naturalWidth/RL.ph.before.naturalHeight:rlcA());if(k==='before'&&RLC.fr.after)RLC.fr.after=rlClampFr(RL.ph.after,{...RLC.fr.after,vh:RLC.fr.after.vw/rlcA()});rlcSheet()},
+ 'rlc-ok'(){if(!RLC)return;['before','after'].forEach(k=>{if(RLC.fr[k]&&RL.ph[k])RL.fr[k]={...RLC.fr[k],mode:'manual'}});closeSheet();rlApplyFr();render()},
  'rl-play'(){if(RL.exporting){RL.exporting=false;return}if(RL.busy){if(RL.rec)return;rlStop();rlCheck();return}try{RL.actx=RL.actx||new (window.AudioContext||window.webkitAudioContext)();RL.actx.resume()}catch(e){}rlStop();rlPlay(false)},
  'rl-mus'(d){RL.music=d.k;rlMusicPrefetch();document.querySelectorAll('[data-a="rl-mus"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));if(RL.busy&&!RL.exporting&&!RL.rec){rlStop();rlPlay(false)}},
  'rl-cat'(d){RL.cat=d.k;render()},
@@ -4047,6 +4118,7 @@ document.addEventListener('input',e=>{
  if(t.id==='rl_insta'){S.config.insta=t.value.trim().replace(/^@/,'');clearTimeout(RL.instaT);RL.instaT=setTimeout(()=>Store.saveConfig(),600);return}
  if(t.id==='ph_titre'||t.id==='ph_nom'||t.id==='ph_txt'){PH[t.id.slice(3)]=t.value;clearTimeout(PH.tm);PH.tm=setTimeout(phDraw,120);return}
  if(t.id==='ph_size'||t.id==='ph_op'){PH[t.id.slice(3)]=Number(t.value);phDraw();return}
+ if(RLC&&(t.id==='rlc_z'||t.id==='rlc_r'||t.id==='rlc_gh')){const f=RLC.fr[RLC.k];if(t.id==='rlc_gh'){RLC.ghost=t.checked;rlcDraw()}else if(t.id==='rlc_z')rlcSet({...f,vw:rlFull(RL.ph[RLC.k],rlcA()).vw/Number(t.value)});else{rlcSet({...f,rot:Number(t.value)});rlcSync()}return}
  if(t.id==='rl_titre'||t.id==='rl_nom'){RL[t.id==='rl_titre'?'titre':'nom']=t.value;rlCheck();return}
  if(t.id==='rl_sens'||t.id==='rl_dx'||t.id==='rl_dy'||t.id==='rl_s'){if(t.id==='rl_sens'){RL.sens=Number(t.value);RL.sensManual=true}else RL.tf[{rl_dx:'dx',rl_dy:'dy',rl_s:'s'}[t.id]]=Number(t.value);clearTimeout(RL.timer);RL.timer=setTimeout(rlAnalyse,350);return}
  if(t.id==='pq'){ui.q=t.value;ui.patN=PAGE;$('#plist').innerHTML=patListHTML()}
@@ -4067,7 +4139,7 @@ document.addEventListener('change',e=>{
  if(t.id==='e_img'&&ED&&t.files&&t.files[0]){readImage(t.files[0],(src,r)=>{if(!ED)return;const e={id:'n'+newId(),t:'img',x:54,y:90,w:40,src,r};ED.els.push(e);ED.sel=e.id;edCanvas();edTools()});return}
  if((t.id==='rl_before'||t.id==='rl_after')&&t.files&&t.files[0]){const k=t.id==='rl_before'?'before':'after';const f=t.files[0],heic=/hei[cf]/i.test(f.type+' '+f.name);t.value='';
   if(f.type&&!/^image\//.test(f.type)&&!heic){toast('Ce fichier n’est pas une photo. Choisissez un JPG ou un PNG.');return}
-  rlLoad(f).then(img=>{if(!img.naturalWidth){throw 0}RL[k]=img;RL[k+'Th']=rlMini(img);RL.R=null;RL.err='';if(k==='after')RL.tf={dx:0,dy:0,s:1};RL.sensManual=false;RL.blob=null;if(Math.min(img.naturalWidth,img.naturalHeight)<300)toast('Photo de petite taille : la vidéo sera moins nette.');render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : réglez Appareil photo › Formats sur « Le plus compatible », ou envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
+  rlLoad(f).then(img=>{if(!img.naturalWidth){throw 0}RL.ph=RL.ph||{};RL.fr=RL.fr||{};RL.ph[k]=img;RL.fr[k]={mode:RL.frMode||'auto'};if(k==='before'&&RL.fr.after&&RL.fr.after.mode==='manual')RL.fr.after={mode:RL.frMode||'auto'};try{rlApplyFr()}catch(e){console.warn(e);RL[k]=img;RL[k+'Th']=rlMini(img)}RL.R=null;RL.err='';if(k==='after')RL.tf={dx:0,dy:0,s:1};RL.sensManual=false;RL.blob=null;if(Math.min(img.naturalWidth,img.naturalHeight)<300)toast('Photo de petite taille : la vidéo sera moins nette.');render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : réglez Appareil photo › Formats sur « Le plus compatible », ou envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
  if((t.id==='ph_before'||t.id==='ph_after'||t.id==='ph_img')&&t.files&&t.files[0]){const f=t.files[0],heic=/hei[cf]/i.test(f.type+' '+f.name),k=t.id.slice(3);t.value='';
   rlLoad(f).then(img=>{if(!img.naturalWidth)throw 0;if(k==='img'){PH.img=img;PH.rot=0}else{PH[k]=img;PH[k==='before'?'fB':'fA']=phFocus(img)}render()}).catch(()=>toast(heic?'Les photos HEIC de l’iPhone ne s’ouvrent pas ici : envoyez la photo en JPG.':'Photo illisible. Choisissez un fichier JPG ou PNG.'));return}
  if(t.id==='ph_labels'||t.id==='ph_logo'){PH[t.id.slice(3)]=t.checked;phDraw();return}
