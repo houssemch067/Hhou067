@@ -163,6 +163,8 @@ fake host, as in `marketing/capture2.js`.
 - `flexible_spec` with 2 layers (AND):
 - **Layer 1, dental signal (any):** interest Dental school `6003382042002`; job titles Dentist `108768179146852`, Dentist/Orthodontist `117785311602404`, Orthodontist `783786835008288`; studies Dentistry `108158462546495`, BDS Dentistry `200504049960954`
 - **Layer 2, runs a practice (any):** behaviours "Administrateurs de Pages Santé et beauté" `6020568271383`, "Administrateurs de Page professionnelle" `6020530281783`; or the same job titles or studies
+- Same audience applied on 23 Nov to the owner's Facebook Page promotion "[23/11/2026] Promotion de www.fb.com/61596524886587" (ad set `120249214367240018`, ends 26 Nov; it had Advantage+ on, now off).
+- On 23 Nov the boost campaign `120249159405490018` ("Chères confrères") was found **active again** with no targeting (everyone 18–65). Meta refuses to edit Instagram-app boosts through the API, so it was paused again.
 - Estimates tested: layer 1 alone ≈ 390–450k (too broad, includes patients and students); layer 2 with health page admins only ≈ 10–12k; adding small business owners `6002714898572` and all page admins `6015683810783` ≈ 175–205k.
 
 **Paused (keep paused):**
