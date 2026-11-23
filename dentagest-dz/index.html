@@ -1576,20 +1576,32 @@ function rlFramed(img,f){const W=img.naturalWidth,H=img.naturalHeight;if(!f.rot&
  const OW=Math.round(Math.min(2200,Math.max(480,f.vw))),OH=Math.max(8,Math.round(OW*f.vh/f.vw)),c=document.createElement('canvas');c.width=OW;c.height=OH;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#000';x.fillRect(0,0,OW,OH);
  x.translate(OW/2,OH/2);x.rotate((f.rot||0)*Math.PI/180);x.scale(OW/f.vw,OW/f.vw);x.translate(-f.cx,-f.cy);x.drawImage(img,0,0);
  Object.defineProperty(c,'naturalWidth',{value:OW});Object.defineProperty(c,'naturalHeight',{value:OH});return c}
+/* photos horizontales (ou très allongées) : photo entière au centre de l'écran vertical, sur un fond flou fait de la même photo */
+function rlFitOn(){return RL.fit!=null?RL.fit:!!(RL.ph&&RL.ph.before&&RL.ph.before.naturalWidth/RL.ph.before.naturalHeight>0.8)}
+function rlPad(c){const w=c.naturalWidth||c.width,h=c.naturalHeight||c.height,a=w/h,T=1080/1920;if(Math.abs(a/T-1)<0.08)return c;
+ let OW,OH;if(a>T){OW=Math.min(1600,w);OH=Math.round(OW/T)}else{OH=Math.min(2844,h);OW=Math.round(OH*T)}
+ const o=document.createElement('canvas');o.width=OW;o.height=OH;const x=o.getContext('2d'),mk=(W,H)=>{const q=document.createElement('canvas');q.width=W;q.height=H;return q};
+ const s1=mk(36,Math.max(8,Math.round(36/a))),s2=mk(180,Math.max(16,Math.round(180/a)));s1.getContext('2d').drawImage(c,0,0,s1.width,s1.height);const x2=s2.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(s1,0,0,s2.width,s2.height);
+ x.imageSmoothingQuality='high';const k=Math.max(OW/w,OH/h)*1.12;x.drawImage(s2,(OW-w*k)/2,(OH-h*k)/2,w*k,h*k);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,OW,OH);
+ const f=Math.min(OW/w,OH/h);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.round(OW/25);x.drawImage(c,(OW-w*f)/2,(OH-h*f)/2,w*f,h*f);
+ Object.defineProperty(o,'naturalWidth',{value:OW});Object.defineProperty(o,'naturalHeight',{value:OH});return o}
 function rlFrameOf(k,A,ref){const img=RL.ph[k],cur=RL.fr[k]||{mode:'auto'};let f;
  if(cur.mode==='manual'&&cur.vw)f=rlClampFr(img,{...cur,vh:cur.vw/A});else if(cur.mode==='full')f=rlFull(img,A);else f=rlAutoFr(img,A,ref);
  RL.fr[k]={...f,mode:cur.mode};RL.frMiss[k]=cur.mode==='auto'&&!rlDet(img);return RL.fr[k]}
-function rlApplyFr(){const S=RL.ph;if(!S)return;RL.fr=RL.fr||{};RL.frMiss={};let A=null,ref=null;
- if(S.before){const b=S.before,f=rlFrameOf('before',b.naturalWidth/b.naturalHeight,null);A=f.vw/f.vh;ref=rlRef(b,f);RL.before=rlFramed(b,f);RL.beforeTh=rlMini(RL.before)}
- if(S.after){const a=S.after,f=rlFrameOf('after',A||a.naturalWidth/a.naturalHeight,ref);RL.after=rlFramed(a,f);RL.afterTh=rlMini(RL.after)}
+function rlApplyFr(){const S=RL.ph;if(!S)return;RL.fr=RL.fr||{};RL.frMiss={};let A=null,ref=null;const fit=rlFitOn(),P=c=>fit?rlPad(c):c;
+ if(S.before){const b=S.before,f=rlFrameOf('before',b.naturalWidth/b.naturalHeight,null);A=f.vw/f.vh;ref=rlRef(b,f);RL.before=P(rlFramed(b,f));RL.beforeTh=rlMini(RL.before)}
+ /* fond flou : la photo après garde son propre format (horizontal ou vertical), l'alignement des dents se fait ensuite */
+ if(S.after){const a=S.after,own=fit&&!(RL.fr.after&&RL.fr.after.mode==='manual'),f=rlFrameOf('after',own||!A?a.naturalWidth/a.naturalHeight:A,ref);RL.after=P(rlFramed(a,f));RL.afterTh=rlMini(RL.after)}
  RL.tf={dx:0,dy:0,s:1};RL.R=null;RL.blob=null}
 function rlFrHTML(){if(!RL.ph||!RL.ph.before)return '';const fr=RL.fr||{},man=['before','after'].some(k=>fr[k]&&fr[k].mode==='manual'),m=man?'manual':(RL.frMode||'auto'),miss=RL.frMiss||{};
  const lost=['before','after'].filter(k=>RL.ph[k]&&miss[k]).map(k=>k==='before'?'avant':'après');
- return '<div class="rl-fr"><p class="lbl">Cadrage des photos</p><div class="chips"><button data-a="rl-fr" data-k="auto" class="'+(m==='auto'?'on':'')+'">Auto</button><button data-a="rl-fr" data-k="full" class="'+(m==='full'?'on':'')+'">Photo entière</button><button data-a="rlc-open" data-k="before" class="'+(m==='manual'?'on':'')+'">'+ic('crop')+'À la main</button></div>'+
-  '<small style="color:var(--muted);display:block;margin-top:6px">'+(lost.length?'Sourire non trouvé sur la photo '+lost.join(' et ')+' : touchez « Recadrer » sur la photo pour placer les dents au centre.':m==='auto'?'Le sourire est centré et mis à la même taille sur les deux photos.':m==='full'?'Les photos sont utilisées entières, sans recadrage.':'Cadrage réglé à la main.')+'</small></div>'}
+ return '<div class="rl-fr"><p class="lbl">Cadrage des photos</p><div class="chips"><button data-a="rl-fr" data-k="auto" class="'+(m==='auto'?'on':'')+'">Auto</button><button data-a="rl-fr" data-k="full" class="'+(m==='full'?'on':'')+'">Sans recadrage</button><button data-a="rlc-open" data-k="before" class="'+(m==='manual'?'on':'')+'">'+ic('crop')+'À la main</button></div>'+
+  '<p class="lbl" style="margin-top:12px">Format de la vidéo</p><div class="chips"><button data-a="rl-fit" data-k="1" class="'+(rlFitOn()?'on':'')+'">Photo entière + fond flou</button><button data-a="rl-fit" data-k="0" class="'+(rlFitOn()?'':'on')+'">Plein écran</button></div>'+
+  '<small style="color:var(--muted);display:block;margin-top:6px">'+(rlFitOn()?'Photos horizontales ou verticales : la photo entière est gardée, le reste de l’écran est rempli par un fond flou. ':'La photo remplit tout l’écran vertical (les côtés d’une photo horizontale sont coupés). ')+'</small>'+
+  '<small style="color:var(--muted);display:block;margin-top:6px">'+(lost.length?'Sourire non trouvé sur la photo '+lost.join(' et ')+' : touchez « Recadrer » sur la photo pour placer les dents au centre.':m==='auto'?'Le sourire est centré et mis à la même taille sur les deux photos.':m==='full'?'Les photos ne sont pas recadrées.':'Cadrage réglé à la main.')+'</small></div>'}
 /* éditeur de cadrage à la main */
 let RLC=null,RLCP=new Map();
-function rlcOpen(k){if(!RL.ph||!RL.ph.before)return;rlStop();const cp=f=>f?{cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,rot:f.rot||0}:null;RLC={k:k==='after'&&RL.ph.after?'after':'before',fr:{before:cp(RL.fr.before),after:cp(RL.fr.after)},ghost:true};rlcSheet()}
+function rlcOpen(k){if(!RL.ph||!RL.ph.before)return;rlStop();const cp=f=>f?{cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,rot:f.rot||0}:null;RLC={k:k==='after'&&RL.ph.after?'after':'before',fr:{before:cp(RL.fr.before),after:cp(RL.fr.after)},ghost:true};if(RLC.fr.after){const f=RLC.fr.after;RLC.fr.after=rlClampFr(RL.ph.after,{...f,vh:f.vw/rlcA()})}rlcSheet()}
 function rlcA(){const f=RLC.fr.before;return f.vw/f.vh}
 function rlcZoom(k){const img=RL.ph[k],F=rlFull(img,rlcA());return F.vw/RLC.fr[k].vw}
 function rlcSheet(){const k=RLC.k,has=!!RL.ph.after,A=rlcA(),f=RLC.fr[k],step=has?(k==='before'?'Étape 1 sur 2 · ':'Étape 2 sur 2 · '):'';
@@ -1598,7 +1610,7 @@ function rlcSheet(){const k=RLC.k,has=!!RL.ph.after,A=rlcA(),f=RLC.fr[k],step=ha
   '<div class="rlc-zoom"><button class="btn" data-a="rlc-zm" data-k="-1" aria-label="Dézoomer">−</button><input type="range" id="rlc_z" min="1" max="4" step="0.01" value="'+rlcZoom(k).toFixed(2)+'" aria-label="Zoom"><button class="btn" data-a="rlc-zm" data-k="1" aria-label="Zoomer">+</button></div>'+
   (k==='after'?'<label class="sccheck"><input type="checkbox" id="rlc_gh"'+(RLC.ghost?' checked':'')+'> Voir la photo avant en transparence (pour aligner les dents)</label>':'')+
   '<details class="adv"><summary>Photo penchée ? Redresser</summary><label class="f">Rotation<input type="range" id="rlc_r" min="-20" max="20" step="0.5" value="'+(f.rot||0)+'"></label></details>'+
-  '<div class="row"><button class="btn sm" data-a="rlc-auto">Recadrage auto</button><button class="btn sm" data-a="rlc-full">Photo entière</button></div>',
+  '<div class="row"><button class="btn sm" data-a="rlc-auto">Recadrage auto</button><button class="btn sm" data-a="rlc-full">Sans recadrage</button></div>',
   (has&&k==='before'?'<button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="rlc-tab" data-k="after">Suivant : photo après →</button>':
    (has?'<button class="btn" data-a="rlc-tab" data-k="before">← Photo avant</button>':'<button class="btn" data-a="close">Annuler</button>')+'<button class="btn pri" data-a="rlc-ok">Valider</button>'));
  $('.sheet').classList.add('wide');rlcDraw()}
@@ -4295,6 +4307,7 @@ const A={
  'rl-auto'(){RL.sensManual=false;RL.tf={dx:0,dy:0,s:1};render()},
  'rl-fr'(d){RL.frMode=d.k;['before','after'].forEach(k=>{if(RL.ph&&RL.ph[k])RL.fr[k]={mode:d.k}});rlApplyFr();render()},
  'rlc-open'(d){rlcOpen(d.k)},
+ 'rl-fit'(d){RL.fit=d.k==='1';rlApplyFr();render()},
  'rlc-zm'(d){if(RLC)rlcScale(+d.k>0?1.15:1/1.15)},
  'rlc-tab'(d){if(!RLC||!RL.ph[d.k])return;if(d.k==='after'&&!RLC.fr.after)RLC.fr.after=rlFull(RL.ph.after,rlcA());RLC.k=d.k;rlcSheet()},
  'rlc-auto'(){if(!RLC)return;const k=RLC.k,A=rlcA();RLC.fr[k]=k==='before'?rlAutoFr(RL.ph.before,RL.ph.before.naturalWidth/RL.ph.before.naturalHeight,null):rlAutoFr(RL.ph.after,A,rlRef(RL.ph.before,RLC.fr.before));if(k==='before'&&RLC.fr.after)RLC.fr.after=rlClampFr(RL.ph.after,{...RLC.fr.after,vh:RLC.fr.after.vw/rlcA()});rlcSheet()},
