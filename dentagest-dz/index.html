@@ -2666,6 +2666,111 @@ const MO_TPL=[
   sgChrome(ctx,{...o,titre:''},t,this.dur);if(o.titre)sgSerif(ctx,o.titre,540,170,62,seg(0.4,1.2),{});sgFade(ctx,t,this.dur)}}
 ];
 RL_TPL.unshift(...MO_TPL);
+/* ---------- Ultra réaliste : effets d'optique et de lumière photographiques (mise au point, diaphragme, grain argentique,
+   lumière du soleil, flare anamorphique, chambre noire). Tout est dessiné sans ctx.filter pour rendre pareil sur iPhone. ---------- */
+function reGrain(ctx,t,al){if(al<=0)return;if(!RL._gr){RL._gr=[0,1,2].map(k=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=128+(moRnd(i*0.37+k*99991)-0.5)*230;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return c})}
+ const f=Math.floor(t*24),g=RL._gr[f%3];ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='overlay';ctx.globalAlpha=al;ctx.translate(-Math.floor(moRnd(f)*256),-Math.floor(moRnd(f+7)*256));ctx.fillStyle=ctx.createPattern(g,'repeat');ctx.fillRect(0,0,1080+256,1920+256);ctx.restore()}
+function reVig(ctx,al,r0){if(al<=0)return;ctx.save();const g=ctx.createRadialGradient(540,960,r0||420,540,960,1300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+al+')');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);ctx.restore()}
+/* étalonnage : désaturation partielle + teinte en lumière douce */
+function reGrade(ctx,sat,tint,ta){ctx.save();if(sat<1){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=rlC(1-sat);ctx.fillStyle='#808080';ctx.fillRect(0,0,1080,1920)}
+ if(tint&&ta>0){ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=rlC(ta);ctx.fillStyle=tint;ctx.fillRect(0,0,1080,1920)}ctx.restore()}
+/* flou optique (mise au point) : rendu réduit puis agrandi en deux passes, sans ctx.filter */
+function reSoft(ctx,img,R,v,b,al){if(b<0.02){sgDraw(ctx,img,R,v,al);return}const k=1/(1+b*16),w=Math.max(20,Math.round(1080*k)),h=Math.max(36,Math.round(1920*k)),a=sgBuf('sf1',w,h),x=a.getContext('2d');
+ x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.scale(w/1080,h/1920);sgDraw(x,img,R,v);
+ const w2=Math.min(1080,w*4),h2=Math.min(1920,h*4),c2=sgBuf('sf2',w2,h2),y=c2.getContext('2d');y.setTransform(1,0,0,1,0,0);y.imageSmoothingQuality='high';y.drawImage(a,0,0,w2,h2);
+ ctx.save();ctx.globalAlpha=al==null?1:rlC(al);ctx.imageSmoothingQuality='high';ctx.drawImage(c2,0,0,1080,1920);ctx.restore()}
+/* halo des hautes lumières (bloom) */
+function reBloom(ctx,img,R,v,al){if(al<=0)return;ctx.save();ctx.globalCompositeOperation='screen';reSoft(ctx,img,R,v,0.9,al);ctx.restore()}
+/* révélation douce dans une direction (angle en radians), bord très progressif comme une lumière qui passe */
+function reWipe(ctx,img,R,v,p,F,ang){if(p<=0)return;if(p>=1){sgDraw(ctx,img,R,v);return}const c=sgBuf('rw',1080,1920),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,1080,1920);sgDraw(x,img,R,v);
+ x.globalCompositeOperation='destination-in';const dx=Math.cos(ang),dy=Math.sin(ang),L=1080*Math.abs(dx)+1920*Math.abs(dy),s=rlL(-L/2-F,L/2+F,p),fx=540+dx*s,fy=960+dy*s,g=x.createLinearGradient(fx-dx*F,fy-dy*F,fx,fy);
+ g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.globalCompositeOperation='source-over';ctx.drawImage(c,0,0)}
+/* diaphragme d'objectif à 7 lamelles (p : 0 ouvert → 1 fermé) */
+function reIris(ctx,p){if(p<=0.001)return;const n=7,r=1180*(1-p),rot=p*1.1;ctx.save();const pts=[];for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n;pts.push([540+r*Math.cos(a),960+r*Math.sin(a)])}
+ ctx.beginPath();ctx.rect(0,0,1080,1920);if(r>1){ctx.moveTo(pts[0][0],pts[0][1]);for(let i=n-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath()}
+ const g=ctx.createRadialGradient(540,960,Math.max(0,r),540,960,r+700);g.addColorStop(0,'#2a2a2e');g.addColorStop(0.35,'#141416');g.addColorStop(1,'#050506');ctx.fillStyle=g;ctx.fill('evenodd');
+ ctx.lineWidth=2.5;for(let i=0;i<n;i++){const [x,y]=pts[i],a=rot+i*2*Math.PI/n+Math.PI/2+0.42;const gg=ctx.createLinearGradient(x,y,x+Math.cos(a)*900,y+Math.sin(a)*900);gg.addColorStop(0,'rgba(255,255,255,.22)');gg.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=gg;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*1500,y+Math.sin(a)*1500);ctx.stroke()}
+ ctx.restore()}
+/* rayons de soleil (god rays) depuis une source */
+function reRays(ctx,sx,sy,al,t){if(al<=0)return;ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<16;i++){const a=0.42+i*0.075+0.025*Math.sin(t*0.6+i*1.3),w=0.012+moRnd(i)*0.035,g=ctx.createRadialGradient(sx,sy,0,sx,sy,2400);
+ g.addColorStop(0,'rgba(255,220,160,'+(0.5*al)+')');g.addColorStop(0.5,'rgba(255,200,140,'+(0.18*al)+')');g.addColorStop(1,'rgba(255,200,140,0)');ctx.globalAlpha=0.35+0.65*moRnd(i+3);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx,sy);ctx.arc(sx,sy,2400,a-w,a+w);ctx.closePath();ctx.fill()}ctx.restore()}
+/* reflet d'objectif : halo + images fantômes alignées sur le centre */
+function reGhosts(ctx,sx,sy,al,col){if(al<=0)return;ctx.save();ctx.globalCompositeOperation='screen';[[0.35,60,0.25],[0.62,28,0.35],[1.25,110,0.12],[1.55,40,0.28],[1.9,170,0.08]].forEach(([k,r,a])=>{const x=sx+(540-sx)*k,y=sy+(960-sy)*k,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a*al+')');g.addColorStop(0.7,'rgba('+col+','+a*0.6*al+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});ctx.restore()}
+/* flare anamorphique : longue traînée horizontale bleue + cœur blanc */
+function reStreak(ctx,x,y,al){if(al<=0)return;ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=rlC(al);ctx.save();ctx.translate(x,y);ctx.scale(10,0.16);let g=ctx.createRadialGradient(0,0,0,0,0,150);g.addColorStop(0,'rgba(220,240,255,1)');g.addColorStop(0.25,'rgba(90,170,255,.8)');g.addColorStop(1,'rgba(40,110,255,0)');ctx.fillStyle=g;ctx.fillRect(-150,-150,300,300);ctx.restore();
+ g=ctx.createRadialGradient(x,y,0,x,y,160);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.3,'rgba(160,210,255,.45)');g.addColorStop(1,'rgba(80,150,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,160,0,7);ctx.fill();ctx.restore();reGhosts(ctx,x,y,al*0.8,'90,160,255')}
+/* scintillement sur l'émail */
+function reGlint(ctx,x,y,s,al){if(al<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=rlC(al);const g=ctx.createRadialGradient(x,y,0,x,y,s*0.6);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s*0.6,0,7);ctx.fill();
+ [0,Math.PI/2,Math.PI/4,-Math.PI/4].forEach((a,i)=>{const L=i<2?s*2.2:s,W=i<2?3:2;ctx.save();ctx.translate(x,y);ctx.rotate(a+0.15);const gg=ctx.createLinearGradient(-L,0,L,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(0.5,'rgba(255,255,255,.95)');gg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gg;ctx.fillRect(-L,-W/2,2*L,W);ctx.restore()});ctx.restore()}
+/* point lumineux sur les dents (incisive centrale, tiers supérieur) */
+function reTooth(R,v){const b=R.tb,tw=Math.max(30,b.x1-b.x0);return sgScr(R,v,R.tcx-tw*0.06,b.y0+(b.y1-b.y0)*0.32)}
+const RE_TPL=[
+ /* Objectif : mise au point qui se fait, respiration de l'objectif, diaphragme qui se ferme et s'ouvre sur l'après */
+ {id:'re-objectif',nom:'Objectif',dur:10,check:2.2,sg:1,re:1,premium:1,cues:{drop:3.9,hits:[0.8,3.9]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth'),sw=t>=3.9;
+  let v=sw?sgMix(R,sgMix(R,W,M,0.6),W,S(seg(6.6,10))*0.7):sgMix(R,W,M,S(seg(0.6,3.6))*0.6);
+  const foc=sw?1-S(seg(4.3,5.1)):1-S(seg(0.15,1.1)),br=1+0.035*foc;v=sgZ(R,v,br);
+  reSoft(ctx,sw?R.ha:R.hb,R,v,foc*0.85);if(foc>0.02&&foc<0.98)sgDraw(ctx,sw?R.ha:R.hb,R,v,Math.pow(1-foc,2));
+  if(sw){reGrade(ctx,1,'#ffb36b',0.16);sgShine(ctx,R,v,seg(5.4,6.6),1);const [gx,gy]=reTooth(R,v);reGlint(ctx,gx,gy,46,Math.sin(Math.PI*seg(6.4,7.3)))}
+  else reGrade(ctx,0.88,'#6d93b8',0.12);
+  reIris(ctx,t<3.9?S(seg(3.35,3.9)):1-S(seg(3.9,4.55)));
+  reVig(ctx,0.55);reGrain(ctx,t,0.13);
+  sgCap(ctx,'AVANT',80,300,seg(1,1.6)*(1-seg(3.1,3.4)));sgCap(ctx,'APRÈS',80,300,seg(5,5.6));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur,0.4)}},
+ /* Lumière du jour : l'avant dans l'ombre froide, un rayon de soleil traverse le visage et l'éclaire en après */
+ {id:'re-soleil',nom:'Lumière du jour',dur:10,check:5.2,sg:1,re:1,premium:1,cues:{drop:3,hits:[0.4,6.3]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  const v=sgZ(R,sgMix(R,W,M,0.25+0.35*S(seg(0,10))),1.02),p=S(seg(2.8,6.2)),A=0.55,sun=Math.sin(Math.PI*seg(2.4,8.8));
+  sgDraw(ctx,R.hb,R,v);reGrade(ctx,0.8,'#4f7aa8',0.3);ctx.fillStyle='rgba(6,10,20,'+0.22*(1-p)+')';ctx.fillRect(0,0,1080,1920);
+  reWipe(ctx,R.ha,R,v,p,760,A);
+  /* lumière chaude sur la partie éclairée */
+  if(p>0){ctx.save();ctx.globalCompositeOperation='soft-light';const dx=Math.cos(A),dy=Math.sin(A),s=rlL(-1500,1500,p),fx=540+dx*s,fy=960+dy*s,g=ctx.createLinearGradient(fx-dx*900,fy-dy*900,fx+dx*200,fy+dy*200);g.addColorStop(0,'rgba(255,170,90,'+0.38*Math.max(0.35,1-p*0.6)+')');g.addColorStop(0.8,'rgba(255,200,140,.45)');g.addColorStop(1,'rgba(255,200,140,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);ctx.restore()}
+  reBloom(ctx,R.ha,R,v,0.14*p);
+  const sx=-140+80*seg(2.4,9),sy=-180;reRays(ctx,sx,sy,0.75*sun,t);reGhosts(ctx,sx+60,sy+60,0.7*sun,'255,190,120');
+  const [gx,gy]=reTooth(R,v);reGlint(ctx,gx,gy,52,Math.sin(Math.PI*seg(6.2,7.1)));reGlint(ctx,gx+90,gy+12,30,Math.sin(Math.PI*seg(8.2,8.9)));
+  reVig(ctx,0.5);reGrain(ctx,t,0.1);sgScrim(ctx,[380,0.35],[460,0.55]);
+  sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(2.6,3.1)));sgCap(ctx,'APRÈS',80,300,seg(6,6.6));
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur,0.5)}},
+ /* Chambre noire : lumière rouge, le tirage après se révèle dans le bac, la lumière revient et la photo remplit l'écran */
+ {id:'re-chambre',nom:'Chambre noire',dur:11,check:5.9,sg:1,re:1,premium:1,cues:{drop:7.6,hits:[0.4,3.2]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth');
+  if(t<3.4){const v=sgZ(R,sgMix(R,W,M,0.3*S(seg(0,3.4))),1.02);sgDraw(ctx,R.hb,R,v);reGrade(ctx,0.9,'#c79a6a',0.12);reVig(ctx,0.55);
+   ctx.fillStyle='rgba(0,0,0,'+S(seg(2.8,3.4))+')';ctx.fillRect(0,0,1080,1920);sgCap(ctx,'AVANT',80,300,seg(0.4,1.1)*(1-seg(2.5,2.9)))}
+  else{const lit=S(seg(7.6,8.3)),e=S(seg(7.9,9.2)),push=1+0.05*S(seg(3.4,7.8)),tilt=-0.03*(1-e);
+   /* bac de développement */
+   ctx.save();ctx.translate(540,960);ctx.rotate(tilt);ctx.scale(push,push*rlL(0.94,1,e));ctx.translate(-540,-960);
+   if(e<1){ctx.save();ctx.globalAlpha=1-e;ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=70;ctx.fillStyle='#1b1c1f';rlRR(ctx,90,330,900,1260,44);ctx.fill();ctx.shadowBlur=0;
+    const lg=ctx.createLinearGradient(0,360,0,1560);lg.addColorStop(0,'#0e1012');lg.addColorStop(1,'#08090a');ctx.fillStyle=lg;rlRR(ctx,120,360,840,1200,34);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=3;rlRR(ctx,90,330,900,1260,44);ctx.stroke();ctx.restore()}
+   const B0={x:190,y:440,w:700,h:1040},box={x:rlL(B0.x,0,e),y:rlL(B0.y,0,e),w:rlL(B0.w,1080,e),h:rlL(B0.h,1920,e),r:rlL(6,0,e)},dev=S(seg(4,7.3)),wob=(1-e)*Math.sin(t*1.7)*3;
+   ctx.save();ctx.beginPath();rlRR(ctx,box.x,box.y,box.w,box.h,box.r);ctx.clip();ctx.fillStyle='#f4f1ea';ctx.fillRect(box.x,box.y,box.w,box.h);
+   const pad=rlL(26,0,e),inb={x:box.x+pad,y:box.y+pad,w:box.w-2*pad,h:box.h-2*pad},vb=moBoxV(R,sgMix(R,W,M,0.35),inb,1);
+   ctx.save();ctx.translate(wob,0);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=Math.max(dev,e);sgDraw(ctx,R.ha,R,vb,1,inb);ctx.restore();
+   if(dev<1&&dev>0){ctx.save();ctx.globalAlpha=0.5*(1-dev);ctx.fillStyle='#e9e3d6';ctx.fillRect(inb.x,inb.y,inb.w,inb.h);ctx.restore()}
+   /* reflets du liquide qui ondule sur le papier */
+   if(e<1){ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<7;i++){const yy=box.y+((t*70+i*190)%(box.h+200))-100;ctx.globalAlpha=0.09*(1-e);ctx.strokeStyle='#fff';ctx.lineWidth=10+moRnd(i)*18;ctx.beginPath();for(let xx=box.x-20;xx<=box.x+box.w+20;xx+=40){const y2=yy+Math.sin(xx/90+t*2+i)*14;xx===box.x-20?ctx.moveTo(xx,y2):ctx.lineTo(xx,y2)}ctx.stroke()}ctx.restore()}
+   if(e>=1)sgShine(ctx,R,vb,seg(9.3,10.4),1,inb);ctx.restore();ctx.restore();
+   /* lumière inactinique rouge, puis la lumière blanche revient */
+   const red=1-lit;if(red>0){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=0.92*red;ctx.fillStyle='#ff2a1a';ctx.fillRect(0,0,1080,1920);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=0.35*red;ctx.fillStyle='#000';ctx.fillRect(0,0,1080,1920);
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=0.35*red;const g=ctx.createRadialGradient(860,140,0,860,140,900);g.addColorStop(0,'rgba(255,60,40,.9)');g.addColorStop(1,'rgba(255,40,30,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);ctx.restore()}
+   const fl=Math.exp(-Math.pow((t-7.7)/0.12,2));if(fl>0.02){ctx.fillStyle='rgba(255,252,245,'+0.55*fl+')';ctx.fillRect(0,0,1080,1920)}
+   reVig(ctx,0.45*(1-e*0.4));sgCap(ctx,'RÉVÉLATION',540,250,seg(4.2,5)*(1-seg(7.2,7.6)),'center',{rule:0,ls:16,ink:'#ff9a8a'});sgCap(ctx,'APRÈS',80,300,seg(9,9.6))}
+  reGrain(ctx,t,0.12);sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur,0.4)}},
+ /* Anamorphique : image de cinéma (bandes noires, étalonnage froid puis chaud, grain, léger flottement de pellicule) ; un flare bleu traverse et révèle l'après */
+ {id:'re-anamorph',nom:'Anamorphique',dur:10.5,check:4.5,sg:1,re:1,premium:1,cues:{drop:4.2,hits:[0.5,4.2,7]},frame(ctx,R,t,o){
+  rlBase(ctx,'#000');const S=rlS,seg=(a,b)=>rlC((t-a)/(b-a)),W=sgCam(R,'wide'),M=sgCam(R,'mouth'),f=Math.floor(t*24),jx=(moRnd(f)-0.5)*2.4,jy=(moRnd(f+3)-0.5)*2.4;
+  const v=sgZ(R,t<4.2?sgMix(R,W,M,0.55*S(seg(0,4.2))):sgMix(R,sgMix(R,W,M,0.55),W,S(seg(6.6,10.5))*0.8),1.03),p=S(seg(3.7,5)),[mx,my]=sgScr(R,v,R.tcx,R.tcy),fx=rlL(-300,1380,seg(3.6,5.1));
+  ctx.save();ctx.translate(jx,jy);sgDraw(ctx,R.hb,R,v);reGrade(ctx,0.62,'#2f7f8f',0.42);
+  if(p>0){reWipe(ctx,R.ha,R,v,p,300,0);ctx.save();ctx.beginPath();ctx.rect(0,0,Math.max(0,fx-150),1920);ctx.clip();reGrade(ctx,1.05,'#ff9a4d',0.3);ctx.restore()}
+  if(t>5)reBloom(ctx,R.ha,R,v,0.12);if(t>5)sgShine(ctx,R,v,seg(6,7.2),1);ctx.restore();
+  reStreak(ctx,fx,my,Math.sin(Math.PI*seg(3.6,5.1))*1.1);
+  const [gx,gy]=reTooth(R,v);reGlint(ctx,gx,gy,40,Math.sin(Math.PI*seg(7,7.8)));
+  reVig(ctx,0.6,360);reGrain(ctx,t,0.15);
+  const H=Math.round(1080/1.25),Y=Math.round((1920-H*1.62)/2);ctx.fillStyle='#000';ctx.fillRect(0,0,1080,Y);ctx.fillRect(0,1920-Y,1080,Y);
+  sgCap(ctx,t<4.2?'I · AVANT':'II · APRÈS',540,Y-70,t<4.2?seg(0.6,1.4)*(1-seg(3.6,4)):seg(5.2,6),'center',{size:26,ls:12,rule:0,ink:t<4.2?'#bfe3ea':SG_GOLD});
+  sgChrome(ctx,o,t,this.dur);sgFade(ctx,t,this.dur,0.6)}}
+];
+RL_TPL.unshift(...RE_TPL);
+
 try{document.fonts.load('600 40px DGSerif').then(()=>document.fonts.load('italic 500 40px DGSerif')).then(()=>{if(document.querySelector('canvas[data-th]'))rlThumbs()}).catch(()=>{})}catch(e){}
 const rlTpl=()=>RL_TPL.find(x=>x.id===RL.tpl)||RL_TPL[0];
 function rlLogoImg(){const src=S.config.logo;if(!src)return null;if(RL.logoSrc!==src){RL.logoImg=new Image();RL.logoImg.src=src;RL.logoSrc=src}return RL.logoImg}
@@ -2879,10 +2984,10 @@ function rlDemoCartoon(){
 function rlMini(img){const c=document.createElement('canvas'),k=320/Math.min(img.naturalWidth,img.naturalHeight);c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}
 const RL_THT={moitie:4,halo:3.2,diagonale:3.6,scan:2.4,diag:12.9,neon:11.4,curseur:6,duo:3,flash:5,polaroid:5,fondu:2.3};
 const PLAYC='<span class="playc"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>';
-function rlCard(x){return '<button class="tcard" data-a="rl-open" data-k="'+x.id+'"><span class="tv"><canvas data-th="'+x.id+'" width="360" height="640"></canvas>'+PLAYC+(x.mo?'<i class="rg-b sg-b">MOTION</i>':x.sg?'<i class="rg-b sg-b">SIGNATURE</i>':x.premium?'<i class="rg-b">PREMIUM</i>':'')+'</span><span class="tn">'+esc(x.nom)+'<small>'+Math.round(x.dur)+' s</small></span></button>'}
+function rlCard(x){return '<button class="tcard" data-a="rl-open" data-k="'+x.id+'"><span class="tv"><canvas data-th="'+x.id+'" width="360" height="640"></canvas>'+PLAYC+(x.re?'<i class="rg-b sg-b">RÉALISTE</i>':x.mo?'<i class="rg-b sg-b">MOTION</i>':x.sg?'<i class="rg-b sg-b">SIGNATURE</i>':x.premium?'<i class="rg-b">PREMIUM</i>':'')+'</span><span class="tn">'+esc(x.nom)+'<small>'+Math.round(x.dur)+' s</small></span></button>'}
 /* galerie du Studio : filtres (tous, inclus, Premium, par mise en page) */
-const RL_CATS=[['tous','Tous'],['motion','Motion · Nouveau'],['signature','Signature'],['inclus','Inclus'],['premium','Premium'],...Object.entries(RG_LAY).map(([k,L])=>[k,L.nom])];
-const rlInCat=(x,c)=>c==='tous'||(c==='motion'&&x.mo)||(c==='signature'&&x.sg&&!x.mo)||(c==='inclus'&&!x.premium)||(c==='premium'&&x.premium&&!x.sg)||(x.gen&&x.gen.l===c);
+const RL_CATS=[['tous','Tous'],['realiste','Ultra réaliste'],['motion','Motion'],['signature','Signature'],['inclus','Inclus'],['premium','Premium'],...Object.entries(RG_LAY).map(([k,L])=>[k,L.nom])];
+const rlInCat=(x,c)=>c==='tous'||(c==='realiste'&&x.re)||(c==='motion'&&x.mo)||(c==='signature'&&x.sg&&!x.mo&&!x.re)||(c==='inclus'&&!x.premium)||(c==='premium'&&x.premium&&!x.sg)||(x.gen&&x.gen.l===c);
 function rlThumbs(){
  const list=[...document.querySelectorAll('canvas[data-th]')];if(!list.length)return;
  setTimeout(()=>{const own=RL.before&&RL.R;
@@ -2899,7 +3004,7 @@ function vReel(){
   return '<div class="shead" style="margin:0"><h2>Studio · '+RL_TPL.length+' modèles</h2></div><p style="margin:-8px 0 0;color:var(--muted)">Choisissez un modèle, ajoutez les photos avant/après, et exportez un reel vertical en MP4 avec musique.'+(isPremium()?'':' Les modèles <b>Premium</b> s’essaient librement ; l’export demande l’abonnement Premium.')+'</p>'+
   '<a class="card attlink" href="#sourire"><span><b>Sourire IA <span class="sr-prem">PREMIUM</span></b><small>Montrez au patient son futur sourire à partir d’une photo</small></span>'+ic('next')+'</a>'+
   '<div class="chips" style="margin:4px 0 -2px">'+RL_CATS.map(([k,n])=>'<button data-a="rl-cat" data-k="'+k+'" class="'+(cat===k?'on':'')+'">'+n+' <small>'+RL_TPL.filter(x=>rlInCat(x,k)).length+'</small></button>').join('')+'</div>'+
-  (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Motion · Nouveau</p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg&&!x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
+  (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Ultra réaliste · Nouveau</p><div class="tgrid">'+RL_TPL.filter(x=>x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion</p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg&&!x.mo&&!x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
  const tp=rlTpl(),slot=(k,lab)=>'<div class="slotw"><label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>'+(RL.ph&&RL.ph[k]?'<button class="slot-crop" data-a="rlc-open" data-k="'+k+'">'+ic('crop')+'Recadrer</button>':'')+'</div>';
  return '<div class="ed-top"><button class="back" data-a="rl-back" aria-label="Retour aux modèles">'+ic('back')+'</button><h1 id="rl_tname">'+esc(tp.nom)+'</h1><small id="rl_tdur">'+Math.round(rlTotal(tp))+' s</small></div>'+
  '<div class="ed"><div class="stage" id="rl_stage"><div class="sv"><canvas id="rl_cv" width="1080" height="1920"></canvas><button class="bigplay" data-a="rl-play" aria-label="Lire l’aperçu">'+PLAYC+'</button></div><div class="bar"><i id="rl_bar"></i></div><p id="rl_status"></p></div>'+
