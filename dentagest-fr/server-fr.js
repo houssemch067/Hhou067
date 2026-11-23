@@ -6,10 +6,15 @@
    Réponse : {code, instance, until} ; `code` est signé avec LIC_PRIV (secret du Worker, clé ECDSA P-256 au format JWK),
    l'application le vérifie avec la clé publique LIC_PUB (même format que DentaGest DZ : payload.signature en base64url).
    Aucune donnée patient ne passe par ce serveur.
+   Polices, icônes, photos de démonstration et jsPDF sont identiques à DentaGest DZ : ils sont lus sur STATIC_ORIGIN
+   (le Worker DZ, via la liaison de service DZ) et mis en cache.
    Variables : STORE_ID (n° de la boutique Lemon Squeezy ; vide = toute boutique acceptée, à remplir avant la vente). */
 import APP from "./app-index.html";
 import GUIDE from "./installer-android.html";
+import SW from "./sw-fr.txt";
+import MANIFEST from "./manifest-fr.txt";
 const PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE };
+const TEXT = { "/sw.js": [SW, "application/javascript; charset=utf-8"], "/manifest.webmanifest": [MANIFEST, "application/manifest+json"] };
 const LS = "https://api.lemonsqueezy.com/v1/licenses/";
 const DAYS = 35; // durée d'un code ; il est renouvelé en ligne avant la fin
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -65,6 +70,15 @@ export default {
     const html = PAGES[u.pathname];
     if (html && (req.method === "GET" || req.method === "HEAD"))
       return new Response(req.method === "HEAD" ? null : html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
-    return env.ASSETS.fetch(req);
+    const tx = TEXT[u.pathname];
+    if (tx && (req.method === "GET" || req.method === "HEAD"))
+      return new Response(req.method === "HEAD" ? null : tx[0], { headers: { "content-type": tx[1], "cache-control": "public, max-age=0, must-revalidate" } });
+    if ((req.method === "GET" || req.method === "HEAD") && /^\/(fonts|icons|demo|vendor)\/[A-Za-z0-9._-]+$/.test(u.pathname) && env.STATIC_ORIGIN) {
+      /* liaison de service vers le Worker DZ (un Worker ne peut pas appeler l'adresse workers.dev d'un autre du même compte) */
+      const r = env.DZ ? await env.DZ.fetch(new Request(env.STATIC_ORIGIN + u.pathname, { method: "GET" })) : await fetch(env.STATIC_ORIGIN + u.pathname);
+      const h = new Headers(r.headers); h.set("cache-control", "public, max-age=86400");
+      return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, headers: h });
+    }
+    return new Response("Introuvable", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
 };

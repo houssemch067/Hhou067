@@ -220,3 +220,30 @@ fake host, as in `marketing/capture2.js`.
 
 Outputs (`reels/`, `carousels/`, `giveaway/`, wav, mp4) are git-ignored.
 To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduledPost` in Metricool.
+
+## 9. DentaGest France (`dentagest-fr/`, live since 23 Nov)
+
+- **URL:** https://dentagest-fr.dentagestdz.workers.dev (Worker `dentagest-fr`, same Cloudflare account). A custom domain is still to choose.
+- **Generated, never edited by hand:** `python3 dentagest-fr/build.py` builds `dentagest-fr/index.html` from `dentagest-dz/index.html`.
+  - Every rule must match exactly, so a DZ change that breaks a rule stops the build.
+  - Settings live in `dentagest-fr/config.json`: fees, medicine brands, Lemon Squeezy links, store id, public key.
+  - Differences from DZ:
+    - "DentaGest", prices in € (29 €/mois, 290 €/an), French fees (indicative) and medicine brands (Advil, Nurofen, Dafalgan, Lamaline, Izalgi…)
+    - "N° RPPS", +33 numbers, French demo data
+    - no Arabic guide
+    - **no Cloud du cabinet** (patient data online needs an HDS-certified host in France)
+    - **no Sourire IA** (it runs on the Algerian payment server)
+- **Deploy:** `python3 dentagest-fr/deploy-fr.py` (it rebuilds first; ask the owner). `--check` compares live with the build.
+  - No Workers Assets: fonts, icons, demo photos and jsPDF come from the DZ Worker through the service binding `DZ`.
+  - The asset upload is refused through this environment's proxy, which replaces the upload token.
+- **Payments: Lemon Squeezy.** Card or PayPal; Lemon Squeezy handles EU VAT and pays out to an Algerian bank account.
+  1. The dentist pays on the Lemon Squeezy checkout. The link carries `checkout[custom][device]`.
+  2. Lemon Squeezy emails a licence key, which the dentist pastes in Abonnement.
+  3. `server-fr.js` `/api/lic/activate` calls the public Lemon Squeezy licence API, checks STORE_ID and status, and returns an activation code. The code is signed with the French key, valid 35 days, and has the same format as DZ (`licVerify`).
+  4. The app renews it silently while the subscription is paid (`lsAuto`, `/api/lic/refresh`).
+  - The private key is the Worker secret `LIC_PRIV`. It is not in the repo; to rotate it, generate a new pair, `--set-key`, put the public key in config.json, then rebuild and deploy.
+- **To finish (owner):** create the Lemon Squeezy store and the "DentaGest" subscription product with 2 variants (29 €/month, 290 €/year), turn on licence keys (activation limit 3), then send:
+  - the store id
+  - the two checkout links
+  These go into `config.json` (`store_id`, `checkout`), followed by a deploy. Until then the app shows "Paiement en ligne bientôt disponible" and the 7-day trial works.
+- **Medicine list:** have a French dentist check it before selling.
