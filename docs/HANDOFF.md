@@ -118,6 +118,12 @@ fake host, as in `marketing/capture2.js`.
   - It was added in Metricool on 23 Nov at 01:57 with a $10 Metricool boost.
   - It uses patient-oriented hashtags (#sourire #smilemakeover) and is marked AI-generated.
   - Check with the owner before changing it. Its boost doesn't use the Dentistes & cabinets audience.
+- **Facebook connected in Metricool (23 Nov).** Before this, posts were Instagram-only, so the Page published nothing.
+  - The owner connected the Page **DentaGest Dz** (`1434772993054182`, the same Page the ads use).
+  - All 27 pending posts (24 Nov – 6 Dec) now go to Instagram **and** Facebook: `providers` = instagram + facebook, `facebookData.type` REEL or POST. Times, captions, media and first comments are unchanged.
+  - Exceptions, left Instagram-only: the 3 Dec giveaway reminder (the rules say share on Instagram) and the unknown 27 Nov 12:00 post above.
+  - New posts must include both providers.
+  - Captions say "lien dans la bio", which only makes sense on Instagram. Put the site link on the Page (button and About section).
 
 ## 4. Giveaway: 1-year subscription (worth 20 000 DA)
 
