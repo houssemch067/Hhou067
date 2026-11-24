@@ -183,6 +183,14 @@ fake host, as in `marketing/capture2.js`.
 - Ads never reach under-18s. Young followers come from organic Explore reach (the humour Reels).
 - Starting an ad or raising a budget returns a confirmation token. Always get the owner's explicit OK on the amount first.
 
+**Audience review on 24 Nov (the owner said "do whatever you see fits"):**
+- The broad boosts of 19–21 Nov (no targeting, about $85) brought **231 followers** and about 22 trials. About half their spend went to people aged 55–65+ (cheap engagement and accidental clicks, not dentists).
+- Followers: 75 % aged 25–54, spread over about 45 Algerian cities, which looks like professionals.
+- The narrow two-layer audience (22–24 Nov) could not spend: $4.47 in 2 days, 4 followers.
+- Decision: **"Dentaire large" = Algeria, 25–54, FB+IG, layer 1 only** (Dental school interest, dentist/orthodontist job titles, dentistry studies), Advantage+ **off**. Advantage+ was rejected because it forces age_max 65 and drifts to 55+.
+- Applied to the Reels boost ad set `120249198804810018` (renamed "Dentaire large DZ · FB+IG · 25-54", still $3/day) and to the special boost ad set `120249235784200018`.
+- The website ad `120249228379010018` keeps the narrow 2-layer audience as a comparison point; compare cost per trial on Friday 28 Nov.
+
 **Special Reel boost (approved by the owner on 24 Nov: $5/day for 4 days, $20 in total):**
 - Campaign "Boost Spécial Nouveautés – Dentistes DZ (25–29 nov)" `120249235782490018` (OUTCOME_ENGAGEMENT)
 - Ad set `120249235784200018`, a copy of the dentist ad set (same targeting, Advantage+ off), $5/day, ends 29 Nov 07:20
