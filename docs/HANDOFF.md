@@ -215,6 +215,7 @@ fake host, as in `marketing/capture2.js`.
 |---|---|
 | `reel.html` + `make_reels.js` + `reels.json` | 11 s vertical Reels: hook → phone with app screenshot → CTA. Music comes from the app's own generator (`rlMusic`). `node make_reels.js video <id>`; `node make_reels.js preview` for a contact sheet. |
 | `carousel.html` + `make_carousels.js` + `carousels.json` | 6-slide tips carousels (1080×1350), black and gold |
+| `viral.html` + `make_viral.js` + `viral.json` | "viral format" Reels, posted at **07:00** (25 Nov – 1 Dec, Metricool ids 440032287, 440034005/152/340/588/789, 440035031). Text reels (phrases, quiz, POV, VS) plus Studio before/after demos with a hook and an end card. `node make_viral.js <id>` |
 | `gw.html` + `make_gw.js` | giveaway slides in French + Darija (Cairo Arabic font in `fonts/`) |
 | `capture2.js`, `shot_guide.js` | app screenshots in `shots/` (390×844 @3x, demo data) |
 
