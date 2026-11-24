@@ -279,7 +279,7 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 - **Sales page:** https://dentagest-dz.dentagestdz.workers.dev/decouvrir
   - Source is `dentagest-dz/landing/decouvrir.src.html`; build it with `python3 dentagest-dz/landing/build_landing.py`, which inlines the screenshots.
   - Every "Essayer" button opens the app with `?src=lp` (the ad uses `?src=ad`).
-  - The owner must put this link in the Instagram bio.
+  - The Instagram bio links to this page (done by the owner on 24 Nov).
 - **Optional WhatsApp at sign-up:** the app sends `/api/lead` (no patient data), stored in the D1 table `leads`.
   - The owner's private follow-up page is `/suivi?k=<LEADS_KEY>`. LEADS_KEY is a Worker secret, set with `deploy.py --set-secret`; the owner has the link.
 - **Subscription screen:** BaridiMob is the main method while Chargily is off. Card payment returns automatically when `CHARGILY_SECRET` is set on the `dentagest-paiement` Worker and `CHARGILY_MODE=live`.
