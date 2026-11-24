@@ -3625,6 +3625,7 @@ function onbOpen(){
  const c=S.config,f=(k,l,ph,req,type)=>'<label class="f">'+l+(req?' *':'')+'<input type="'+(type||'text')+'" id="ob_'+k+'" value="'+esc(c[k]||'')+'" placeholder="'+esc(ph)+'"'+(k==='specialite'?' list="ob_specs"':'')+' autocomplete="off"></label>';
  const d=document.createElement('div');d.id='onb';d.innerHTML='<div class="ob-in"><div class="ob-hero"><div class="logo"><svg class="i" viewBox="0 0 24 24">'+$('header.top .logo svg').innerHTML+'</svg></div><h1>Bienvenue sur DentaGest DZ</h1><p>Configurez votre cabinet en une minute. Ces informations apparaîtront sur vos ordonnances, reçus, rappels et vidéos.</p><span class="ob-pill">'+PAY.essai+' jours d’essai gratuit · sans engagement</span></div>'+
   '<div class="form two">'+f('praticien','Nom du praticien','Dr Nom Prénom',1)+f('cabinet','Nom du cabinet','Cabinet dentaire …',1)+f('specialite','Spécialité','Chirurgien-dentiste')+f('tel','Téléphone du cabinet','0555 12 34 56',1,'tel')+f('ville','Ville','Alger',1)+f('adresse','Adresse','N°, rue, commune')+f('ordre','N° d’ordre (facultatif)','16/1234')+
+  '<label class="f full">Votre WhatsApp (facultatif)<input id="ob_wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0555 12 34 56"><small style="color:var(--muted);font-weight:400">Pour vous aider à démarrer et répondre à vos questions. Uniquement l’équipe DentaGest, jamais de publicité.</small></label>'+
   '<label class="f full">Soins proposés (facultatif)<textarea id="ob_mentions" rows="2" placeholder="Soins esthétiques - Extraction - Prothèse - ODF…">'+esc(c.mentions||'')+'</textarea></label></div>'+
   '<datalist id="ob_specs">'+['Chirurgien-dentiste','Orthodontiste','Parodontiste','Implantologue','Pédodontiste','Endodontiste','Chirurgien oral','Prothésiste dentaire'].map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
   '<div class="ob-prev" id="ob_prev"></div><div id="ob_err"></div><button class="btn pri ob-go" data-a="onb-go">Commencer mon essai gratuit</button><small class="ob-foot">Puis '+fmtDA(PAY.prix.m)+' par mois ou '+fmtDA(PAY.prix.y)+' par an. Vos données restent sur votre appareil.</small></div>';
@@ -3632,13 +3633,17 @@ function onbOpen(){
 }
 function onbPrev(){const v=k=>(($('#ob_'+k)||{}).value||'').trim(),el=$('#ob_prev');if(!el)return;
  el.innerHTML='<small>Aperçu de votre en-tête</small><b>'+esc(v('praticien')||'Dr Nom Prénom')+'</b><span>'+esc([v('specialite')||'Chirurgien-dentiste',v('cabinet')].filter(Boolean).join(' · '))+'</span><span>'+esc([v('adresse'),v('ville')].filter(Boolean).join(', ')+(v('tel')?' · Tél. '+v('tel'):''))+'</span>'}
+/* contact facultatif donné à l'inscription : envoyé seulement si le dentiste a rempli son WhatsApp (aucune donnée patient) */
+function leadPing(wa){try{wa=String(wa||'').replace(/[^\d+]/g,'');if(wa.replace(/\D/g,'').length<9)return;let src='';try{src=(new URLSearchParams(location.search).get('src')||lsGet('dg_src')||'').slice(0,20)}catch(e){}
+ fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),wa,praticien:S.config.praticien,cabinet:S.config.cabinet,ville:S.config.ville,src})}).catch(()=>{})}catch(e){}}
+try{const q=new URLSearchParams(location.search).get('src');if(q)lsSet('dg_src',q.slice(0,20))}catch(e){}
 function onbGo(){
  const v=k=>(($('#ob_'+k)||{}).value||'').trim(),req=[['praticien','le nom du praticien'],['cabinet','le nom du cabinet'],['tel','le téléphone'],['ville','la ville']].find(([k])=>!v(k));
  if(req){$('#ob_err').innerHTML='<div class="alertbox">Indiquez '+req[1]+'.</div>';$('#ob_'+req[0]).focus();return}
  let pr=v('praticien');if(!/^(dr|pr)\.?\s/i.test(pr))pr='Dr '+pr;
  Object.assign(S.config,{praticien:pr,cabinet:v('cabinet'),specialite:v('specialite')||'Chirurgien-dentiste',tel:v('tel'),ville:v('ville'),adresse:v('adresse'),ordre:v('ordre'),mentions:v('mentions'),onboarded:true});
  if(!S.config.trialStart){S.config.trialStart=new Date().toISOString()}if(!lsGet('dg_t0'))lsSet('dg_t0',S.config.trialStart);licDevice();Store.saveConfig();
- const d=$('#onb');if(d){d.classList.add('bye');setTimeout(()=>d.remove(),450)}trialPing();licRefresh().then(()=>{render();toast('Bienvenue '+pr+' ! Essai gratuit jusqu’au '+fr(LIC.until));if(!guideSeen())setTimeout(()=>guideOpen(0),700)});
+ const d=$('#onb');if(d){d.classList.add('bye');setTimeout(()=>d.remove(),450)}trialPing();leadPing(v('wa'));licRefresh().then(()=>{render();toast('Bienvenue '+pr+' ! Essai gratuit jusqu’au '+fr(LIC.until));if(!guideSeen())setTimeout(()=>guideOpen(0),700)});
 }
 /* ---------- Guide d'utilisation (français / arabe) ---------- */
 ICON.wa='<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>';

@@ -5,6 +5,7 @@ What it uploads (one new Worker version):
   - server.js               main module (API + serves the app page)
   - index.html              sent as the module `app-index.html` (the app itself)
   - installer-android.html  the Android install page
+  - decouvrir.html          the sales page at /decouvrir (built by landing/build_landing.py)
 Static files in public/ (fonts, icons, vendor/jspdf, demo photos, sw.js, manifest) are registered
 through an assets upload session; Cloudflare only asks for files it does not already have.
 
@@ -87,13 +88,14 @@ def deploy():
             "bindings": [{"type": "assets", "name": "ASSETS"}, {"type": "d1", "name": "DB", "id": D1_ID}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
-                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/api/*"]}}}
+                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*"]}}}
     fd, metaf = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps(meta).encode()); os.close(fd)
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,
               "-F", "server.js=@%s;type=application/javascript+module" % os.path.join(HERE, "server.js"),
               "-F", "app-index.html=@%s;filename=app-index.html;type=text/plain" % os.path.join(HERE, "index.html"),
-              "-F", "installer-android.html=@%s;filename=installer-android.html;type=text/plain" % os.path.join(HERE, "installer-android.html")])
+              "-F", "installer-android.html=@%s;filename=installer-android.html;type=text/plain" % os.path.join(HERE, "installer-android.html"),
+              "-F", "decouvrir.html=@%s;filename=decouvrir.html;type=text/plain" % os.path.join(HERE, "decouvrir.html")])
     os.remove(metaf)
     print("deploy:", r.get("success"), r.get("errors"))
     if not r.get("success"):
@@ -109,8 +111,18 @@ def deploy():
     print("bindings:", [b["name"] + ":" + b["type"] for b in s["result"]["bindings"]])
 
 
+def set_secret(name, path):
+    # upload a Worker secret read from a file outside the repo (never printed)
+    val = open(path).read().strip()
+    fd, f = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps({"name": name, "text": val, "type": "secret_text"}).encode()); os.close(fd)
+    r = curl(["-X", "PUT", API + "/secrets", "-H", "Content-Type: application/json", "--data", "@" + f]); os.remove(f)
+    print("secret", name, r.get("success"), r.get("errors"))
+
+
 if __name__ == "__main__":
-    if "--check" in sys.argv:
+    if "--set-secret" in sys.argv:
+        i = sys.argv.index("--set-secret"); set_secret(sys.argv[i + 1], sys.argv[i + 2])
+    elif "--check" in sys.argv:
         check()
     else:
         deploy()

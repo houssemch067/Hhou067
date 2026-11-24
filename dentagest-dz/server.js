@@ -1,12 +1,13 @@
 // DentaGest DZ — site + Cloud du cabinet (synchronisation chiffrée de bout en bout, équipe, multi-praticiens)
 import APP from "./app-index.html";
 import GUIDE from "./installer-android.html";
+import LANDING from "./decouvrir.html";
 var __name = (f) => f;
 var WA_ROUTES = {};
 var WaError = class extends Error {};
 var webhook = async () => new Response("Bientôt disponible", { status: 404 });
 var TYPES = { woff2: "font/woff2", png: "image/png", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", webmanifest: "application/manifest+json" };
-var PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE };
+var PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE, "/decouvrir": LANDING, "/decouvrir.html": LANDING };
 var COLS = { patients: "", rdv: "", ordos: "o", certifs: "o", modeles: "o", meds: "o", paiements: "f", devis: "f", config: "" };
 var PERMS = /^[fopd]*$/;
 var SCOPED = ["rdv", "paiements", "devis"];
@@ -307,8 +308,34 @@ var ROUTES = {
   "/api/login": /* @__PURE__ */ __name((env, b) => login(env, b), "/api/login"),
   "/api/recover/start": /* @__PURE__ */ __name((env, b) => recover(env, b, "start"), "/api/recover/start"),
   "/api/recover/key": /* @__PURE__ */ __name((env, b) => recover(env, b, "key"), "/api/recover/key"),
-  "/api/recover/finish": /* @__PURE__ */ __name((env, b) => recover(env, b, "finish"), "/api/recover/finish")
+  "/api/recover/finish": /* @__PURE__ */ __name((env, b) => recover(env, b, "finish"), "/api/recover/finish"),
+  "/api/lead": /* @__PURE__ */ __name((env, b) => lead(env, b), "/api/lead")
 };
+/* Contact facultatif laissé par un dentiste à l'inscription (WhatsApp) : une ligne par appareil, sans aucune donnée patient. */
+var CLEAN = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
+async function lead(env, b) {
+  const dev = String(b.device || ""), wa = String(b.wa || "").replace(/[^\d+]/g, "").slice(0, 20);
+  if (!/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(dev) || wa.replace(/\D/g, "").length < 9) bad();
+  await env.DB.prepare("INSERT INTO leads (device, created_at, wa, praticien, cabinet, ville, src) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT(device) DO UPDATE SET wa = excluded.wa, praticien = excluded.praticien, cabinet = excluded.cabinet, ville = excluded.ville")
+    .bind(dev, Date.now(), wa, CLEAN(b.praticien, 80), CLEAN(b.cabinet, 80), CLEAN(b.ville, 60), CLEAN(b.src, 20)).run();
+  return { ok: true };
+}
+__name(lead, "lead");
+/* Page privée du propriétaire : /suivi?k=<LEADS_KEY> (secret du Worker) — liste des dentistes à rappeler */
+var esc2 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+async function suivi(env, u) {
+  const k = u.searchParams.get("k") || "";
+  if (!env.LEADS_KEY || k.length < 16 || k !== env.LEADS_KEY) return new Response("Introuvable", { status: 404 });
+  const r = await env.DB.prepare("SELECT * FROM leads ORDER BY created_at DESC LIMIT 500").all();
+  const intl = (w) => { let n = w.replace(/\D/g, ""); if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("0")) n = "213" + n.slice(1); return n; };
+  const day = (t) => new Date(t).toLocaleDateString("fr-FR", { timeZone: "Africa/Algiers", day: "2-digit", month: "2-digit" });
+  const end = (t) => new Date(t + 7 * 864e5).toLocaleDateString("fr-FR", { timeZone: "Africa/Algiers", day: "2-digit", month: "2-digit" });
+  const msg = (x) => encodeURIComponent("Bonjour " + (x.praticien || "Docteur") + ", ici l’équipe DentaGest DZ. Merci d’avoir commencé l’essai ! Je peux vous aider à installer l’application ou répondre à vos questions ?");
+  const rows = r.results.map((x) => "<tr><td>" + day(x.created_at) + "</td><td>" + end(x.created_at) + "</td><td><b>" + esc2(x.praticien) + "</b><br>" + esc2(x.cabinet) + "</td><td>" + esc2(x.ville) + "</td><td><a href=\"https://wa.me/" + intl(x.wa) + "?text=" + msg(x) + "\" target=\"_blank\">" + esc2(x.wa) + "</a></td><td>" + esc2(x.src) + "</td></tr>").join("");
+  const html = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=robots content=noindex><title>Suivi des essais</title><style>body{font:15px system-ui,sans-serif;margin:16px;color:#111}table{border-collapse:collapse;width:100%}td,th{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#666}a{color:#128C7E;font-weight:700}</style><h2>Dentistes en essai (" + r.results.length + ")</h2><p>Touchez un numéro : WhatsApp s’ouvre avec un message prêt. Écrivez au jour 1, puis la veille de la fin de l’essai.</p><table><tr><th>Début</th><th>Fin essai</th><th>Praticien</th><th>Ville</th><th>WhatsApp</th><th>Source</th></tr>" + rows + "</table>";
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+}
+__name(suivi, "suivi");
 var AUTHED = {
   "/api/sync": sync,
   "/api/me": /* @__PURE__ */ __name(async (env, u) => ({ me: me(u) }), "/api/me"),
@@ -359,6 +386,7 @@ var worker_default = {
     const u = new URL(req.url);
     if (u.pathname.startsWith("/api/")) return api(req, env, ctx, u.pathname.replace(/\/+$/, ""));
     if (u.pathname === "/wa/webhook") return webhook(req, env, ctx);
+    if (u.pathname === "/suivi") return suivi(env, u);
     if (u.pathname.startsWith("/downloads/")) return Response.redirect(u.origin + "/installer-android", 302);
     const html = PAGES[u.pathname];
     if (html && (req.method === "GET" || req.method === "HEAD"))

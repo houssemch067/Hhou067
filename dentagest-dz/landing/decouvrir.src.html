@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DentaGest DZ — le logiciel du cabinet dentaire, sur votre téléphone</title>
+<meta name="description" content="Agenda, rappels WhatsApp, dossiers patients, ordonnances, caisse et vidéos avant/après. Pensé pour les dentistes algériens. 7 jours d’essai gratuit.">
+<meta property="og:title" content="DentaGest DZ — le cabinet dentaire, sans le chaos">
+<meta property="og:description" content="Agenda, rappels WhatsApp, ordonnances, caisse, vidéos avant/après. 7 jours gratuits, sans engagement.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="/icons/icon-32.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--ink:#0A0A0A;--paper:#FFFFFF;--soft:#F4F2EE;--muted:#5F5F5F;--line:#E7E3DC;--gold:#B4861C;--gold2:#D8BD86;--wa:#1FA855;--r:22px;
+ --fd:'Outfit','Segoe UI',system-ui,sans-serif;--fb:'Open Sans','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--fb);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px var(--fd);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand span{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;padding:15px 24px;font:700 16px var(--fd);text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--ink);color:#fff}
+.gh{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.wa{background:var(--wa);color:#fff}
+.sm{padding:10px 16px;font-size:14px}
+.hero{padding:42px 0 30px}
+.hero .w{display:grid;gap:34px;align-items:center}
+.eyebrow{display:inline-block;font:700 12px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h1{font:800 clamp(34px,8.5vw,60px)/1.04 var(--fd);letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:18px;color:var(--muted);margin:18px 0 26px;max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+.vid{position:relative;max-width:360px;margin:0 auto;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 30px 60px -25px rgba(0,0,0,.45);aspect-ratio:9/16}
+.vid video,.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55));border:0;cursor:pointer;color:#fff;font:700 15px var(--fd)}
+.play i{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.play i:after{content:"";border-left:22px solid var(--ink);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
+.play b{position:absolute;bottom:22px}
+section{padding:54px 0}
+h2{font:800 clamp(27px,6vw,40px)/1.12 var(--fd);letter-spacing:-.015em;margin-bottom:10px}
+.sub{color:var(--muted);font-size:17px;margin-bottom:28px;max-width:640px}
+.pain{background:var(--ink);color:#fff}
+.pain .sub{color:#BDBDBD}
+.pains{display:grid;gap:12px}
+.pains div{background:#161616;border:1px solid #262626;border-radius:var(--r);padding:18px 20px;font-size:16.5px}
+.pains b{color:var(--gold2)}
+.feats{display:grid;gap:14px}
+.f{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:#fff}
+.f .ic{font-size:26px;line-height:1;margin-bottom:10px}
+.f h3{font:700 19px var(--fd);margin-bottom:6px}
+.f p{color:var(--muted);font-size:15.5px}
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 18px;margin:0 -20px}
+.shots figure{flex:0 0 230px;scroll-snap-align:center}
+.shots img{width:230px;border-radius:26px;border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);display:block}
+.shots figcaption{font:600 14px var(--fd);text-align:center;margin-top:10px}
+.founder{background:var(--soft)}
+.quote{font:500 clamp(21px,4.6vw,28px)/1.4 var(--fd);max-width:760px}
+.quote:before{content:"“";display:block;font:800 70px/0.6 var(--fd);color:var(--gold);margin-bottom:6px}
+.sig{margin-top:16px;color:var(--muted);font-weight:600}
+.price{display:grid;gap:14px;max-width:760px}
+.p{border:1.5px solid var(--line);border-radius:var(--r);padding:24px;background:#fff;position:relative}
+.p.best{border-color:var(--ink)}
+.p .tag{position:absolute;top:-12px;left:22px;background:var(--gold);color:#fff;font:700 12px var(--fd);padding:4px 12px;border-radius:999px}
+.p h3{font:700 18px var(--fd)}
+.p .amt{font:800 40px var(--fd);margin:6px 0}
+.p .amt small{font:600 16px var(--fd);color:var(--muted)}
+.p ul{list-style:none;color:var(--muted);font-size:15px}
+.p li:before{content:"✓  ";color:var(--ink);font-weight:700}
+.trial{margin-top:18px;background:var(--ink);color:#fff;border-radius:var(--r);padding:22px;display:grid;gap:14px}
+.trial b{color:var(--gold2)}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font:700 17px var(--fd);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px}
+.faq summary:after{content:"+";font-size:24px;line-height:1;color:var(--gold)}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--muted);margin-top:10px}
+.final{text-align:center}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:26px 0 100px;color:var(--muted);font-size:13.5px;text-align:center}
+.float{position:fixed;right:16px;bottom:18px;z-index:9;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.float svg{width:30px;height:30px;fill:#fff}
+.ar{direction:rtl;font-family:'Cairo',var(--fb);font-weight:600}
+@media(min-width:860px){
+ .hero .w{grid-template-columns:1.15fr .85fr}
+ .feats{grid-template-columns:repeat(3,1fr)}
+ .pains{grid-template-columns:repeat(2,1fr)}
+ .price{grid-template-columns:1fr 1fr}
+ .shots{justify-content:center}
+}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="brand" href="#"><img src="/icons/icon-192.png" alt="">DentaGest <span>DZ</span></a><a class="btn pri sm" href="/?src=lp">Essai gratuit</a></div></header>
+
+<div class="hero"><div class="w">
+ <div>
+  <span class="eyebrow">Pour les chirurgiens-dentistes en Algérie</span>
+  <h1>Votre cabinet,<br><em>sans le cahier.</em></h1>
+  <p class="lead">Agenda, rappels WhatsApp, dossiers patients, ordonnances, caisse et vidéos avant/après : tout DentaGest tient dans votre téléphone, et fonctionne même sans internet.</p>
+  <div class="cta"><a class="btn pri" href="/?src=lp">Essayer gratuitement 7 jours</a><a class="btn gh" href="{{WA}}" target="_blank" rel="noopener">Poser une question</a></div>
+  <p class="note">Sans carte, sans engagement. Prêt en 1 minute sur Android, iPhone ou PC.</p>
+ </div>
+ <div class="vid" id="vid"><img src="{{IMG:poster}}" alt="Aperçu de DentaGest DZ"><button class="play" id="play" aria-label="Voir la vidéo"><i></i><b>Voir DentaGest en 40 secondes</b></button></div>
+</div></div>
+
+<section class="pain"><div class="w">
+ <h2>Vous reconnaissez votre journée ?</h2>
+ <p class="sub">Vous n’avez pas fait 6 ans d’études pour faire de la paperasse.</p>
+ <div class="pains">
+  <div>📒 Un <b>cahier de rendez-vous</b> qui déborde, des pages qu’on ne retrouve plus.</div>
+  <div>📵 Des patients qui <b>oublient leur rendez-vous</b>, et un fauteuil vide.</div>
+  <div>✍️ Les mêmes <b>ordonnances écrites à la main</b>, encore et encore.</div>
+  <div>💸 Des <b>impayés</b> qu’on finit par oublier, et une caisse qu’on ne sait plus suivre.</div>
+ </div>
+</div></section>
+
+<section><div class="w">
+ <h2>Tout le cabinet dans une seule application</h2>
+ <p class="sub">Simple dès le premier jour. Un guide en français et en arabe vous montre tout en 2 minutes.</p>
+ <div class="feats">
+  <div class="f"><div class="ic">📅</div><h3>Agenda clair</h3><p>Votre journée en un coup d’œil, la salle d’attente en direct, chaque rendez-vous en deux touches.</p></div>
+  <div class="f"><div class="ic">💬</div><h3>Rappels WhatsApp</h3><p>La veille, un clic par patient : le message est déjà rédigé avec l’heure et le nom du cabinet.</p></div>
+  <div class="f"><div class="ic">🦷</div><h3>Dossier patient</h3><p>Schéma dentaire, antécédents et alerte allergies : une pénicilline sur un patient allergique ne passe pas inaperçue.</p></div>
+  <div class="f"><div class="ic">📄</div><h3>Ordonnances en un clic</h3><p>18 modèles prêts (infection, extraction, dent de sagesse…), PDF professionnel avec votre en-tête.</p></div>
+  <div class="f"><div class="ic">💰</div><h3>Caisse, devis, reçus</h3><p>Chaque dinar suivi, chaque impayé visible, des statistiques claires à la fin du mois.</p></div>
+  <div class="f"><div class="ic">🎬</div><h3>Vidéos avant/après</h3><p>Plus de 140 modèles de reels avec musique, prêts à publier sur Instagram en quelques secondes.</p></div>
+  <div class="f"><div class="ic">📴</div><h3>Même sans internet</h3><p>Vos données restent sur votre appareil. Exportez une sauvegarde quand vous voulez.</p></div>
+  <div class="f"><div class="ic">👥</div><h3>À plusieurs</h3><p>Plusieurs dentistes, une assistante : chacun son accès, synchronisé et chiffré (Cloud du cabinet).</p></div>
+  <div class="f"><div class="ic">🇩🇿</div><h3>Pensé pour l’Algérie</h3><p>En dinars, numéros algériens, médicaments courants, guide en arabe. Fait ici, pour nous.</p></div>
+ </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="w">
+ <h2>À quoi ça ressemble</h2>
+ <p class="sub">Les vrais écrans de l’application. Faites glisser.</p>
+ <div class="shots">
+  <figure><img src="{{IMG:home}}" alt="Accueil"><figcaption>Accueil du matin</figcaption></figure>
+  <figure><img src="{{IMG:rappels}}" alt="Rappels WhatsApp"><figcaption>Rappels WhatsApp</figcaption></figure>
+  <figure><img src="{{IMG:patient}}" alt="Dossier patient"><figcaption>Dossier et schéma dentaire</figcaption></figure>
+  <figure><img src="{{IMG:ordonnance}}" alt="Ordonnance"><figcaption>Ordonnance en un clic</figcaption></figure>
+  <figure><img src="{{IMG:caisse}}" alt="Caisse"><figcaption>Caisse et impayés</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="founder"><div class="w">
+ <p class="quote">La journée finie, je réalisais que j’avais passé plus de temps à chercher des dossiers et à faire la caisse qu’à soigner mes patients. Un soir, j’en ai eu assez. DentaGest est né comme ça : pas un logiciel compliqué, juste un outil simple, pensé par un dentiste pour les dentistes.</p>
+ <p class="sig">— Le fondateur de DentaGest DZ</p>
+</div></section>
+
+<section id="prix"><div class="w">
+ <h2>Un prix simple</h2>
+ <p class="sub">Moins qu’un détartrage par mois. Toutes les fonctions sont incluses.</p>
+ <div class="price">
+  <div class="p"><h3>Mensuel</h3><div class="amt">2 000 DA <small>/ mois</small></div><ul><li>Toutes les fonctions</li><li>Sans engagement</li></ul></div>
+  <div class="p best"><span class="tag">2 mois offerts</span><h3>Annuel</h3><div class="amt">20 000 DA <small>/ an</small></div><ul><li>Toutes les fonctions</li><li>Soit 1 667 DA par mois</li></ul></div>
+ </div>
+ <div class="trial"><div>🎁 <b>7 jours gratuits</b> pour tout essayer, sans carte et sans engagement. Ensuite, paiement par virement BaridiMob.</div><div class="cta"><a class="btn" style="background:#fff;color:#0A0A0A" href="/?src=lp">Commencer l’essai gratuit</a></div></div>
+</div></section>
+
+<section class="faq"><div class="w">
+ <h2>Questions fréquentes</h2>
+ <details><summary>Faut-il internet ?</summary><p>Non. DentaGest fonctionne hors connexion : agenda, dossiers, ordonnances et caisse restent disponibles même sans réseau.</p></details>
+ <details><summary>Où sont mes données patients ?</summary><p>Sur votre appareil. Personne d’autre n’y a accès. Si vous activez le Cloud du cabinet pour travailler à plusieurs, tout est chiffré de bout en bout : même nous ne pouvons pas lire vos dossiers.</p></details>
+ <details><summary>Sur quels appareils ?</summary><p>Android, iPhone et ordinateur (PC ou Mac), depuis le navigateur. Il s’installe comme une application en un clic.</p></details>
+ <details><summary>Comment payer ?</summary><p>Après l’essai gratuit, par virement BaridiMob. Vous recevez votre code d’activation sur WhatsApp.</p></details>
+ <details><summary>Je ne suis pas à l’aise avec la technologie…</summary><p>Le guide intégré (français et arabe) vous montre tout en 2 minutes. Et si vous préférez, écrivez-nous sur WhatsApp : on vous aide à démarrer.</p></details>
+ <details><summary>Et si j’arrête ?</summary><p>Aucun engagement. Vos données restent consultables et exportables, même sans abonnement.</p></details>
+</div></section>
+
+<section class="final"><div class="w">
+ <h2>Essayez-le demain matin, au cabinet.</h2>
+ <p class="sub" style="margin-left:auto;margin-right:auto">7 jours gratuits. Si ça ne vous fait pas gagner de temps, vous n’avez rien perdu.</p>
+ <div class="cta"><a class="btn pri" href="/?src=lp">Essayer gratuitement</a><a class="btn wa" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a></div>
+ <p class="ar" style="margin-top:22px">جرّب DentaGest مجانا 7 أيام · عندك سؤال؟ كتبلنا في الواتساب</p>
+</div></section>
+
+<footer><div class="w">DentaGest DZ · Instagram <a href="https://www.instagram.com/dentagest_dz/" target="_blank" rel="noopener">@dentagest_dz</a> · Publication des photos patients uniquement avec leur accord écrit.</div></footer>
+
+<a class="float" href="{{WA}}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
+
+<script>
+/* la vidéo (29 Mo) ne se charge que si le visiteur appuie sur lecture */
+document.getElementById('play').addEventListener('click',function(){var b=document.getElementById('vid'),v=document.createElement('video');v.src='{{VIDEO}}';v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.poster='{{IMG:poster}}';b.innerHTML='';b.appendChild(v);v.play&&v.play().catch(function(){})});
+</script>
+</body>
+</html>
