@@ -365,3 +365,29 @@ https://dentagest-dz.dentagestdz.workers.dev/
 
 Si vous préférez que je n'utilise pas votre cas, dites-le-moi et je le supprime. Bonne journée !
 ```
+
+## 16. CHAHD Dental Clinic – Ouled Yaïch, Blida (330 K abonnés)
+Vidéo : pas encore (envoyez une capture d'un de leurs cas avant/après pour la créer)
+Page Facebook : cherchez « CHAHD Dental Clinic » sur Facebook
+
+```
+Bonjour Docteur 👋
+
+Je suis votre page depuis un moment : vos cas d'implants et d'esthétique sont vraiment impressionnants, et 330 000 abonnés, ça se mérite ! 👏
+
+Je me permets de vous présenter DentaGest DZ, une application que j'ai conçue pour les cabinets dentaires algériens :
+🎬 Studio vidéo : vos avant/après transformés en reels Instagram/Facebook en 1 minute, avec votre nom et votre cabinet
+🖼️ Studio photo : avant/après en image avec votre logo
+😁 Sourire IA : montrez au patient son futur sourire
+📅 Agenda, fiches patients et salle d'attente
+📝 Ordonnances et certificats à votre en-tête
+💰 Caisse, devis en PDF et statistiques
+📱 Fonctionne hors connexion, vos données restent sur votre téléphone
+
+Avec une page comme la vôtre, le Studio vidéo peut vous faire gagner beaucoup de temps sur vos publications.
+
+Essayez-la gratuitement pendant 7 jours :
+https://dentagest-dz.dentagestdz.workers.dev/
+
+Si vous le souhaitez, je peux aussi vous envoyer une vidéo faite avec l'un de vos cas. Bonne journée !
+```
