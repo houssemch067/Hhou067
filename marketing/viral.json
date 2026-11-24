@@ -267,5 +267,73 @@
   "img": "demo/sourire-1.jpg",
   "mood": "energie",
   "hook": "Regarde bien le sourire 👀"
+ },
+ {
+  "id": "traduction",
+  "date": "2026-11-24",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 1.6,
+    "kind": "title",
+    "emoji": "🧠",
+    "text": "Ce que dit le patient… et ce qu’il veut dire",
+    "sub": "Traduction officielle pour dentistes 😂",
+    "th": 0
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 1,
+    "emoji": "🙂",
+    "text": "« Ça fait un peu mal »",
+    "sub": "Traduction : je n’ai pas dormi depuis une semaine",
+    "th": 1
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 2,
+    "emoji": "🍬",
+    "text": "« Je mange très peu de sucre »",
+    "sub": "Traduction : 3 cafés bien sucrés par jour",
+    "th": 2
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 3,
+    "emoji": "📅",
+    "text": "« Je vous appelle pour le rendez-vous »",
+    "sub": "Traduction : à la prochaine rage de dents",
+    "th": 3
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 4,
+    "emoji": "💸",
+    "text": "« Ndir el baqi la semaine prochaine »",
+    "sub": "Traduction : le reste à payer… on verra 👀",
+    "th": 4
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "👇",
+    "text": "Et toi, quelle phrase tu traduirais ?",
+    "sub": "Écris-la en commentaire et tague un confrère",
+    "th": 0
+   }
+  ]
+ },
+ {
+  "id": "mystere",
+  "date": "2026-11-24",
+  "kind": "studio",
+  "tpl": "mo-mystere",
+  "img": "demo/visage-1.jpg",
+  "mood": "energie",
+  "hook": "Devinez l’après 🤫"
  }
 ]
