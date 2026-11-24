@@ -252,3 +252,21 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
   4. Send the organization id and the 2 checkout links. They go into `config.json` (`org_id`, `checkout`), then deploy.
   - Until then the app shows "Paiement en ligne bientôt disponible", activation answers "pas encore ouvert", and the 7-day trial works.
 - **Medicine list:** have a French dentist check it before selling.
+
+## 10. Sales funnel (live since 24 Nov)
+
+- **Sales page:** https://dentagest-dz.dentagestdz.workers.dev/decouvrir
+  - Source is `dentagest-dz/landing/decouvrir.src.html`; build it with `python3 dentagest-dz/landing/build_landing.py`, which inlines the screenshots.
+  - Every "Essayer" button opens the app with `?src=lp` (the ad uses `?src=ad`).
+  - The owner must put this link in the Instagram bio.
+- **Optional WhatsApp at sign-up:** the app sends `/api/lead` (no patient data), stored in the D1 table `leads`.
+  - The owner's private follow-up page is `/suivi?k=<LEADS_KEY>`. LEADS_KEY is a Worker secret, set with `deploy.py --set-secret`; the owner has the link.
+- **Subscription screen:** BaridiMob is the main method while Chargily is off. Card payment returns automatically when `CHARGILY_SECRET` is set on the `dentagest-paiement` Worker and `CHARGILY_MODE=live`.
+  - The owner is getting a carte auto-entrepreneur on anae.dz (020000, digital services).
+- **Ad "Site – Essai gratuit – Dentistes DZ":**
+  - campaign `120249228378570018`, ad set `120249228379010018`, ad `120249228448000018`
+  - OUTCOME_TRAFFIC, LINK_CLICKS, **$5/day** (approved by the owner on 24 Nov)
+  - same dentist audience as section 5 (FB+IG, 25–60, Advantage+ off)
+  - creative: the update Reel with a LEARN_MORE button to /decouvrir?src=ad
+  - Meta can't fetch images from the Higgsfield CloudFront host (`create_ad` image_url fails), and the Windsor upload host is blocked by the proxy, so ads use IG posts as creative.
+- **Trial data:** the `LICENCES` KV of `dentagest-paiement` has `trial:<device>` = start date. There were 22 trials by 24 Nov, 12 of them on 21 Nov. Sales are `sale:*`; the only one is the owner's own device.
