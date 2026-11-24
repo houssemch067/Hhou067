@@ -183,6 +183,11 @@ fake host, as in `marketing/capture2.js`.
 - Ads never reach under-18s. Young followers come from organic Explore reach (the humour Reels).
 - Starting an ad or raising a budget returns a confirmation token. Always get the owner's explicit OK on the amount first.
 
+**Special Reel boost (approved by the owner on 24 Nov: $5/day for 4 days, $20 in total):**
+- Campaign "Boost Spécial Nouveautés – Dentistes DZ (25–29 nov)" `120249235782490018` (OUTCOME_ENGAGEMENT)
+- Ad set `120249235784200018`, a copy of the dentist ad set (same targeting, Advantage+ off), $5/day, ends 29 Nov 07:20
+- Created paused. On 25 Nov at 07:10, a scheduled task creates the ad from the IG post (Reel "Ce post a pris 10 secondes", Metricool 440251458) and enables it.
+
 **Upcoming boosts:**
 - On **27 Nov** (Cabinet Reel) and **2 Dec** (Sourire IA Reel), after it publishes at 10:00:
   1. Find its IG media ID (Windsor `instagram`, field `media_id`).
