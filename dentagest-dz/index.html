@@ -3747,9 +3747,9 @@ function payOpen(why){
   '<div class="pay-st warn">'+(LIC.tamper?'La date du téléphone semble incorrecte : corrigez-la, ou activez un abonnement.':(why?'Cette action nécessite un abonnement. ':'')+'L’application est en <b>lecture seule</b> : vos patients et ordonnances restent consultables et exportables.')+'</div>';
  const plans='<div class="pay-plans">'+Object.entries(PLANS).map(([k,x])=>'<button data-a="pay-plan" data-k="'+k+'" class="'+(PAYSEL===k?'on':'')+'">'+(x.badge?'<i>'+x.badge+'</i>':'')+'<b>'+x.nom+'</b><span>'+fmtDA(PAY.prix[k])+'</span><small>par '+x.unite+'</small></button>').join('')+'</div>';
 const card=PAYCARDS?'<button class="btn pri pay-card" data-a="pay-card">'+ic('caisse')+'Payer '+fmtDA(price)+' par carte</button><small class="pay-note">EDAHABIA (Algérie Poste) ou CIB, paiement sécurisé par Chargily. Activation automatique.</small><div id="pay_wait"></div>':
-  '<button class="btn pay-card" disabled>'+ic('caisse')+'Paiement par carte bientôt disponible</button>';
+  '';
  const ripOk=!!PAY.rip,msg='Bonjour, je souhaite activer DentaGest DZ — formule '+p.nom+' ('+fmtDA(price)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+'\nCi-joint le reçu du virement BaridiMob.';
- const bm='<div class="pay-bm"><p class="lbl">Ou par virement BaridiMob</p><ol>'+
+ const bm='<div class="pay-bm"><p class="lbl">'+(PAYCARDS?'Ou par virement BaridiMob':'Payer par virement BaridiMob · activation en moins d’une heure')+'</p><ol>'+
   '<li>Envoyez <b>'+fmtDA(price)+'</b> depuis BaridiMob au RIP :<div class="pay-rip">'+(ripOk?'<code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button>':'<code>RIP à compléter</code>')+'</div>'+(PAY.titulaire?'<small>Titulaire : '+esc(PAY.titulaire)+'</small>':'')+'</li>'+
   '<li>Envoyez la capture du reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'<small> numéro à compléter</small>')+'</li>'+
   '<li>Collez le code d’activation reçu :<div class="pay-code"><input type="text" id="pay_code" placeholder="Code d’activation" autocomplete="off"><button class="btn sm pri" data-a="pay-act">Activer</button></div></li></ol></div>';
