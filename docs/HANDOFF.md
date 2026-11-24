@@ -191,7 +191,14 @@ fake host, as in `marketing/capture2.js`.
 - Applied to the Reels boost ad set `120249198804810018` (renamed "Dentaire large DZ · FB+IG · 25-54", still $3/day) and to the special boost ad set `120249235784200018`.
 - The website ad `120249228379010018` keeps the narrow 2-layer audience as a comparison point; compare cost per trial on Friday 28 Nov.
 
-**Special Reel boost (approved by the owner on 24 Nov: $5/day for 4 days, $20 in total):**
+**All ads now lead to /decouvrir (24 Nov, owner's request):**
+- Facebook page promotion `120249214367230018` (ends 26 Nov): link changed to /decouvrir?src=ad.
+- Boost Reels campaign `120249198804100018` ($3/day, ON_POST engagement, can't carry a link): **paused**. Its giveaway post now runs as ad `120249235885590018` ("Giveaway 1 an → /decouvrir") in the website ad set `120249228379010018`, which stays at $5/day and holds both the update Reel and the giveaway.
+- The special boost was moved into the traffic campaign "Site – Essai gratuit": ad set `120249235881250018` ("Spécial nouveautés → /decouvrir · Dentaire large DZ · 25-54", $5/day, ends 29 Nov 07:20). The engagement campaign `120249235782490018` was archived. The 25 Nov 07:10 scheduled task creates the ad with a LEARN_MORE button to /decouvrir?src=ad and enables the ad set.
+- Old "Promotion du site web" ads (18 Nov) pointing to the app home page stay paused.
+- Spend from 25 to 29 Nov: about $10/day (website ad $5 + special $5).
+
+**Special Reel boost, first version, replaced by the traffic ad set above (approved by the owner on 24 Nov: $5/day for 4 days, $20 in total):**
 - Campaign "Boost Spécial Nouveautés – Dentistes DZ (25–29 nov)" `120249235782490018` (OUTCOME_ENGAGEMENT)
 - Ad set `120249235784200018`, a copy of the dentist ad set (same targeting, Advantage+ off), $5/day, ends 29 Nov 07:20
 - Created paused. On 25 Nov at 07:10, a scheduled task creates the ad from the IG post (Reel "Ce post a pris 10 secondes", Metricool 440251458) and enables it.
