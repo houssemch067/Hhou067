@@ -209,6 +209,16 @@ fake host, as in `marketing/capture2.js`.
   2. Create an ad in ad set `120249198804810018`.
   3. Ask the owner whether to raise the budget or keep $3/day.
 
+**Instagram follower boost (25 Nov, the owner's goal: "more dentists"):**
+- Campaign "Abonnés dentistes – Boost Reels Instagram" `120249249645650018`, objective OUTCOME_ENGAGEMENT.
+- Ad set `120249249646600018`: $5/day (the special Reel budget the owner approved), ends 29 Nov 07:20, Dentaire large DZ 25-54, IG+FB, Advantage+ off.
+- Ad `120249249675820018`: the special Reel. **Live since 25 Nov ≈ 11:10.**
+- Meta now refuses Instagram-Reel imports (`create_ad_video` with source_instagram_media_id gives "(#222) Video not visible") and can't fetch CloudFront images. **Working method:**
+  1. `create_ad_video` with the CloudFront **video_url** (that works).
+  2. `create_ad` with video_id, page_id, instagram_user_id and the thumbnail `https://dentagest-dz.dentagestdz.workers.dev/demo/sourire-3.jpg`.
+- The 27 Nov full-demo boost ($10/day × 3, approved) was moved to this method and this campaign. Scheduled task at 18:15.
+- The traffic ad set `120249235881250018` (special → /decouvrir) stays paused, with no ad.
+
 ### Diagnosis of 25 Nov: "the accounts are doing badly"
 - **Instagram account reach:** 16 000–24 000/day on 19–21 Nov, then 460–1 400/day from 22 Nov.
   - About 95 % of the earlier reach came from the broad paid boosts of Instagram posts (≈ $88 over 17–21 Nov). They were paused on 22 Nov; since then the ads are traffic ads (website and Facebook page), which don't add reach or followers to the Instagram account.
