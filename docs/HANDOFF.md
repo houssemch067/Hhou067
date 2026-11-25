@@ -209,6 +209,15 @@ fake host, as in `marketing/capture2.js`.
   2. Create an ad in ad set `120249198804810018`.
   3. Ask the owner whether to raise the budget or keep $3/day.
 
+### Diagnosis of 25 Nov: "the accounts are doing badly"
+- **Instagram account reach:** 16 000–24 000/day on 19–21 Nov, then 460–1 400/day from 22 Nov.
+  - About 95 % of the earlier reach came from the broad paid boosts of Instagram posts (≈ $88 over 17–21 Nov). They were paused on 22 Nov; since then the ads are traffic ads (website and Facebook page), which don't add reach or followers to the Instagram account.
+  - Organic reach per post was always small: 75–160.
+- **Organic reach per post fell** from ≈ 100 to 3–50 after 22 Nov, when posting went to 4–6 posts a day. Each post cut into the others' distribution.
+- **Watch time:** the owner's own Reels (real person, Darija, POV humour) lose 55–65 % of viewers in the first 3 s and are watched 5–12 s. The generated Reels (screens and text) lose 80–90 % and are watched about 2.5 s.
+- **Fix applied:** at most about 2 posts a day (07:00 Reel, 15:10 carousel, 20:30 clip on some days). Sixteen posts (10:00 feature Reels and 18:00 tips carousels) moved, not deleted, to 7–16 Dec at 10:00 and 18:00. The owner refused to move the 29 Nov 07:00 Reel ("Le même sourire…"), so it stays.
+- **Next:** organic content filmed by the owner (selfie, Darija) works better than generated screens. To grow followers, part of the budget must go back to boosting Instagram posts (engagement or profile visits) with the "Dentaire large 25-54" audience. The owner must OK any change of budget or objective.
+
 ## 6. Reports and check-ins
 
 - Performance report (Claude Docs): https://claude.ai/artifact/PFNhxLkEGYANimWFQuPiLY
