@@ -353,3 +353,16 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 - `sw.js` et `/ai/*` sont servis par server.js (modules texte) : le proxy de la session bloque l'upload d'assets Cloudflare. Voir WORKER_FILES dans `dentagest-dz/deploy.py`.
 - Les requêtes /api/agent/* de même origine (y compris un domaine personnalisé) passent : server.js retire l'en-tête Origin.
 - À faire : le propriétaire régénère la clé Gemini puis `python3 ai-agent/deploy_production.py --key-file ...` ; lire « DA par action » dans /admin après 2-3 semaines.
+
+### Pub « DentaGest IA » (28 nov. 2026, ~20:15 Algiers)
+- Vidéo finale 72 s (4 clips présentatrice Google Flow + vraie démo Android/iPhone/PC) : `marketing/reels/dentagest-ia-pub-finale.mp4` (non versionné), hébergée sur CloudFront Higgsfield (media `b685c53d-…`). Scripts : `make_ia_ad_rec.mjs`, `make_ia_ad_gfx.cjs`, `make_ia_ad_build.py`, `make_ia_ad_final.py`.
+- Publiée en Reel IG + FB via Metricool (post `445727777`, 28 nov 20:12), légende FR + darja, « DentaGest IA inclus dans Premium », 1er commentaire question.
+- **Pub Meta approuvée : 5 $/jour × 3 jours (15 $)** : campagne « Abonnés dentistes » `120249249645650018`, nouvel ad set `120249305380040018` (28 nov 20:15 → 1 déc 20:15, Dentaire large DZ 25-54, FB+IG, Advantage+ off, POST_ENGAGEMENT), vidéo Meta `2385527172265924`, ad `120249305380680018`.
+
+### Règles de rétention (conseil gardé par le propriétaire, 28 nov.)
+1. Accroche : ouvrir sur le résultat, une affirmation forte ou l'inattendu ; la courbe ne doit pas chuter dans les 3 premières secondes.
+2. Appel à l'action précis pour partager/enregistrer : « Envoyez ça à un confrère qui… ».
+3. Sujet : un vrai problème des dentistes (agenda, retards, ordonnances, impayés), pas ce qu'on a envie de dire.
+4. Contenu serré : couper les temps morts, changer quelque chose à l'écran toutes les 2-3 s.
+5. Objectif : petite baisse au début puis courbe presque plate → Instagram continue de pousser.
+- Audience : toujours dentistes et cabinets (jamais Advantage+), vérifier dans les stats que les 55+ et non-dentistes ne prennent pas le budget.
