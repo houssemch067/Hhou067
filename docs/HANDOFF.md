@@ -366,3 +366,6 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 4. Contenu serré : couper les temps morts, changer quelque chose à l'écran toutes les 2-3 s.
 5. Objectif : petite baisse au début puis courbe presque plate → Instagram continue de pousser.
 - Audience : toujours dentistes et cabinets (jamais Advantage+), vérifier dans les stats que les 55+ et non-dentistes ne prennent pas le budget.
+- **Metricool a refusé la publication (28 nov 20:12) : « You have reached your Metricool account limit »** (limite du forfait). Tous les posts programmés jusqu'au 16 déc. risquent d'échouer de la même façon tant que le forfait n'est pas changé.
+- Reel publié à la place **directement sur Instagram via Windsor** (media `18103626599543312`, 1er commentaire `18137090758852678`). Facebook : la Page n'est pas connectée dans Windsor (`facebook_organic`), lien de connexion donné au propriétaire.
+- Campagne « Abonnés dentistes » réactivée pour la pub ; l'ancien ad set `120249249646600018` a été mis en pause d'abord (seul le nouvel ad set à 5 $/j dépense).
