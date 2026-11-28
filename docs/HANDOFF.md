@@ -239,6 +239,11 @@ fake host, as in `marketing/capture2.js`.
   - Realistic AI videos: Higgsfield has 2.5 credits (not enough). OpenArt is not connected. OpenAI Sora is possible via API key (request_credential form) + a budget.
   - Owner-filmed selfie Reels in Darija perform best (see the 25 Nov diagnosis).
 - **Content plan:** scheduled in Metricool until 16 Dec, about 2 posts a day (07:00 Reel, 15:10 carousel, some 20:30 demo clips; moved items at 10:00 and 18:00 on 7–16 Dec).
+- **Scheduled tasks still pending.** They send into the OLD session `session_01PWNvVHu2s1hKEEHdCGNfKD`; a new session doesn't get them. Recreate them there if needed.
+  - **29 Nov 20:00 — weekly Instagram review** (`trig_01QrB4wDPJn3KHFAsppfoxkW`).
+  - **2 Dec 10:30 — prepare the Sourire IA Reel boost** (`trig_013DaytYu67F1CwTGgt8en1J`). Outdated: it targets the paused ad set `120249198804810018` and the import method, which no longer works. Use the follower-boost method and get the owner's OK on the amount.
+  - **7 Dec 10:00 — giveaway draw** (`trig_01FFsdLqm4WWZ6Q2ZrhninSP`).
+  - Hourly "Hot leads to HubSpot" routine (`trig_01P9HMv5pgFyVAhrGBVk5ckV`, separate sessions): last run failed with "usage limit reached".
 - **Still waiting on the owner:** Chargily live key (auto-entrepreneur card), Polar org id + checkout links (France), Meta advertiser verification, Facebook Page link to /decouvrir (button + About section).
 
 ## 6. Reports and check-ins
