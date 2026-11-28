@@ -341,8 +341,8 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 ### Tarifs Premium et quota IA (préparés le 28 nov., pas encore en ligne)
 - Premium : 6 000 DA/mois, 16 000 DA/3 mois (`p3`), 55 000 DA/an. Standard inchangé (2 000 / 20 000).
 - Sourire IA retiré de l'app ; DentaGest IA = l'avantage Premium.
-- Quota : 300 actions/mois par licence Premium + packs `ia100` (+100, 1 200 DA) et `ia300` (+300, 3 000 DA), sans expiration.
-  Plafond caché : 3,5 appels Gemini par action (coût max ≈ 2 700 DA/mois par cabinet).
+- Quota : 500 actions/mois par licence Premium + packs `ia100` (+100, 1 200 DA) et `ia300` (+300, 3 000 DA), sans expiration.
+  Plafond caché : 3,5 appels Gemini par action (coût max ≈ 3 500 DA/mois par cabinet au tarif haut ; coût réel visible dans /admin (compteurs `iau:`)).
 - Compteurs dans le KV `LICENCES` (partagé) : `ia:`, `iac:`, `iax:`. Packs crédités depuis /admin du Worker `dentagest-paiement`.
 - Source du Worker de paiement maintenant dans `dentagest-paiement/` (+ copie de la version en ligne pour retour arrière).
 - Mise en ligne (avec accord) : 1) `python3 dentagest-paiement/deploy.py` 2) agent `dentagest-ai-agent` (wrangler deploy + secret) 3) binding AGENT dans `dentagest-dz/deploy.py` puis déploiement de l'app.

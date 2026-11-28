@@ -12,7 +12,7 @@ ALLOWED_ORIGINS = "https://dentagest-dz.dentagestdz.workers.dev"
 # "1" = l'assistant exige une licence DentaGest PREMIUM active (en-tête X-DG-Licence envoyé par l'app)
 REQUIRE_LICENSE = "1"
 # actions DentaGest IA incluses par mois et par licence Premium (packs en plus, crédités par dentagest-paiement)
-AI_MONTHLY_ACTIONS = "300"
+AI_MONTHLY_ACTIONS = "500"
 
 # KV partagé avec le Worker dentagest-paiement (compteurs ia:/iac: et packs iax:)
 [[kv_namespaces]]

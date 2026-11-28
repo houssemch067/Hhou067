@@ -362,7 +362,7 @@ const monthKey = () => new Date().toISOString().slice(0, 7);
 async function quotaState(env, device) {
   const m = monthKey(), usedKey = `ia:${device}:${m}`, callsKey = `iac:${device}:${m}`;
   const [used, calls, extra] = await Promise.all([env.LICENCES.get(usedKey), env.LICENCES.get(callsKey), env.LICENCES.get("iax:" + device)]);
-  const quota = Number(env.AI_MONTHLY_ACTIONS || 300);
+  const quota = Number(env.AI_MONTHLY_ACTIONS || 500);
   const ex = Math.max(0, Number(extra || 0));
   const d = new Date();
   return {
@@ -408,7 +408,32 @@ async function callGemini(env, payload, modelOverride) {
     err.details = data;
     throw err;
   }
+  if (typeof env.__track === "function") env.__track(data.usageMetadata);
   return data;
+}
+
+/* Suivi du coût réel : jetons Gemini par mois (global « iau:<mois> » et par appareil « iau:<appareil>:<mois> »).
+   i = entrée texte/image non mise en cache, au = entrée audio, c = entrée en cache, o = sortie + réflexion,
+   n = appels, a = actions. Le coût en DA est calculé dans /admin (Worker dentagest-paiement). */
+async function recordUsage(env, device, list, isNewAction) {
+  const add = { i: 0, au: 0, c: 0, o: 0, n: 0, a: isNewAction ? 1 : 0 };
+  for (const u of list) {
+    if (!u) continue;
+    const audio = (u.promptTokensDetails || []).filter((d) => d.modality === "AUDIO").reduce((t, d) => t + (d.tokenCount || 0), 0);
+    const cached = u.cachedContentTokenCount || 0;
+    add.au += audio;
+    add.c += cached;
+    add.i += Math.max(0, (u.promptTokenCount || 0) - cached - audio);
+    add.o += (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
+    add.n += 1;
+  }
+  if (!add.n && !add.a) return;
+  const m = monthKey();
+  for (const key of [`iau:${m}`, `iau:${device}:${m}`]) {
+    const cur = JSON.parse((await env.LICENCES.get(key)) || "{}");
+    for (const k of Object.keys(add)) cur[k] = (cur[k] || 0) + add[k];
+    await env.LICENCES.put(key, JSON.stringify(cur), key.split(":").length > 2 ? { expirationTtl: 60 * 60 * 24 * 400 } : undefined);
+  }
 }
 
 /**
@@ -692,7 +717,7 @@ function normalizeAlgerianPhone(raw) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const corsHeaders = getCorsHeaders(request, env);
 
     if (request.method === "OPTIONS") {
@@ -706,6 +731,8 @@ export default {
     if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY_BYTES) {
       return jsonResponse({ error: "Requête trop volumineuse." }, 413, corsHeaders);
     }
+    let usageDevice = null, usageNewAction = false;
+    const tracked = [];
     if (request.method === "POST" && env.REQUIRE_LICENSE === "1") {
       const lic = await licenceOk(request.headers.get("X-DG-Licence"));
       if (!lic) {
@@ -731,6 +758,8 @@ export default {
           }
           const ttl = { expirationTtl: 60 * 60 * 24 * 40 };
           await env.LICENCES.put(q.callsKey, String(q.calls + 1), ttl);
+          usageDevice = lic.d;
+          usageNewAction = isNewAction;
           if (isNewAction) {
             if (q.used < q.quota) await env.LICENCES.put(q.usedKey, String(q.used + 1), ttl);
             else await env.LICENCES.put("iax:" + lic.d, String(q.extra - 1));
@@ -768,6 +797,21 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/agent/quota") {
         // sans contrôle de licence (préversion) : pas de quota
         return jsonResponse({ unlimited: true }, 200, corsHeaders);
+      }
+      if (usageDevice && env.LICENCES) {
+        // env enrichi d'un traceur : callGemini y dépose usageMetadata, enregistré après la réponse
+        env = { ...env, __track: (u) => tracked.push(u) };
+        const done = () => ctx && ctx.waitUntil && ctx.waitUntil(recordUsage(env, usageDevice, tracked, usageNewAction).catch((e) => console.error("usage", e)));
+        if (request.method === "POST" && url.pathname === "/api/agent/chat") {
+          const r = await handleChat(request, env, corsHeaders);
+          done();
+          return r;
+        }
+        if (request.method === "POST" && url.pathname === "/api/agent/studio/autocrop") {
+          const r = await handleStudioAutoCrop(request, env, corsHeaders);
+          done();
+          return r;
+        }
       }
       if (request.method === "POST" && url.pathname === "/api/agent/chat") {
         return await handleChat(request, env, corsHeaders);

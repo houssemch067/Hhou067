@@ -3717,7 +3717,7 @@ const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree
 /* Premium : tout DentaGest + DentaGest IA (assistant vocal Gemini). La licence porte la date de fin Premium « pe ». */
 const SR_QUOTA=30,SR_PACK={n:20,prix:700};
 /* DentaGest IA : 300 actions incluses par mois (Premium) + packs sans expiration (Worker dentagest-paiement) */
-const AI_QUOTA=300,AI_PACKS=[{k:'ia100',n:100,prix:1200},{k:'ia300',n:300,prix:3000}];
+const AI_QUOTA=500,AI_PACKS=[{k:'ia100',n:100,prix:1200},{k:'ia300',n:300,prix:3000}];
 let LIC={status:'trial',daysLeft:PAY.essai},PAYSEL='y',PAYPOLL=0,PAYCARDS=null;
 async function payCards(){if(!PAY.api)return false;if(PAYCARDS!==null)return PAYCARDS;try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/',{cache:'no-store'}),j=await r.json();PAYCARDS=!!j.cards}catch(e){return false}return PAYCARDS}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -5450,8 +5450,8 @@ window.dgAgentAdapter=(function(){
 <script type="module">
 (async()=>{try{
  const r=await fetch('/api/agent/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json().catch(()=>null);if(!j||!j.ok)return;
- const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=4';document.head.appendChild(l);
- const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=4');
+ const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=5';document.head.appendChild(l);
+ const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=5');
  window.dgAgent=mountDentaGestAgent({workerBaseUrl:location.origin,clinicName:S.config.cabinet||'Cabinet DentaGest DZ',speakRepliesByDefault:true,adapter:window.dgAgentAdapter});
 }catch(e){console.warn('DentaGest IA',e)}})();
 </script>

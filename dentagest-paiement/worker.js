@@ -223,8 +223,26 @@ async function adminHistory(env, json2) {
   const sales = keys.map((k) => ({ at: k.name.slice(5, 29), ...k.metadata || {} })).sort((a, b) => a.at < b.at ? 1 : -1);
   const month = (/* @__PURE__ */ new Date()).toISOString().slice(0, 7);
   const monthTotal = sales.filter((s) => s.at.startsWith(month)).reduce((t, s) => t + (Number(s.a) || 0), 0);
-  return json2({ sales: sales.slice(0, 60), count: sales.length, monthTotal, month });
+  return json2({ sales: sales.slice(0, 60), count: sales.length, monthTotal, month, ai: await aiCost(env, month) });
 }
+/* Coût réel de DentaGest IA (compteurs « iau: » écrits par dentagest-ai-agent). Tarifs en $ par million de jetons,
+   modifiables sans redéployer via les variables AI_PRICE_IN / AI_PRICE_AUDIO / AI_PRICE_CACHED / AI_PRICE_OUT / USD_DZD. */
+async function aiCost(env, month) {
+  const P = { i: Number(env.AI_PRICE_IN || 1.5), au: Number(env.AI_PRICE_AUDIO || 3), c: Number(env.AI_PRICE_CACHED || 0.15), o: Number(env.AI_PRICE_OUT || 7.5) };
+  const rate = Number(env.USD_DZD || 270);
+  const da = (u) => Math.round(((u.i || 0) * P.i + (u.au || 0) * P.au + (u.c || 0) * P.c + (u.o || 0) * P.o) / 1e6 * rate);
+  const tot = JSON.parse(await env.LICENCES.get("iau:" + month) || "{}");
+  const keys = (await env.LICENCES.list({ prefix: "iau:DG-" })).keys.filter((k) => k.name.endsWith(":" + month));
+  const per = [];
+  for (const k of keys.slice(0, 200)) {
+    const u = JSON.parse(await env.LICENCES.get(k.name) || "{}");
+    per.push({ d: k.name.split(":")[1], a: u.a || 0, n: u.n || 0, da: da(u) });
+  }
+  per.sort((x, y) => y.da - x.da);
+  const cost = da(tot), actions = tot.a || 0;
+  return { actions, calls: tot.n || 0, costDA: cost, perActionDA: actions ? Math.round(cost / actions * 10) / 10 : null, cabinets: per.length, top: per.slice(0, 10), prices: P, rate };
+}
+__name(aiCost, "aiCost");
 __name(adminHistory, "adminHistory");
 function adminPage() {
   return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", ...NOSTORE } });
@@ -275,6 +293,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <div class="row" style="margin-top:10px"><button id="copy">Copier le message</button><a id="wa" target="_blank" rel="noopener"><button class="sec" type="button">Envoyer sur WhatsApp</button></a></div>
 <p class="m" style="margin-top:10px">Le client peut aussi l\u2019activer sans copier : Abonnement \u2192 \xAB V\xE9rifier \xBB r\xE9cup\xE8re le code automatiquement.</p></section>
 
+<section class="c" id="aic" hidden><div class="k"><h2>DentaGest IA \u2014 co\xFBt r\xE9el ce mois</h2></div><p class="m" id="aisum"></p><table><tbody id="airows"></tbody></table></section>
+
 <section class="c" id="hist" hidden><div class="k"><h2>Ventes manuelles</h2><span><small id="mlabel"></small> <b id="mtotal"></b></span></div>
 <table><tbody id="rows"></tbody></table></section>
 </main><script>
@@ -283,9 +303,11 @@ const NAMES={m:'Standard mensuel',y:'Standard annuel',pm:'Premium mensuel',p3:'P
 const frd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 let KEY='',PLAN='';try{KEY=sessionStorage.getItem('dgk')||''}catch(e){}
 async function call(p,body){const r=await fetch(api(p),{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(r.status===403){logout();throw new Error('Mot de passe refus\xE9')}if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j}
-function logout(){KEY='';try{sessionStorage.removeItem('dgk')}catch(e){}$('#login').hidden=false;$('#form').hidden=$('#hist').hidden=$('#res').hidden=true}
+function logout(){KEY='';try{sessionStorage.removeItem('dgk')}catch(e){}$('#login').hidden=false;$('#form').hidden=$('#hist').hidden=$('#res').hidden=$('#aic').hidden=true}
 async function enter(){const e=$('#lerr');e.hidden=true;try{await history();try{sessionStorage.setItem('dgk',KEY)}catch(x){}$('#login').hidden=true;$('#form').hidden=$('#hist').hidden=false;$('#dev').focus()}catch(err){e.textContent=err.message;e.hidden=false}}
-async function history(){const j=await call('/admin/api/history');$('#mlabel').textContent='Ce mois ('+j.month.slice(5)+'/'+j.month.slice(0,4)+') :';$('#mtotal').textContent=fmt(j.monthTotal);
+async function history(){const j=await call('/admin/api/history');
+ if(j.ai){const a=j.ai;$('#aic').hidden=false;$('#aisum').textContent=a.actions+' actions \xB7 '+a.calls+' appels Gemini \xB7 '+a.cabinets+' cabinet(s) \xB7 co\xFBt \u2248 '+fmt(a.costDA)+(a.perActionDA!=null?' \xB7 '+a.perActionDA+' DA par action':'')+' (1 $ = '+a.rate+' DA)';
+  $('#airows').innerHTML=a.top.map(t=>'<tr><td>'+t.d+'</td><td>'+t.a+' actions<br><small>'+t.n+' appels</small></td><td class="n">'+fmt(t.da)+'</td></tr>').join('')}$('#mlabel').textContent='Ce mois ('+j.month.slice(5)+'/'+j.month.slice(0,4)+') :';$('#mtotal').textContent=fmt(j.monthTotal);
  $('#rows').innerHTML=j.sales.map(s=>'<tr><td>'+frd(s.at.slice(0,10))+'<br><small>'+s.d+'</small></td><td>'+(NAMES[s.p]||s.p)+(s.n?'<br><small>'+s.n.replace(/[<>&]/g,'')+'</small>':'')+'</td><td class="n">'+fmt(s.a)+'<br><small>'+(s.x?'+'+s.x+(/^ia/.test(s.p)?' actions':' aper\xE7us'):'\u2192 '+frd(s.pe||s.e))+'</small></td></tr>').join('')||'<tr><td><small>Aucune vente manuelle pour l\u2019instant.</small></td></tr>'}
 function canIssue(){$('#issue').disabled=!(/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test($('#dev').value.trim().toUpperCase())&&PLAN)}
 $('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY)enter()};$('#key').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
