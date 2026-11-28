@@ -228,6 +228,19 @@ fake host, as in `marketing/capture2.js`.
 - **Fix applied:** at most about 2 posts a day (07:00 Reel, 15:10 carousel, 20:30 clip on some days). Sixteen posts (10:00 feature Reels and 18:00 tips carousels) moved, not deleted, to 7–16 Dec at 10:00 and 18:00. The owner refused to move the 29 Nov 07:00 Reel ("Le même sourire…"), so it stays.
 - **Next:** organic content filmed by the owner (selfie, Darija) works better than generated screens. To grow followers, part of the budget must go back to boosting Instagram posts (engagement or profile visits) with the "Dentaire large 25-54" audience. The owner must OK any change of budget or objective.
 
+### State at the end of the session (28 Nov 2026, ~15:00 Algiers)
+- **Running ads:**
+  - "Abonnés dentistes" follower boost (ad `120249249675820018`, $5/day, ends 29 Nov 07:20). Its text now starts with "🦷 Réservé aux chirurgiens-dentistes et cabinets dentaires en Algérie".
+  - Website ad "Site – Essai gratuit" (ad set `120249228379010018`, $5/day): update Reel + giveaway, button to /decouvrir.
+- **Full-demo boost ($10/day × 3, approved on 25 Nov): NOT launched.** The scheduled task fired late (28 Nov). On 28 Nov the owner **refused** the creation calls (`create_ad_video`, `create_adset`) and asked to stop. Don't relaunch without a new explicit OK. If he says yes: method in "Instagram follower boost" above (video_url → ad set in campaign `120249249645650018` → video_id ad + workers.dev thumbnail).
+- **Obsolete scheduled task:** "Prepare boost: Cabinet Reel (27 Nov)" fired late. The Cabinet Reel moved to 9 Dec and the "Boost Reels" campaign is paused, so nothing was done.
+- **Open with the owner:**
+  - Lead form with qualifying questions ("Réservé aux professionnels dentaires": profile, city, number of practitioners, WhatsApp). Suggested by the owner's other assistant; not built, needs budget and objective OK.
+  - Realistic AI videos: Higgsfield has 2.5 credits (not enough). OpenArt is not connected. OpenAI Sora is possible via API key (request_credential form) + a budget.
+  - Owner-filmed selfie Reels in Darija perform best (see the 25 Nov diagnosis).
+- **Content plan:** scheduled in Metricool until 16 Dec, about 2 posts a day (07:00 Reel, 15:10 carousel, some 20:30 demo clips; moved items at 10:00 and 18:00 on 7–16 Dec).
+- **Still waiting on the owner:** Chargily live key (auto-entrepreneur card), Polar org id + checkout links (France), Meta advertiser verification, Facebook Page link to /decouvrir (button + About section).
+
 ## 6. Reports and check-ins
 
 - Performance report (Claude Docs): https://claude.ai/artifact/PFNhxLkEGYANimWFQuPiLY
