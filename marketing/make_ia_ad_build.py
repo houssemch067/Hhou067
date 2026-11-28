@@ -186,4 +186,6 @@ mix = os.path.join(TMP, "mix.wav")
 run(ain + ["-filter_complex", ";".join(af) + ";" + "".join("[a%d]" % i for i in range(k)) + "amix=inputs=%d:normalize=0:dropout_transition=0,atrim=0:%.3f,alimiter=limit=0.95[m]" % (k, TOTAL),
            "-map", "[m]", "-ar", "48000", mix])
 run(["-i", video, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-shortest", "-movflags", "+faststart", OUTMP4])
+json.dump({"SHIFT": SHIFT, "after_voice_android": g("android", 10.1), "ios": OFF["ios"], "pc": OFF["pc"], "end": T_END, "total": TOTAL},
+          open(os.path.splitext(OUTMP4)[0] + ".timeline.json", "w"))
 print("OK", OUTMP4, "%.1fs" % TOTAL, "| android %.1f ios %.1f pc %.1f" % (LA, LI, LP))
