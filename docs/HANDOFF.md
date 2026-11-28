@@ -1,8 +1,33 @@
-# DentaGest DZ — hand-off (state on 22 Nov 2026)
+# DentaGest DZ — hand-off (last updated 28 Nov 2026, ~20:30 Algiers)
 
 Everything a new session needs to continue the work: the app, how to deploy it, Instagram, ads,
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
 here on purpose: the owner knows them.
+
+## 0. START HERE — state on 28 Nov 2026 evening (newer than sections 1–10 below)
+
+**Live app (dentagest-dz.dentagestdz.workers.dev), all deployed with the owner's OK on 28 Nov:**
+- **Sourire IA removed.** The Premium feature is now **DentaGest IA**: a voice/text assistant (Gemini) that books appointments, prepares WhatsApp reminders (FR/Darja/AR), writes prescriptions from the clinic's templates (allergy alerts), records payments, crops Studio photos to 9:16 and makes before/after videos. Real data only (adapter `window.dgAgentAdapter` at the end of `index.html`). Details: section "DentaGest IA" at the bottom and `ai-agent/README.md`.
+- **Prices:** Standard 2 000 DA/month, 20 000 DA/year; **Premium 6 000 DA/month, 16 000 DA/3 months, 55 000 DA/year**. Premium = 500 AI actions/month + packs (+100 = 1 200 DA, +300 = 3 000 DA, credited from `/admin` of Worker `dentagest-paiement`, or automatically by card when Chargily is on). Real AI cost per action is shown in `/admin` ("DentaGest IA — coût réel"). After 2–3 weeks, if it's ~3–4 DA/action, raise the 500 limit (`AI_MONTHLY_ACTIONS` in `ai-agent/deploy_production.py`).
+- **Voice:** Gemini TTS `gemini-3.8-flash-tts`, voice "Sulafat", plain text only (any style instruction gets read aloud). Browser voice as fallback.
+- **Reliability:** network timeout + one automatic retry, then a "Réessayer" card; failures are logged in KV `LICENCES` under `log:` (read with the Cloudflare KV API) — use them if the owner reports "Failed to fetch" again.
+- **Back button** behaves like an app (closes overlays, then previous tab). Service worker `dg-premium-4`, `/ai/*` network-first.
+- **Workers:** `dentagest-dz` (app, binding AGENT), `dentagest-ai-agent` (no public URL, secret GEMINI_API_KEY), `dentagest-paiement` (source now in `dentagest-paiement/`, rollback copy included). Preview: `dentagest-dz-preview` + `dentagest-ai-agent-preview` (`python3 ai-agent/deploy_preview.py --key-file …`). Static files can't be uploaded from the cloud session (proxy), so `sw.js` and `/ai/*` are served by `server.js` (see `WORKER_FILES` in `dentagest-dz/deploy.py`).
+- **French version (`dentagest-fr`) untouched** — the owner wants the AI only in DZ.
+
+**Marketing on 28 Nov:**
+- Ad video "DentaGest IA" (72 s, 4 presenter clips made by the owner in Google Flow + real Android/iPhone/PC demo): `marketing/reels/dentagest-ia-pub-finale.mp4` (not in git), public copy on Higgsfield CloudFront (see "Pub DentaGest IA" below). Rebuild: `make_ia_ad_rec.mjs` → `make_ia_ad_gfx.cjs` → `make_ia_ad_build.py` → `make_ia_ad_final.py`.
+- Published as a Reel on **Instagram** (media `18103626599543312`) and **Facebook** (post `1434772993054182_122110574949550829`) **through Windsor**.
+- **Meta ad running: $5/day, 28 Nov 20:15 → 1 Dec 20:15 ($15 total, approved)**, ad set `120249305380040018` in campaign `120249249645650018`, dentists only (Advantage+ off). The old ad set `120249249646600018` was paused.
+- **Retention rules** from the owner (hook in the first 3 s, precise share CTA, real dentist problems, tight edits): see the bottom of this file. Apply them to every post.
+
+**Open problems / next steps:**
+1. **Metricool hit its plan limit** ("You have reached your Metricool account limit"): scheduled posts from 29 Nov to 16 Dec will likely fail. Either the owner upgrades Metricool, or publish them through Windsor (`instagram` create_video_post / create_carousel_post, `facebook_organic` create_reel / create_multi_photo_post) — ask the owner which.
+2. **Check the ad's audience** around 30 Nov (spend by age, followers, trials); keep the money on dentists, not 55+.
+3. **Rotate the Gemini API key** (it was pasted in chat): owner creates a new key in Google AI Studio, then `python3 ai-agent/deploy_production.py --key-file <file>` (and the preview script).
+4. **GitHub push was refused (403) from 28 Nov** — the owner must reconnect GitHub at claude.ai/connect-github; local commits on branch `ccr-e34aa358-lky015` must then be pushed.
+5. The owner's new custom domain is still unknown (its QR code goes through scanned.page). Ask for the domain; the AI already works on any domain.
+6. Optional: a ~45 s version of the ad without the PC part; regenerate presenter clip 3 (green scrubs) if the owner wants.
 
 ## 1. The product
 
@@ -338,7 +363,7 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 - Le propriétaire doit **régénérer la clé Gemini** (elle a été collée dans le chat).
 - Nouveau domaine : inconnu (le QR passe par scanned.page, bloqué ici) ; à demander au propriétaire.
 
-### Tarifs Premium et quota IA (préparés le 28 nov., pas encore en ligne)
+### Tarifs Premium et quota IA (en ligne depuis le 28 nov.)
 - Premium : 6 000 DA/mois, 16 000 DA/3 mois (`p3`), 55 000 DA/an. Standard inchangé (2 000 / 20 000).
 - Sourire IA retiré de l'app ; DentaGest IA = l'avantage Premium.
 - Quota : 500 actions/mois par licence Premium + packs `ia100` (+100, 1 200 DA) et `ia300` (+300, 3 000 DA), sans expiration.
