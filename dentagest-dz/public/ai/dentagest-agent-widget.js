@@ -137,7 +137,7 @@ export function mountDentaGestAgent({
       <div class="dg-orb">${SPARK}</div>
       <div class="dg-agent-title">
         <strong>DentaGest IA</strong>
-        <span><i class="dg-dot"></i>Prêt · FR · Darja · عربي</span>
+        <span><i class="dg-dot"></i><em class="dg-sub">Prêt · FR · Darja · عربي</em></span>
       </div>
       <div class="dg-header-actions">
         <button type="button" class="dg-icon-btn dg-voice-toggle ${speakReplies ? "is-active" : ""}" title="Lecture vocale des réponses" aria-label="Lecture vocale"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dg-wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
@@ -179,6 +179,35 @@ export function mountDentaGestAgent({
   const micBtn = panel.querySelector(".dg-mic-btn");
   const input = panel.querySelector(".dg-agent-input");
   const sendBtn = panel.querySelector(".dg-agent-send");
+  const subEl = panel.querySelector(".dg-sub");
+
+  // Actions restantes (quota mensuel + packs), affichées sous le titre
+  async function refreshQuota() {
+    const q = await runner.adapter.getQuota?.();
+    if (!q || q.unlimited || typeof q.remaining !== "number") return null;
+    subEl.textContent = `${q.remaining} action${q.remaining > 1 ? "s" : ""} restante${q.remaining > 1 ? "s" : ""} ce mois`;
+    subEl.classList.toggle("is-low", q.remaining <= 20);
+    return q;
+  }
+  const showRecharge = (text) => {
+    const card = document.createElement("div");
+    card.className = "dg-artifact-card";
+    const p = document.createElement("div");
+    p.textContent = text;
+    const row = document.createElement("div");
+    row.className = "dg-artifact-actions";
+    const info = document.createElement("span");
+    info.textContent = "Packs sans expiration";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dg-btn-link";
+    btn.textContent = "Recharger";
+    btn.addEventListener("click", () => runner.adapter.buyPack?.());
+    row.append(info, btn);
+    card.append(p, row);
+    messagesEl.appendChild(card);
+    scrollToBottom();
+  };
 
   const scrollToBottom = () => {
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -402,6 +431,7 @@ export function mountDentaGestAgent({
     }
     panel.classList.toggle("is-open");
     fab.classList.toggle("is-hidden", panel.classList.contains("is-open"));
+    if (panel.classList.contains("is-open")) refreshQuota();
     if (panel.classList.contains("is-open")) input.focus();
   });
   closeBtn.addEventListener("click", () => {
@@ -443,6 +473,7 @@ export function mountDentaGestAgent({
       userParts.push({ text: userText });
     }
 
+    const turnStart = history.length;
     history.push({ role: "user", parts: userParts });
     chipsEl.style.display = "none";
     // Les anciennes notes vocales ne sont plus utiles : on les remplace par un texte court.
@@ -477,6 +508,12 @@ export function mountDentaGestAgent({
         thinking.remove();
         if (!res.ok) {
           if (data.code === "premium_required") runner.adapter.upsell?.();
+          if (data.code === "quota") {
+            history.length = turnStart; // retire toute la demande refusée (y compris des étapes d'outils)
+            showRecharge(data.error);
+            refreshQuota();
+            return;
+          }
           throw new Error(data.error || `Erreur serveur (${res.status})`);
         }
 
@@ -527,6 +564,7 @@ export function mountDentaGestAgent({
     } finally {
       isBusy = false;
       syncOnlineState();
+      refreshQuota();
     }
   }
 

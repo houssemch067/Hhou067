@@ -397,7 +397,7 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 #licbar.warn{background:var(--crit);color:#fff}#licbar.warn b{color:#fff}#licbar.warn button{background:#fff;color:#0A0A0A}
 @media (min-width:900px){#licbar{order:1;width:100%}}
 .pay-st{border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13.5px}.pay-st.ok{color:var(--ok)}.pay-st.warn{border:1px solid var(--crit);color:var(--crit);background:var(--surface)}
-.pay-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pay-plans button:last-child:nth-child(odd){grid-column:1/-1}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .rg-b{position:absolute;top:8px;right:8px;font:700 10px var(--f-display);letter-spacing:.06em;padding:3px 7px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font-style:normal}.rg-dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
 .sr-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sr-sw{display:grid;justify-items:center;gap:4px;min-width:48px;padding:6px;border-radius:12px;border:2px solid transparent;background:none;font-size:12px}.sr-sw i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}.sr-sw.on{border-color:var(--ink)}
@@ -3035,6 +3035,22 @@ function vReel(){
 const SR={pid:null,shade:'BL2',P:null,res:[],busy:false,err:'',used:null,quota:null,extra:0,reset:'',full:false,qAsked:0};
 /* compteurs depuis le serveur (aperçus du mois + aperçus des packs) */
 async function srQuota(){if(!PAY.api||!S.config.licence||navigator.onLine===false)return;SR.qAsked=Date.now();try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/ai/quota',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({licence:S.config.licence})});if(!r.ok)return;const j=await r.json();SR.used=j.used;SR.quota=j.quota;SR.extra=j.extra||0;SR.reset=j.resetsOn;SR.full=j.used>=j.quota&&!(j.extra>0);if(route()==='sourire')render()}catch(e){}}
+let AIPACK='ia100';
+function aiPackSheet(){
+ const P=AI_PACKS.find(x=>x.k===AIPACK)||AI_PACKS[0],dev=licDevice(),msg='Bonjour, je souhaite acheter le pack +'+P.n+' actions DentaGest IA ('+fmtDA(P.prix)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+'\nCi-joint le reçu du virement BaridiMob.';
+ sheet('Recharger DentaGest IA','<p style="margin:0 0 12px">Votre abonnement Premium comprend <b>'+AI_QUOTA+' actions par mois</b> (une action = une demande : un rendez-vous, une ordonnance, une vidéo…). Les packs s’ajoutent et <b>n’expirent pas</b>.</p>'+
+  '<div class="pay-plans">'+AI_PACKS.map(x=>'<button data-a="ai-pack-sel" data-k="'+x.k+'" class="'+(x.k===P.k?'on':'')+'">'+(x.n>=300?'<i>Meilleur prix</i>':'')+'<b>+'+x.n+' actions</b><span>'+fmtDA(x.prix)+'</span><small>'+Math.round(x.prix/x.n)+' DA l’action</small></button>').join('')+'</div><div style="height:12px"></div>'+
+  (PAYCARDS?'<button class="btn pri pay-card" data-a="ai-pack-card">'+ic('caisse')+'Payer '+fmtDA(P.prix)+' par carte</button><small class="pay-note">EDAHABIA ou CIB, paiement sécurisé par Chargily. Ajout automatique.</small>':'<button class="btn pay-card" disabled>'+ic('caisse')+'Paiement par carte bientôt disponible</button>')+
+  '<div class="pay-bm"><p class="lbl">Ou par virement BaridiMob</p><ol><li>Envoyez <b>'+fmtDA(P.prix)+'</b> au RIP :<div class="pay-rip"><code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button></div></li><li>Envoyez le reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'')+'</li><li>Les actions sont ajoutées à cet appareil sous 24 h.</li></ol></div>'+
+  '<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b></div>');
+ if(PAYCARDS===null&&PAY.api)payCards().then(ok=>{if(ok)aiPackSheet()});
+}
+async function aiPackCard(){
+ const P=AI_PACKS.find(x=>x.k===AIPACK)||AI_PACKS[0],b=$('[data-a="ai-pack-card"]');if(b){b.disabled=true;b.textContent='Ouverture du paiement…'}
+ try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),plan:P.k})}),j=await r.json();if(!r.ok||!j.url)throw new Error(j.error||'checkout');
+  if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(j.url);else window.open(j.url,'_blank','noopener');closeSheet();toast('Après le paiement, les actions sont ajoutées automatiquement.')}
+ catch(e){console.warn(e);toast('Paiement indisponible pour le moment. Utilisez BaridiMob.');if(b){b.disabled=false;b.innerHTML=ic('caisse')+'Payer '+fmtDA(P.prix)+' par carte'}}
+}
 function srPackSheet(){
  const dev=licDevice(),msg='Bonjour, je souhaite acheter le pack +'+SR_PACK.n+' aperçus Sourire IA ('+fmtDA(SR_PACK.prix)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+'\nCi-joint le reçu du virement BaridiMob.';
  sheet('Pack +'+SR_PACK.n+' aperçus','<p style="margin:0 0 12px">'+SR_PACK.n+' aperçus Sourire IA supplémentaires pour <b>'+fmtDA(SR_PACK.prix)+'</b>. Ils s’ajoutent aux '+SR_QUOTA+' du mois et n’expirent pas.</p>'+
@@ -3694,12 +3710,14 @@ function demoClear(){
    titulaire: nom du titulaire du compte
    whatsapp : votre numéro WhatsApp au format international sans + (ex. 213555123456)
    ===================================================================== */
-const PAY={api:'https://dentagest-paiement.dentagestdz.workers.dev',rip:'00799999004107506043',titulaire:'',whatsapp:'213779950197',prix:{m:2000,y:20000,pm:5000,py:50000},essai:7};
+const PAY={api:'https://dentagest-paiement.dentagestdz.workers.dev',rip:'00799999004107506043',titulaire:'',whatsapp:'213779950197',prix:{m:2000,y:20000,pm:6000,p3:16000,py:55000},essai:7};
 /* Clé publique de vérification des licences (la clé privée reste uniquement chez vous et sur le serveur) */
 const LIC_PUB={kty:'EC',crv:'P-256',x:'Pl0qnwdo2PmZfBRamaqjwgAqTcRP4Kjkg2vnYYVtx0w',y:'hWfg0GanEeVLa7y87Uy7Kakxggamx6YtGioXk8eIXSE'};
-const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'DentaGest IA'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'2 mois offerts'}};
+const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'DentaGest IA'},p3:{nom:'Premium 3 mois',duree:'3 mois',unite:'3 mois',premium:1,badge:'−11 %'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'−24 %'}};
 /* Premium : tout DentaGest + DentaGest IA (assistant vocal Gemini). La licence porte la date de fin Premium « pe ». */
 const SR_QUOTA=30,SR_PACK={n:20,prix:700};
+/* DentaGest IA : 300 actions incluses par mois (Premium) + packs sans expiration (Worker dentagest-paiement) */
+const AI_QUOTA=300,AI_PACKS=[{k:'ia100',n:100,prix:1200},{k:'ia300',n:300,prix:3000}];
 let LIC={status:'trial',daysLeft:PAY.essai},PAYSEL='y',PAYPOLL=0,PAYCARDS=null;
 async function payCards(){if(!PAY.api)return false;if(PAYCARDS!==null)return PAYCARDS;try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/',{cache:'no-store'}),j=await r.json();PAYCARDS=!!j.cards}catch(e){return false}return PAYCARDS}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -3872,7 +3890,7 @@ const card=PAYCARDS?'<button class="btn pri pay-card" data-a="pay-card">'+ic('ca
   '<li>Envoyez <b>'+fmtDA(price)+'</b> depuis BaridiMob au RIP :<div class="pay-rip">'+(ripOk?'<code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button>':'<code>RIP à compléter</code>')+'</div>'+(PAY.titulaire?'<small>Titulaire : '+esc(PAY.titulaire)+'</small>':'')+'</li>'+
   '<li>Envoyez la capture du reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'<small> numéro à compléter</small>')+'</li>'+
   '<li>Collez le code d’activation reçu :<div class="pay-code"><input type="text" id="pay_code" placeholder="Code d’activation" autocomplete="off"><button class="btn sm pri" data-a="pay-act">Activer</button></div></li></ol></div>';
- const prem='<p class="pay-note" style="margin:10px 2px 12px">'+(p.premium?'<b>Premium</b> : tout DentaGest DZ <b>+ DentaGest IA</b>, l’assistant vocal qui gère l’agenda, les rappels WhatsApp, les ordonnances, la caisse et le Studio à votre place.':'Passez à <b>Premium</b> pour ajouter <b>DentaGest IA</b> : parlez, l’assistant fait le travail.')+(LIC.premium?' Premium actif jusqu’au '+fr(LIC.pe)+'.':'')+'</p>';
+ const prem='<p class="pay-note" style="margin:10px 2px 12px">'+(p.premium?'<b>Premium</b> : tout DentaGest DZ <b>+ DentaGest IA</b>, l’assistant vocal qui gère l’agenda, les rappels WhatsApp, les ordonnances, la caisse et le Studio à votre place. '+AI_QUOTA+' actions incluses chaque mois, packs en plus si besoin.':'Passez à <b>Premium</b> pour ajouter <b>DentaGest IA</b> : parlez, l’assistant fait le travail.')+(LIC.premium?' Premium actif jusqu’au '+fr(LIC.pe)+'.':'')+'</p>';
  sheet('Abonnement DentaGest DZ',head+plans+prem+card+bm+'<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b><button class="btn sm" data-a="pay-copy" data-v="'+dev+'">Copier</button></div>');
  if(PAYPOLL)payWaitUI();
  if(PAYCARDS===null&&PAY.api)payCards().then(ok=>{if(ok&&$('.pay-plans'))payOpen(why)});
@@ -4495,6 +4513,7 @@ const A={
  'os-apply'(d){const c=S.config,oc=c.osCfg||{},st={style:d.k,col:oc.col||'#0B7A6A',logo:oc.logo!==false,info:Object.fromEntries(OS_INFO.map(([k])=>[k,c[k]||'']))};c.tpl=osEls(st);c.modele='libre';c.osCfg={style:d.k,col:st.col,logo:st.logo};Store.saveConfig();render();toast('Modèle « '+OS_STYLES[d.k]+' » appliqué')},
  'os-col'(d){const c=S.config,oc=c.osCfg||{};c.osCfg={style:oc.style||'moderne',col:d.v,logo:oc.logo!==false};if(c.modele==='libre')c.tpl=osEls({...c.osCfg,info:Object.fromEntries(OS_INFO.map(([k])=>[k,c[k]||'']))});Store.saveConfig();render()},
  'pay-plan'(d){PAYSEL=d.k;payOpen()},
+ 'ai-pack-sel'(d){AIPACK=d.k;aiPackSheet()},'ai-pack-card'(){aiPackCard()},
  'pay-card'(){payCard()},
  'pay-check'(){payCheck()},
  'pay-act'(){payActivate(($('#pay_code')||{}).value||'')},
@@ -5367,6 +5386,8 @@ window.dgAgentAdapter=(function(){
  return {
   get clinicName(){return S.config.cabinet||'votre cabinet dentaire'},
   canUse(){return isPremium()},
+  buyPack(){window.dgAgent&&dgAgent.close();aiPackSheet()},
+  async getQuota(){try{const r=await fetch('/api/agent/quota',{method:'POST',headers:{'Content-Type':'application/json',...this.requestHeaders()},body:'{}'});return r.ok?await r.json():null}catch(e){return null}},
   upsell(){PAYSEL='pm';payOpen();toast('DentaGest IA fait partie de l’abonnement Premium')},
   workHours:{start:'08:00',end:'18:00',slotMinutes:30},
   requestHeaders(){return S.config.licence?{'X-DG-Licence':S.config.licence}:{}},
@@ -5429,8 +5450,8 @@ window.dgAgentAdapter=(function(){
 <script type="module">
 (async()=>{try{
  const r=await fetch('/api/agent/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json().catch(()=>null);if(!j||!j.ok)return;
- const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=3';document.head.appendChild(l);
- const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=3');
+ const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=4';document.head.appendChild(l);
+ const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=4');
  window.dgAgent=mountDentaGestAgent({workerBaseUrl:location.origin,clinicName:S.config.cabinet||'Cabinet DentaGest DZ',speakRepliesByDefault:true,adapter:window.dgAgentAdapter});
 }catch(e){console.warn('DentaGest IA',e)}})();
 </script>

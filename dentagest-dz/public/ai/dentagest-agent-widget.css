@@ -189,3 +189,5 @@
 @media (prefers-reduced-motion: reduce) {
   .dg-agent-fab::after, .dg-msg, .dg-artifact-card, .dg-typing i { animation: none; }
 }
+.dg-sub { font-style: normal; }
+.dg-sub.is-low { color: #d4380d; font-weight: 600; }

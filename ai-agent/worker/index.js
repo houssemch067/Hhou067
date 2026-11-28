@@ -354,6 +354,25 @@ async function licenceOk(code) {
 }
 const MAX_BODY_BYTES = 8 * 1024 * 1024; // note vocale de 60 s + photo compressée
 
+/* Quota : AI_MONTHLY_ACTIONS actions par mois (une action = une demande du praticien, ~2-3 appels Gemini),
+   plus les actions des packs (iax:<appareil>, sans expiration). Plafond d'appels Gemini = CALLS_PER_ACTION
+   x (actions du mois + packs) pour que le coût reste borné même si une action enchaîne beaucoup d'outils. */
+const CALLS_PER_ACTION = 3.5;
+const monthKey = () => new Date().toISOString().slice(0, 7);
+async function quotaState(env, device) {
+  const m = monthKey(), usedKey = `ia:${device}:${m}`, callsKey = `iac:${device}:${m}`;
+  const [used, calls, extra] = await Promise.all([env.LICENCES.get(usedKey), env.LICENCES.get(callsKey), env.LICENCES.get("iax:" + device)]);
+  const quota = Number(env.AI_MONTHLY_ACTIONS || 300);
+  const ex = Math.max(0, Number(extra || 0));
+  const d = new Date();
+  return {
+    used: Number(used || 0), quota, extra: ex, calls: Number(calls || 0),
+    callCap: Math.ceil(CALLS_PER_ACTION * (quota + ex)), usedKey, callsKey,
+    resetsOn: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().slice(0, 10),
+  };
+}
+const publicQuota = (q) => ({ used: q.used, quota: q.quota, extra: q.extra, remaining: Math.max(0, q.quota - q.used) + q.extra, resetsOn: q.resetsOn });
+
 function jsonResponse(data, status = 200, corsHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -692,15 +711,30 @@ export default {
       if (!lic) {
         return jsonResponse({ error: "DentaGest IA fait partie de l'abonnement Premium.", code: "premium_required" }, 402, corsHeaders);
       }
-      // Quota mensuel par licence (D1 « USAGE ») : chaque appel à Gemini compte pour 1.
-      if (env.USAGE && new URL(request.url).pathname !== "/api/agent/reminders/send") {
-        const quota = Number(env.AI_MONTHLY_QUOTA || 900);
-        const key = `${lic.d || "x"}|${new Date().toISOString().slice(0, 7)}`;
-        const row = await env.USAGE.prepare(
-          "INSERT INTO usage(k,n) VALUES(?1,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n"
-        ).bind(key).first();
-        if (row && row.n > quota) {
-          return jsonResponse({ error: "Quota mensuel de DentaGest IA atteint. Il se renouvelle le 1er du mois.", code: "quota" }, 429, corsHeaders);
+      // Quota mensuel (KV LICENCES partagé avec dentagest-paiement, qui crédite les packs « iax: »)
+      if (env.LICENCES) {
+        const path = new URL(request.url).pathname;
+        if (path === "/api/agent/quota") {
+          return jsonResponse(publicQuota(await quotaState(env, lic.d)), 200, corsHeaders);
+        }
+        if (path !== "/api/agent/reminders/send") {
+          const q = await quotaState(env, lic.d);
+          const body = path === "/api/agent/chat" ? await request.clone().json().catch(() => ({})) : {};
+          const last = Array.isArray(body.contents) ? body.contents[body.contents.length - 1] : null;
+          // nouvelle action = message du praticien (texte ou voix), pas une réponse d'outil
+          const isNewAction = Boolean(last && last.role === "user" && (last.parts || []).some((pt) => pt && (pt.text || pt.inlineData)) && !(last.parts || []).some((pt) => pt && pt.functionResponse));
+          if (isNewAction && q.used >= q.quota && q.extra <= 0) {
+            return jsonResponse({ error: "Vous avez utilisé vos actions DentaGest IA de ce mois. Rechargez avec un pack ou attendez le 1er du mois.", code: "quota", ...publicQuota(q) }, 429, corsHeaders);
+          }
+          if (q.calls >= q.callCap) {
+            return jsonResponse({ error: "Limite d'utilisation de DentaGest IA atteinte pour ce mois. Rechargez avec un pack.", code: "quota", ...publicQuota(q) }, 429, corsHeaders);
+          }
+          const ttl = { expirationTtl: 60 * 60 * 24 * 40 };
+          await env.LICENCES.put(q.callsKey, String(q.calls + 1), ttl);
+          if (isNewAction) {
+            if (q.used < q.quota) await env.LICENCES.put(q.usedKey, String(q.used + 1), ttl);
+            else await env.LICENCES.put("iax:" + lic.d, String(q.extra - 1));
+          }
         }
       }
     }
@@ -731,6 +765,10 @@ export default {
         );
       }
 
+      if (request.method === "POST" && url.pathname === "/api/agent/quota") {
+        // sans contrôle de licence (préversion) : pas de quota
+        return jsonResponse({ unlimited: true }, 200, corsHeaders);
+      }
       if (request.method === "POST" && url.pathname === "/api/agent/chat") {
         return await handleChat(request, env, corsHeaders);
       }
