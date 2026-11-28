@@ -126,39 +126,43 @@ export function mountDentaGestAgent({
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "dg-agent-fab";
-  fab.innerHTML = `<span>✦</span><span>DentaGest IA</span>`;
+  const SPARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg>`;
+  fab.innerHTML = `${SPARK}<span>DentaGest IA</span>`;
 
   const panel = document.createElement("section");
   panel.className = "dg-agent-panel";
   panel.setAttribute("aria-label", "Assistant DentaGest IA");
   panel.innerHTML = `
     <header class="dg-agent-header">
+      <div class="dg-orb">${SPARK}</div>
       <div class="dg-agent-title">
         <strong>DentaGest IA</strong>
-        <span>Vocal · Agenda · Ordonnances · Studio · Caisse</span>
+        <span><i class="dg-dot"></i>Prêt · FR · Darja · عربي</span>
       </div>
       <div class="dg-header-actions">
-        <button type="button" class="dg-voice-toggle ${speakReplies ? "is-active" : ""}" title="Lecture vocale des réponses">🔊 Voix</button>
-        <button type="button" class="dg-agent-close" aria-label="Fermer">×</button>
+        <button type="button" class="dg-icon-btn dg-voice-toggle ${speakReplies ? "is-active" : ""}" title="Lecture vocale des réponses" aria-label="Lecture vocale"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dg-wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
+        <button type="button" class="dg-icon-btn dg-agent-close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </header>
-    <div class="dg-agent-offline">Mode hors-ligne détecté — l'IA nécessite une connexion internet.</div>
+    <div class="dg-agent-offline">Hors connexion — l'assistant a besoin d'internet.</div>
     <div class="dg-agent-studio-bar">
       <label class="dg-studio-upload" data-slot="before">
         <input type="file" accept="image/*" />
-        <span>+ Photo Avant</span>
+        <span>＋ Photo avant</span>
       </label>
       <label class="dg-studio-upload" data-slot="after">
         <input type="file" accept="image/*" />
-        <span>+ Photo Après</span>
+        <span>＋ Photo après</span>
       </label>
     </div>
     <div class="dg-agent-messages"></div>
     <div class="dg-quick-chips"></div>
     <form class="dg-agent-form">
-      <button type="button" class="dg-mic-btn" title="Appuyer pour parler (FR / Darja / AR)" aria-label="Enregistrer un message vocal">🎙</button>
-      <input class="dg-agent-input" type="text" placeholder="Parlez ou écrivez une action…" autocomplete="off" />
-      <button class="dg-agent-send" type="submit">Envoyer</button>
+      <div class="dg-composer">
+        <input class="dg-agent-input" type="text" placeholder="Demandez ou dictez une action…" autocomplete="off" />
+        <button type="button" class="dg-mic-btn" title="Appuyer pour parler (FR / Darja / AR)" aria-label="Enregistrer un message vocal"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button>
+      </div>
+      <button class="dg-agent-send" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
   `;
 
@@ -195,7 +199,12 @@ export function mountDentaGestAgent({
   const appendStatus = (text) => {
     const div = document.createElement("div");
     div.className = "dg-msg-status";
-    div.textContent = text;
+    const dots = document.createElement("span");
+    dots.className = "dg-typing";
+    dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+    const label = document.createElement("span");
+    label.textContent = text;
+    div.append(dots, label);
     messagesEl.appendChild(div);
     scrollToBottom();
     return div;
@@ -331,7 +340,7 @@ export function mountDentaGestAgent({
   // Welcome message
   appendMessage(
     "assistant",
-    "Bonjour ! Appuyez sur 🎙 pour dicter en français, darja ou arabe — je gère l'Agenda, les rappels WhatsApp, les Patients, les Ordonnances, la Caisse et le Studio Photo/Vidéo."
+    "Bonjour ! Touchez le micro et parlez en français, en darja ou en arabe. Je m'occupe de l'agenda, des rappels WhatsApp, des patients, des ordonnances, de la caisse et du Studio."
   );
 
   // Quick prompt chips
@@ -368,7 +377,7 @@ export function mountDentaGestAgent({
         const dataUrl = await readFileAsDataUrl(file);
         runner.adapter.setStudioPhoto(slot, dataUrl);
         label.classList.add("is-loaded");
-        caption.textContent = slot === "before" ? "✓ Avant prête" : "✓ Après prête";
+        caption.textContent = slot === "before" ? "✓ Avant" : "✓ Après";
       } catch (err) {
         appendMessage("assistant", `Erreur photo : ${err.message}`);
       }
@@ -387,10 +396,18 @@ export function mountDentaGestAgent({
   syncOnlineState();
 
   fab.addEventListener("click", () => {
+    if (runner.adapter.canUse && !runner.adapter.canUse()) {
+      runner.adapter.upsell?.();
+      return;
+    }
     panel.classList.toggle("is-open");
+    fab.classList.toggle("is-hidden", panel.classList.contains("is-open"));
     if (panel.classList.contains("is-open")) input.focus();
   });
-  closeBtn.addEventListener("click", () => panel.classList.remove("is-open"));
+  closeBtn.addEventListener("click", () => {
+    panel.classList.remove("is-open");
+    fab.classList.remove("is-hidden");
+  });
 
   async function runAgentTurn({ userText, audioBase64, audioMimeType, audioDurationSec }) {
     if (!baseUrl) {
@@ -439,6 +456,7 @@ export function mountDentaGestAgent({
       const maxSteps = 8;
       for (let step = 0; step < maxSteps; step += 1) {
         const photos = runner.adapter.getStudioPhotos();
+        const thinking = appendStatus(step ? "Je continue…" : "Je réfléchis…");
         const res = await fetch(`${baseUrl}/api/agent/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...(runner.adapter.requestHeaders?.() || {}) },
@@ -455,8 +473,10 @@ export function mountDentaGestAgent({
           }),
         });
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        thinking.remove();
         if (!res.ok) {
+          if (data.code === "premium_required") runner.adapter.upsell?.();
           throw new Error(data.error || `Erreur serveur (${res.status})`);
         }
 
@@ -502,7 +522,8 @@ export function mountDentaGestAgent({
         break;
       }
     } catch (err) {
-      appendMessage("assistant", `Impossible de contacter DentaGest IA : ${err.message}`);
+      messagesEl.querySelectorAll(".dg-msg-status").forEach((n) => n.remove());
+      appendMessage("assistant", err.message || "DentaGest IA est momentanément indisponible.");
     } finally {
       isBusy = false;
       syncOnlineState();
@@ -535,8 +556,8 @@ export function mountDentaGestAgent({
       mediaRecorder.onstop = async () => {
         clearInterval(recordTimer);
         micBtn.classList.remove("is-recording");
-        micBtn.textContent = "🎙";
-        input.placeholder = "Parlez ou écrivez une action…";
+        micBtn.classList.remove("is-recording");
+        input.placeholder = "Demandez ou dictez une action…";
         stream.getTracks().forEach((t) => t.stop());
 
         const finalMime = mediaRecorder.mimeType || mimeType || "audio/webm";
@@ -553,11 +574,11 @@ export function mountDentaGestAgent({
 
       mediaRecorder.start();
       micBtn.classList.add("is-recording");
-      micBtn.textContent = "⏹";
-      input.placeholder = "Écoute en cours… (appuyez sur ⏹ pour envoyer)";
+
+      input.placeholder = "Je vous écoute… touchez le micro pour envoyer";
       recordTimer = setInterval(() => {
         recordSeconds += 1;
-        input.placeholder = `Écoute en cours (${recordSeconds}s)… appuyez sur ⏹`;
+        input.placeholder = `Je vous écoute… ${recordSeconds}s · touchez le micro pour envoyer`;
         // Cap single voice note at 60s to keep uploads fast and cost minimal
         if (recordSeconds >= 60 && mediaRecorder?.state === "recording") {
           mediaRecorder.stop();
@@ -579,8 +600,14 @@ export function mountDentaGestAgent({
   });
 
   return {
-    open: () => panel.classList.add("is-open"),
-    close: () => panel.classList.remove("is-open"),
+    open: () => {
+      panel.classList.add("is-open");
+      fab.classList.add("is-hidden");
+    },
+    close: () => {
+      panel.classList.remove("is-open");
+      fab.classList.remove("is-hidden");
+    },
     send: (text) => runAgentTurn({ userText: text }),
     toggleRecording,
     runner,

@@ -3008,7 +3008,7 @@ function vReel(){
  const rng=(id,l,v,min,max,stp)=>'<label class="f">'+l+'<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stp+'" value="'+v+'"></label>';
  if(RL.view!=='editor'){const cat=RL.cat||'tous',list=RL_TPL.filter(x=>rlInCat(x,cat));
   return '<div class="shead" style="margin:0"><h2>Studio · '+RL_TPL.length+' modèles</h2></div><p style="margin:-8px 0 0;color:var(--muted)">Choisissez un modèle, ajoutez les photos avant/après, et exportez un reel vertical en MP4 avec musique.'+(isPremium()?'':' Les modèles <b>Premium</b> s’essaient librement ; l’export demande l’abonnement Premium.')+'</p>'+
-  '<a class="card attlink" href="#sourire"><span><b>Sourire IA <span class="sr-prem">PREMIUM</span></b><small>Montrez au patient son futur sourire à partir d’une photo</small></span>'+ic('next')+'</a>'+
+  '<button class="card attlink" data-a="ai-open" style="width:100%;text-align:left"><span><b>DentaGest IA <span class="sr-prem">PREMIUM</span></b><small>Dites « recadre mes photos en 9:16 et crée la vidéo » : l’assistant le fait pour vous</small></span>'+ic('next')+'</button>'+
   '<div class="chips" style="margin:4px 0 -2px">'+RL_CATS.map(([k,n])=>'<button data-a="rl-cat" data-k="'+k+'" class="'+(cat===k?'on':'')+'">'+n+' <small>'+RL_TPL.filter(x=>rlInCat(x,k)).length+'</small></button>').join('')+'</div>'+
   (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Ultra réaliste · Nouveau</p><div class="tgrid">'+RL_TPL.filter(x=>x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion</p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg&&!x.mo&&!x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
  const tp=rlTpl(),slot=(k,lab)=>'<div class="slotw"><label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>'+(RL.ph&&RL.ph[k]?'<button class="slot-crop" data-a="rlc-open" data-k="'+k+'">'+ic('crop')+'Recadrer</button>':'')+'</div>';
@@ -3495,7 +3495,7 @@ async function saveFile(filename,make){
 }
 
 /* ---------- Vues ---------- */
-const NAV=[['accueil','Accueil'],['agenda','Agenda'],['reel','Studio'],['patients','Patients'],['ordonnances','Ordonnances'],['modeles','Modèles',1],['medicaments','Médicaments',1],['caisse','Caisse',1],['stats','Statistiques',1],['attente','Salle d’attente',1],['photo','Studio photo',1],['sourire','Sourire IA'],['parametres','Paramètres',1]];
+const NAV=[['accueil','Accueil'],['agenda','Agenda'],['reel','Studio'],['patients','Patients'],['ordonnances','Ordonnances'],['modeles','Modèles',1],['medicaments','Médicaments',1],['caisse','Caisse',1],['stats','Statistiques',1],['attente','Salle d’attente',1],['photo','Studio photo',1],['parametres','Paramètres',1]];
 const route=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'accueil'};
 /* Change de page avec une transition : glisse vers la gauche ou la droite selon l'ordre des onglets */
 let lastRoute=null;const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3510,7 +3510,7 @@ function drawNav(r){const a=NAV.map(n=>'<a href="#'+n[0]+'" class="'+(n[2]?'extr
 function createSheet(){
  const t=(a,ico,l,sub,ex)=>'<button class="item" '+a+'><span class="av" style="border-radius:12px;background:var(--surface2);color:var(--ink)">'+ic(ico)+'</span><span class="grow"><b>'+l+'</b><small>'+sub+'</small></span>'+ic('next')+'</button>';
  sheet('Créer','<button class="promo-one" data-a="rl-open" data-k="'+rlTpl().id+'" style="display:flex;align-items:center;gap:14px;background:#000;color:#fff;border-radius:18px;padding:16px;text-align:left"><span class="playc" style="position:static;margin:0;width:56px;height:56px;flex:none"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span><b style="font:700 18px var(--f-display);display:block">Studio · vidéo avant/après</b><small style="color:#BDBDBD">'+RL_TPL.length+' modèles de reels verticaux</small></span></button>'+
- '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="go" data-h="sourire"','sourire','Sourire IA <span class="sr-prem">PREMIUM</span>','Aperçu du futur sourire du patient')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
+ '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
 }
 const pill=s=>'<span class="pill s-'+s+'">'+esc(STATUTS[s]||s)+'</span>';
 function rdvRow(r,withDate){const p=pat(r.patientId);return '<div class="item"><span class="time num">'+esc(r.heure)+'</span><button class="grow" data-a="rdv-edit" data-id="'+r.id+'" style="text-align:left"><b>'+esc(pname(p))+'</b><small>'+(withDate?fr(r.date)+' · ':'')+esc(r.motif||'')+(r.duree?' · '+r.duree+' min':'')+(r.note?' · '+esc(r.note):'')+'</small></button><button data-a="rdv-cycle" data-id="'+r.id+'" aria-label="Changer le statut">'+pill(r.statut)+'</button></div>'}
@@ -3697,8 +3697,8 @@ function demoClear(){
 const PAY={api:'https://dentagest-paiement.dentagestdz.workers.dev',rip:'00799999004107506043',titulaire:'',whatsapp:'213779950197',prix:{m:2000,y:20000,pm:5000,py:50000},essai:7};
 /* Clé publique de vérification des licences (la clé privée reste uniquement chez vous et sur le serveur) */
 const LIC_PUB={kty:'EC',crv:'P-256',x:'Pl0qnwdo2PmZfBRamaqjwgAqTcRP4Kjkg2vnYYVtx0w',y:'hWfg0GanEeVLa7y87Uy7Kakxggamx6YtGioXk8eIXSE'};
-const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'Sourire IA'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'2 mois offerts'}};
-/* Premium : tout DentaGest + Sourire IA (aperçu du nouveau sourire). La licence porte la date de fin Premium « pe ». */
+const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'DentaGest IA'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'2 mois offerts'}};
+/* Premium : tout DentaGest + DentaGest IA (assistant vocal Gemini). La licence porte la date de fin Premium « pe ». */
 const SR_QUOTA=30,SR_PACK={n:20,prix:700};
 let LIC={status:'trial',daysLeft:PAY.essai},PAYSEL='y',PAYPOLL=0,PAYCARDS=null;
 async function payCards(){if(!PAY.api)return false;if(PAYCARDS!==null)return PAYCARDS;try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/',{cache:'no-store'}),j=await r.json();PAYCARDS=!!j.cards}catch(e){return false}return PAYCARDS}
@@ -3801,8 +3801,8 @@ const GUIDE=[
   fr:{t:'Les chiffres du cabinet',l:'Vos statistiques se calculent toutes seules, sans aucune saisie en plus.',s:['Ouvrez-les avec + puis Statistiques.','Encaissé, facturé, reste à encaisser, nouveaux patients, rendez-vous manqués.','Regardez par mois ou par année.'],b:'Ouvrir les statistiques'},
   ar:{t:'أرقام العيادة',l:'تُحسَب إحصائياتك تلقائيًا، دون أي إدخال إضافي.',s:['افتحها عبر + ثم «Statistiques».','المحصَّل، المفوتَر، المتبقي، المرضى الجدد، المواعيد الضائعة.','اعرضها حسب الشهر أو السنة.'],b:'فتح الإحصائيات'}},
  {ic:'reel',go:'reel',
-  fr:{t:'Studio : vos avant/après en vidéo',l:'Transformez vos cas en vidéos verticales prêtes pour Instagram.',s:['Ouvrez Studio dans la barre du bas et choisissez un modèle.','Ajoutez la photo avant et la photo après, puis vérifiez la sélection des dents.','Exportez la vidéo avec musique : votre nom et votre cabinet apparaissent à la fin.'],tip:'Aussi : Studio photo pour une image avant/après, et Sourire IA (Premium) pour montrer au patient son futur sourire, avec son accord.',b:'Ouvrir le Studio'},
-  ar:{t:'الاستوديو: قبل/بعد بالفيديو',l:'حوّل حالاتك إلى فيديوهات عمودية جاهزة لإنستغرام.',s:['افتح «Studio» من الشريط السفلي واختر نموذجًا.','أضف صورة «قبل» وصورة «بعد»، ثم تحقّق من تحديد الأسنان.','صدِّر الفيديو مع الموسيقى: يظهر اسمك واسم عيادتك في النهاية.'],tip:'أيضًا: «Studio photo» لصورة قبل/بعد، و«Sourire IA» (Premium) لتُري المريض ابتسامته المستقبلية، بموافقته.',b:'فتح الاستوديو'}},
+  fr:{t:'Studio : vos avant/après en vidéo',l:'Transformez vos cas en vidéos verticales prêtes pour Instagram.',s:['Ouvrez Studio dans la barre du bas et choisissez un modèle.','Ajoutez la photo avant et la photo après, puis vérifiez la sélection des dents.','Exportez la vidéo avec musique : votre nom et votre cabinet apparaissent à la fin.'],tip:'Aussi : Studio photo pour une image avant/après, et DentaGest IA (Premium) : dictez, l’assistant recadre vos photos et crée la vidéo.',b:'Ouvrir le Studio'},
+  ar:{t:'الاستوديو: قبل/بعد بالفيديو',l:'حوّل حالاتك إلى فيديوهات عمودية جاهزة لإنستغرام.',s:['افتح «Studio» من الشريط السفلي واختر نموذجًا.','أضف صورة «قبل» وصورة «بعد»، ثم تحقّق من تحديد الأسنان.','صدِّر الفيديو مع الموسيقى: يظهر اسمك واسم عيادتك في النهاية.'],tip:'أيضًا: «Studio photo» لصورة قبل/بعد، و«DentaGest IA» (Premium): أملِ طلبك والمساعد يقصّ الصور وينشئ الفيديو، بموافقته.',b:'فتح الاستوديو'}},
  {ic:'cabinet',go:'parametres',
   fr:{t:'Travailler à plusieurs',l:'Plusieurs dentistes ou une assistante ? Le Cloud du cabinet synchronise tout, chiffré de bout en bout.',s:['Paramètres → Cloud du cabinet : créez l’espace de votre cabinet.','Ajoutez vos confrères et votre assistante : chacun a son identifiant et des accès que vous choisissez.','Chaque dentiste a son agenda et sa caisse ; le titulaire voit tout dans l’onglet Cabinet.'],b:'Ouvrir les paramètres'},
   ar:{t:'العمل ضمن فريق',l:'عدّة أطباء أو مساعدة؟ «Cloud du cabinet» يزامن كل شيء، بتشفير كامل.',s:['«Paramètres» ← «Cloud du cabinet»: أنشئ فضاء عيادتك.','أضف زملاءك ومساعدتك: لكلٍّ معرّفه وصلاحيات تختارها أنت.','لكل طبيب مواعيده وصندوقه، وصاحب العيادة يرى كل شيء في تبويب «Cabinet».'],b:'فتح الإعدادات'}},
@@ -3872,7 +3872,7 @@ const card=PAYCARDS?'<button class="btn pri pay-card" data-a="pay-card">'+ic('ca
   '<li>Envoyez <b>'+fmtDA(price)+'</b> depuis BaridiMob au RIP :<div class="pay-rip">'+(ripOk?'<code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button>':'<code>RIP à compléter</code>')+'</div>'+(PAY.titulaire?'<small>Titulaire : '+esc(PAY.titulaire)+'</small>':'')+'</li>'+
   '<li>Envoyez la capture du reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'<small> numéro à compléter</small>')+'</li>'+
   '<li>Collez le code d’activation reçu :<div class="pay-code"><input type="text" id="pay_code" placeholder="Code d’activation" autocomplete="off"><button class="btn sm pri" data-a="pay-act">Activer</button></div></li></ol></div>';
- const prem='<p class="pay-note" style="margin:10px 2px 12px">'+(p.premium?'<b>Premium</b> : tout DentaGest DZ <b>+ Sourire IA</b>, l’aperçu du nouveau sourire du patient ('+SR_QUOTA+' simulations par mois).':'Passez à <b>Premium</b> pour ajouter <b>Sourire IA</b> : l’aperçu du nouveau sourire du patient.')+(LIC.premium?' Premium actif jusqu’au '+fr(LIC.pe)+'.':'')+'</p>';
+ const prem='<p class="pay-note" style="margin:10px 2px 12px">'+(p.premium?'<b>Premium</b> : tout DentaGest DZ <b>+ DentaGest IA</b>, l’assistant vocal qui gère l’agenda, les rappels WhatsApp, les ordonnances, la caisse et le Studio à votre place.':'Passez à <b>Premium</b> pour ajouter <b>DentaGest IA</b> : parlez, l’assistant fait le travail.')+(LIC.premium?' Premium actif jusqu’au '+fr(LIC.pe)+'.':'')+'</p>';
  sheet('Abonnement DentaGest DZ',head+plans+prem+card+bm+'<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b><button class="btn sm" data-a="pay-copy" data-v="'+dev+'">Copier</button></div>');
  if(PAYPOLL)payWaitUI();
  if(PAYCARDS===null&&PAY.api)payCards().then(ok=>{if(ok&&$('.pay-plans'))payOpen(why)});
@@ -3895,7 +3895,7 @@ async function payActivate(code,auto){
  /* un code Premium est accepté même si l'abonnement standard actuel finit plus tard */
  const cur=S.config.licence?await licVerify(S.config.licence):null;if(cur&&cur.e>o.e&&!((o.pe||'')>(cur.pe||''))){if(!auto)toast('Votre abonnement actuel va déjà plus loin (jusqu’au '+fr(cur.e)+').');return true}
  S.config.licence=code.trim();Store.saveConfig();await licRefresh();closeSheet();render();
- sheet('Merci !','<div class="pay-ok"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><h2>Abonnement activé</h2><p>DentaGest DZ est actif jusqu’au <b>'+fr(o.e)+'</b>.'+(o.pe?'<br>Premium (Sourire IA) jusqu’au <b>'+fr(o.pe)+'</b>.':'')+'</p></div>','<button class="btn pri" data-a="close">Continuer</button>');return true;
+ sheet('Merci !','<div class="pay-ok"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><h2>Abonnement activé</h2><p>DentaGest DZ est actif jusqu’au <b>'+fr(o.e)+'</b>.'+(o.pe?'<br>Premium (DentaGest IA) jusqu’au <b>'+fr(o.pe)+'</b>.':'')+'</p></div>','<button class="btn pri" data-a="close">Continuer</button>');return true;
 }
 
 /* ---------- Actions ---------- */
@@ -5339,6 +5339,7 @@ window.__androidBack=function(){
    (S, Store, modèles d'ordonnance, Caisse, Studio photo). Aucun stockage de démo.
    Le widget ne s'affiche que si /api/agent/health répond (sinon l'app reste inchangée).
    ===================================================================== */
+A['ai-open']=()=>{if(!window.dgAgent)return toast('DentaGest IA a besoin d’une connexion internet');if(!isPremium())return dgAgentAdapter.upsell();dgAgent.open()};
 window.dgAgentAdapter=(function(){
  const MOD={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',studio:'photo',caisse:'caisse'};
  const BACK={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',photo:'studio',reel:'studio',caisse:'caisse'};
@@ -5365,6 +5366,8 @@ window.dgAgentAdapter=(function(){
  const shots={before:null,after:null};
  return {
   get clinicName(){return S.config.cabinet||'votre cabinet dentaire'},
+  canUse(){return isPremium()},
+  upsell(){PAYSEL='pm';payOpen();toast('DentaGest IA fait partie de l’abonnement Premium')},
   workHours:{start:'08:00',end:'18:00',slotMinutes:30},
   requestHeaders(){return S.config.licence?{'X-DG-Licence':S.config.licence}:{}},
   getContext(){return {clinicName:S.config.cabinet||'Cabinet dentaire',workHours:'08:00 à 18:00, créneaux de 30 min',templates:allTemplates().map(t=>({id:t.id,nom:t.nom}))}},
@@ -5400,7 +5403,7 @@ window.dgAgentAdapter=(function(){
    const d={id:newId(),patientId:p.id,date:today(),lignes,conseils:[t&&t.conseils,notes].filter(Boolean).join('\n'),num:nextNum('ordos')};
    Store.save('ordos',d);refresh();
    return {id:d.id,num:d.num,patient_name:pname(p),title:t?t.nom:'Ordonnance personnalisée',date:d.date,items:lignes.map(l=>[l.med,l.poso,l.duree].filter(Boolean).join(' — ')),notes:d.conseils,warnings:allergyHits(p,lignes),switched_for_allergy:id!==(ALIAS[template_key]||template_key)}},
-  openOrdonnance(id){if(!S.ordos.some(o=>o.id===id))return;location.hash='ordonnances';setTimeout(()=>ordoPreview(id),350)},
+  openOrdonnance(id){if(!S.ordos.some(o=>o.id===id))return;window.dgAgent&&dgAgent.close();location.hash='ordonnances';setTimeout(()=>ordoPreview(id),350)},
   recordPayment({patient_name,treatment,amount_paid_dzd,total_price_dzd,method,date}){
    if(locked())return {recorded:false,...LOCK};const o=one(patient_name);if(o.error)return {recorded:false,error:o.error};
    const p=o.p,day=date||today(),amt=Math.max(0,Number(amount_paid_dzd)||0),tot=Number(total_price_dzd)||0,n=norm(treatment||'');
@@ -5426,8 +5429,8 @@ window.dgAgentAdapter=(function(){
 <script type="module">
 (async()=>{try{
  const r=await fetch('/api/agent/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json().catch(()=>null);if(!j||!j.ok)return;
- const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=1';document.head.appendChild(l);
- const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=1');
+ const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=3';document.head.appendChild(l);
+ const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=3');
  window.dgAgent=mountDentaGestAgent({workerBaseUrl:location.origin,clinicName:S.config.cabinet||'Cabinet DentaGest DZ',speakRepliesByDefault:true,adapter:window.dgAgentAdapter});
 }catch(e){console.warn('DentaGest IA',e)}})();
 </script>

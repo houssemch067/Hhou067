@@ -9,8 +9,15 @@ workers_dev = true
 [vars]
 GEMINI_MODEL = "gemini-3.6-flash"
 ALLOWED_ORIGINS = "https://dentagest-dz.dentagestdz.workers.dev"
-# "1" = l'assistant exige une licence DentaGest active (en-tête X-DG-Licence envoyé par l'app)
+# "1" = l'assistant exige une licence DentaGest PREMIUM active (en-tête X-DG-Licence envoyé par l'app)
 REQUIRE_LICENSE = "1"
+# appels Gemini par licence et par mois (~3 appels par action, soit ~300 actions ; coût max ≈ 9 $ ≈ 2 400 DA)
+AI_MONTHLY_QUOTA = "900"
+
+[[d1_databases]]
+binding = "USAGE"
+database_name = "dentagest-ai-usage"
+database_id = "80e02ec9-1f68-494c-8179-023ec42da286"
 
 # ---------- Préversion ----------
 #   npx wrangler dev --env preview                         (local, http://localhost:8787)

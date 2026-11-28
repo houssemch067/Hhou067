@@ -338,6 +338,7 @@ const b64uDec = (s) => {
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return u;
 };
+/* Renvoie la licence décodée si elle est valide ET Premium active (champ « pe »), sinon null. */
 async function licenceOk(code) {
   try {
     const [p, sg] = String(code || "").trim().split(".");
@@ -345,9 +346,10 @@ async function licenceOk(code) {
     const key = await crypto.subtle.importKey("jwk", LIC_PUB, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
     if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64uDec(sg), new TextEncoder().encode(p)))) return false;
     const o = JSON.parse(new TextDecoder().decode(b64uDec(p)));
-    return Boolean(o && /^\d{4}-\d{2}-\d{2}$/.test(o.e) && new Date(o.e + "T23:59:59Z").getTime() > Date.now());
+    const live = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && new Date(d + "T23:59:59Z").getTime() > Date.now();
+    return o && live(o.e) && live(o.pe) ? o : null;
   } catch {
-    return false;
+    return null;
   }
 }
 const MAX_BODY_BYTES = 8 * 1024 * 1024; // note vocale de 60 s + photo compressée
@@ -445,7 +447,7 @@ async function handleChat(request, env, corsHeaders) {
     generationConfig: {
       maxOutputTokens: 2048,
       thinkingConfig: {
-        thinkingLevel: "medium",
+        thinkingLevel: "low", // routage d'outils simple : plus rapide et ~3x moins de jetons de réflexion
       },
     },
   };
@@ -685,8 +687,22 @@ export default {
     if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY_BYTES) {
       return jsonResponse({ error: "Requête trop volumineuse." }, 413, corsHeaders);
     }
-    if (request.method === "POST" && env.REQUIRE_LICENSE === "1" && !(await licenceOk(request.headers.get("X-DG-Licence")))) {
-      return jsonResponse({ error: "L'assistant IA est réservé aux cabinets avec un abonnement actif." }, 402, corsHeaders);
+    if (request.method === "POST" && env.REQUIRE_LICENSE === "1") {
+      const lic = await licenceOk(request.headers.get("X-DG-Licence"));
+      if (!lic) {
+        return jsonResponse({ error: "DentaGest IA fait partie de l'abonnement Premium.", code: "premium_required" }, 402, corsHeaders);
+      }
+      // Quota mensuel par licence (D1 « USAGE ») : chaque appel à Gemini compte pour 1.
+      if (env.USAGE && new URL(request.url).pathname !== "/api/agent/reminders/send") {
+        const quota = Number(env.AI_MONTHLY_QUOTA || 900);
+        const key = `${lic.d || "x"}|${new Date().toISOString().slice(0, 7)}`;
+        const row = await env.USAGE.prepare(
+          "INSERT INTO usage(k,n) VALUES(?1,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n"
+        ).bind(key).first();
+        if (row && row.n > quota) {
+          return jsonResponse({ error: "Quota mensuel de DentaGest IA atteint. Il se renouvelle le 1er du mois.", code: "quota" }, 429, corsHeaders);
+        }
+      }
     }
 
     const ip = request.headers.get("CF-Connecting-IP") || "local";

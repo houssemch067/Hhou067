@@ -14,7 +14,7 @@ Pas dans la version française (`dentagest-fr`).
 - `GEMINI_API_KEY` : **secret Cloudflare uniquement**, jamais dans le dépôt.
 - CORS strict (`ALLOWED_ORIGINS`, motifs `http://localhost:*`), refus 403 des autres origines.
 - Requêtes > 8 Mo refusées.
-- `REQUIRE_LICENSE = "1"` en production : licence DentaGest active exigée (en-tête `X-DG-Licence`, même clé publique que l'app).
+- `REQUIRE_LICENSE = "1"` en production : licence **Premium** active exigée, quota `AI_MONTHLY_QUOTA` (900 appels/mois) compté dans la D1 `dentagest-ai-usage` (en-tête `X-DG-Licence`, même clé publique que l'app).
 - Avis de confidentialité au premier usage (données envoyées à Google Gemini).
 - Aucun HTML construit avec les données (pas de XSS) ; ordonnance ouverte dans le vrai aperçu de l'app.
 
