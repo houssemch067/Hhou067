@@ -469,6 +469,13 @@ async function handleTts(request, env, corsHeaders) {
   return new Response(bytes, { headers: { "Content-Type": part.inlineData.mimeType || "audio/wav", "Cache-Control": "no-store", ...corsHeaders } });
 }
 
+/* incidents (KV « log:<date>:<aléa> », 14 jours) : lus avec l'API Cloudflare pour diagnostiquer */
+async function logIncident(env, info) {
+  if (!env.LICENCES) return;
+  const k = `log:${new Date().toISOString()}:${Math.random().toString(36).slice(2, 7)}`;
+  await env.LICENCES.put(k, JSON.stringify(info).slice(0, 2000), { expirationTtl: 60 * 60 * 24 * 14 });
+}
+
 /**
  * POST /api/agent/chat
  * Supports text, inlineData audio (tap-to-talk), and images in `contents`.
@@ -757,6 +764,15 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
+    // diagnostic : échecs réseau signalés par l'app (sans données patient, sans licence requise, 1,5 Ko max)
+    if (request.method === "POST" && new URL(request.url).pathname === "/api/agent/clientlog") {
+      const txt = (await request.text()).slice(0, 1500);
+      let info = {};
+      try { info = JSON.parse(txt); } catch {}
+      ctx && ctx.waitUntil && ctx.waitUntil(logIncident(env, { ...info, cf: { colo: request.cf?.colo, country: request.cf?.country, asn: request.cf?.asOrganization } }));
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
     const origin = request.headers.get("Origin") || "";
     if (!originAllowed(origin, env)) {
       return jsonResponse({ error: "Origine non autorisée." }, 403, corsHeaders);
@@ -874,6 +890,7 @@ export default {
 
       return jsonResponse({ error: "Route not found." }, 404, corsHeaders);
     } catch (err) {
+      ctx && ctx.waitUntil && ctx.waitUntil(logIncident(env, { stage: "server", path: new URL(request.url).pathname, err: String(err && err.message).slice(0, 300), status: err.status || 500 }));
       return jsonResponse(
         {
           error: err.message || "Internal agent error",

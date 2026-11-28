@@ -483,7 +483,46 @@ export function mountDentaGestAgent({
     fab.classList.remove("is-hidden");
   });
 
+  /* Réseau mobile : délai max 75 s, puis 1 nouvel essai automatique. En cas d'échec, l'incident est signalé
+     au serveur (sans données patient) pour diagnostic. */
+  let retrying = false;
+  const reportFailure = (info) => {
+    try {
+      const body = JSON.stringify({ ...info, online: navigator.onLine, origin: location.origin, standalone: matchMedia("(display-mode: standalone)").matches, ua: navigator.userAgent.slice(0, 160), conn: navigator.connection?.effectiveType || "" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(`${baseUrl}/api/agent/clientlog`, new Blob([body], { type: "application/json" })))) {
+        fetch(`${baseUrl}/api/agent/clientlog`, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+      }
+    } catch {}
+  };
+  async function postWithRetry(url, statusNode, step, opts) {
+    const t0 = Date.now();
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 75000);
+      try {
+        const r = await fetch(url, { ...opts, signal: ctl.signal });
+        clearTimeout(timer);
+        return r;
+      } catch (e) {
+        clearTimeout(timer);
+        reportFailure({ stage: "chat", step, attempt, err: String(e && (e.name + ": " + e.message)).slice(0, 200), ms: Date.now() - t0, size: String(opts.body || "").length });
+        if (attempt === 0) {
+          const label = statusNode?.querySelector("span:last-child");
+          if (label) label.textContent = "Connexion instable, je réessaie…";
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        const err = new Error(navigator.onLine === false
+          ? "Pas de connexion internet. Votre demande n'a pas été envoyée."
+          : "La connexion avec DentaGest IA a été interrompue (réseau). Votre demande n'a pas été perdue.");
+        err.network = true;
+        throw err;
+      }
+    }
+  }
+
   async function runAgentTurn({ userText, audioBase64, audioMimeType, audioDurationSec }) {
+    const turnArgs = { userText, audioBase64, audioMimeType, audioDurationSec };
     if (!baseUrl) {
       appendMessage(
         "assistant",
@@ -502,7 +541,7 @@ export function mountDentaGestAgent({
 
     const userParts = [];
     if (audioBase64) {
-      appendMessage("user", `🎙 Note vocale (${audioDurationSec || 1}s)`);
+      if (!retrying) appendMessage("user", `🎙 Note vocale (${audioDurationSec || 1}s)`);
       userParts.push({
         inlineData: {
           mimeType: (audioMimeType || "audio/webm").split(";")[0],
@@ -513,10 +552,11 @@ export function mountDentaGestAgent({
         text: "Écoute cette commande vocale du praticien et exécute directement les actions demandées dans DentaGest DZ.",
       });
     } else {
-      appendMessage("user", userText);
+      if (!retrying) appendMessage("user", userText);
       userParts.push({ text: userText });
     }
 
+    retrying = false;
     const turnStart = history.length;
     history.push({ role: "user", parts: userParts });
     chipsEl.style.display = "none";
@@ -532,7 +572,7 @@ export function mountDentaGestAgent({
       for (let step = 0; step < maxSteps; step += 1) {
         const photos = runner.adapter.getStudioPhotos();
         const thinking = appendStatus(step ? "Je continue…" : "Je réfléchis…");
-        const res = await fetch(`${baseUrl}/api/agent/chat`, {
+        const res = await postWithRetry(`${baseUrl}/api/agent/chat`, thinking, step, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...(runner.adapter.requestHeaders?.() || {}) },
           body: JSON.stringify({
@@ -604,7 +644,33 @@ export function mountDentaGestAgent({
       }
     } catch (err) {
       messagesEl.querySelectorAll(".dg-msg-status").forEach((n) => n.remove());
-      appendMessage("assistant", err.message || "DentaGest IA est momentanément indisponible.");
+      if (err.network) {
+        history.length = turnStart; // la demande sera renvoyée telle quelle
+        const card = document.createElement("div");
+        card.className = "dg-artifact-card";
+        const p = document.createElement("div");
+        p.textContent = err.message;
+        const row = document.createElement("div");
+        row.className = "dg-artifact-actions";
+        const info = document.createElement("span");
+        info.textContent = "Vérifiez le réseau puis réessayez";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dg-btn-link";
+        btn.textContent = "Réessayer";
+        btn.addEventListener("click", () => {
+          card.remove();
+          // le message de l'utilisateur est déjà affiché : on renvoie sans le dupliquer
+          retrying = true;
+          runAgentTurn(turnArgs);
+        });
+        row.append(info, btn);
+        card.append(p, row);
+        messagesEl.appendChild(card);
+        scrollToBottom();
+      } else {
+        appendMessage("assistant", err.message || "DentaGest IA est momentanément indisponible.");
+      }
     } finally {
       isBusy = false;
       syncOnlineState();
