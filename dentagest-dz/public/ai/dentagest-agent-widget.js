@@ -1,0 +1,588 @@
+/**
+ * DentaGest DZ — Floating Monochrome PWA AI Agent Widget (Tap-to-Talk + Full App Control)
+ * ---------------------------------------------------------------------------------------
+ * Features:
+ *  - Tap-to-talk voice notes (MediaRecorder -> base64 inlineData sent natively to Gemini 3.6 Flash)
+ *  - Optional free spoken replies via browser Web Speech API (French & Arabic auto-detection)
+ *  - Multi-step tool chaining across Accueil, Patients, Agenda, WhatsApp, Ordonnances, Studio & Caisse
+ *  - Preserves exact Gemini 3.x `modelContent` (`thoughtSignature` + `functionCall.id`)
+ */
+
+import { createDentaGestToolRunner } from "./dentagest-agent-tools.js";
+
+const TOOL_LABELS = {
+  navigate_module: "Ouverture du module…",
+  get_daily_summary: "Chargement du résumé du jour…",
+  search_patients: "Recherche patient…",
+  create_or_update_patient: "Mise à jour de la fiche patient…",
+  check_agenda_availability: "Vérification de l'agenda…",
+  book_appointment: "Création du rendez-vous…",
+  cancel_or_reschedule_appointment: "Modification du rendez-vous…",
+  prepare_whatsapp_reminder: "Préparation du rappel WhatsApp…",
+  generate_ordonnance: "Préparation de l'ordonnance…",
+  record_payment: "Enregistrement en Caisse…",
+  get_caisse_summary: "Calcul de la Caisse…",
+  studio_autocrop_photo: "Auto-crop IA du sourire…",
+  studio_create_before_after_video: "Rendu vidéo Avant/Après…",
+};
+
+const QUICK_PROMPTS = [
+  "Résumé de ma journée",
+  "Quels créneaux sont libres demain ?",
+  "Prépare les rappels WhatsApp de demain",
+  "Combien j'ai encaissé aujourd'hui ?",
+  "Crée une vidéo Avant/Après 9:16",
+];
+
+/* Markdown minimal et sûr (gras + puces) : aucun HTML injecté, uniquement des nœuds texte. */
+function renderRich(el, text) {
+  el.textContent = "";
+  String(text || "").split("\n").forEach((line, i) => {
+    if (i) el.appendChild(document.createElement("br"));
+    const l = line.replace(/^\s*[*-]\s+/, "• ").replace(/`/g, "");
+    l.split(/\*\*(.+?)\*\*/g).forEach((part, j) => {
+      if (j % 2) {
+        const b = document.createElement("strong");
+        b.textContent = part;
+        el.appendChild(b);
+      } else if (part) el.appendChild(document.createTextNode(part.replace(/\*/g, "")));
+    });
+  });
+}
+const plain = (t) => String(t || "").replace(/[*`#_]/g, "");
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const str = String(reader.result || "");
+      const idx = str.indexOf(",");
+      resolve(idx >= 0 ? str.slice(idx + 1) : str);
+    };
+    reader.onerror = () => reject(new Error("Encodage audio impossible."));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function pickSupportedAudioMime() {
+  const candidates = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+  ];
+  for (const mime of candidates) {
+    if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(mime)) {
+      return mime;
+    }
+  }
+  return "";
+}
+
+function speakText(text) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const cleaned = String(text || "")
+    .replace(/[*_`#>-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return;
+  const utter = new SpeechSynthesisUtterance(cleaned);
+  // Auto-detect Arabic script vs French/Latin
+  const isArabic = /[\u0600-\u06FF]/.test(cleaned);
+  utter.lang = isArabic ? "ar-DZ" : "fr-FR";
+  utter.rate = 1.04;
+  window.speechSynthesis.speak(utter);
+}
+
+export function mountDentaGestAgent({
+  workerBaseUrl,
+  adapter,
+  clinicName = "Cabinet DentaGest DZ",
+  speakRepliesByDefault = true,
+  container = document.body,
+} = {}) {
+  const runner = createDentaGestToolRunner({ workerBaseUrl, adapter });
+  const baseUrl = String(workerBaseUrl || "").replace(/\/$/, "");
+
+  const history = [];
+  let isBusy = false;
+  let speakReplies = Boolean(speakRepliesByDefault);
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordTimer = null;
+  let recordSeconds = 0;
+
+  // Build DOM
+  const fab = document.createElement("button");
+  fab.type = "button";
+  fab.className = "dg-agent-fab";
+  fab.innerHTML = `<span>✦</span><span>DentaGest IA</span>`;
+
+  const panel = document.createElement("section");
+  panel.className = "dg-agent-panel";
+  panel.setAttribute("aria-label", "Assistant DentaGest IA");
+  panel.innerHTML = `
+    <header class="dg-agent-header">
+      <div class="dg-agent-title">
+        <strong>DentaGest IA</strong>
+        <span>Vocal · Agenda · Ordonnances · Studio · Caisse</span>
+      </div>
+      <div class="dg-header-actions">
+        <button type="button" class="dg-voice-toggle ${speakReplies ? "is-active" : ""}" title="Lecture vocale des réponses">🔊 Voix</button>
+        <button type="button" class="dg-agent-close" aria-label="Fermer">×</button>
+      </div>
+    </header>
+    <div class="dg-agent-offline">Mode hors-ligne détecté — l'IA nécessite une connexion internet.</div>
+    <div class="dg-agent-studio-bar">
+      <label class="dg-studio-upload" data-slot="before">
+        <input type="file" accept="image/*" />
+        <span>+ Photo Avant</span>
+      </label>
+      <label class="dg-studio-upload" data-slot="after">
+        <input type="file" accept="image/*" />
+        <span>+ Photo Après</span>
+      </label>
+    </div>
+    <div class="dg-agent-messages"></div>
+    <div class="dg-quick-chips"></div>
+    <form class="dg-agent-form">
+      <button type="button" class="dg-mic-btn" title="Appuyer pour parler (FR / Darja / AR)" aria-label="Enregistrer un message vocal">🎙</button>
+      <input class="dg-agent-input" type="text" placeholder="Parlez ou écrivez une action…" autocomplete="off" />
+      <button class="dg-agent-send" type="submit">Envoyer</button>
+    </form>
+  `;
+
+  fab.setAttribute("aria-label", "Ouvrir l'assistant DentaGest IA");
+  container.appendChild(fab);
+  container.appendChild(panel);
+
+  const closeBtn = panel.querySelector(".dg-agent-close");
+  const voiceToggleBtn = panel.querySelector(".dg-voice-toggle");
+  const offlineBanner = panel.querySelector(".dg-agent-offline");
+  const messagesEl = panel.querySelector(".dg-agent-messages");
+  const chipsEl = panel.querySelector(".dg-quick-chips");
+  const form = panel.querySelector(".dg-agent-form");
+  const micBtn = panel.querySelector(".dg-mic-btn");
+  const input = panel.querySelector(".dg-agent-input");
+  const sendBtn = panel.querySelector(".dg-agent-send");
+
+  const scrollToBottom = () => {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  const appendMessage = (role, text) => {
+    const div = document.createElement("div");
+    div.className = `dg-msg dg-msg-${role}`;
+    if (role === "assistant") {
+      div.style.whiteSpace = "normal";
+      renderRich(div, text);
+    } else div.textContent = text;
+    messagesEl.appendChild(div);
+    scrollToBottom();
+    return div;
+  };
+
+  const appendStatus = (text) => {
+    const div = document.createElement("div");
+    div.className = "dg-msg-status";
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    scrollToBottom();
+    return div;
+  };
+
+  const renderArtifact = (artifact) => {
+    const card = document.createElement("div");
+    card.className = "dg-artifact-card";
+
+    if (artifact.type === "whatsapp_link") {
+      const p = document.createElement("div");
+      p.style.fontSize = "12.5px";
+      p.textContent = artifact.message;
+      const row = document.createElement("div");
+      row.className = "dg-artifact-actions";
+      const st = document.createElement("span");
+      st.textContent = artifact.sent ? "Envoyé via API" : "Prêt sur WhatsApp";
+      row.appendChild(st);
+      const a = document.createElement("a");
+      a.className = "dg-btn-link";
+      a.href = artifact.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Ouvrir WhatsApp";
+      row.appendChild(a);
+      card.appendChild(p);
+      card.appendChild(row);
+    } else if (artifact.type === "ordonnance") {
+      const o = artifact.ordonnance;
+      const header = document.createElement("strong");
+      header.style.fontSize = "13px";
+      header.textContent = `Ordonnance${o.num ? ` n° ${o.num}` : ""} — ${o.patient_name} (${o.title})`;
+      const ul = document.createElement("ul");
+      ul.className = "dg-ordo-list";
+      (o.items || []).forEach((line) => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+      const row = document.createElement("div");
+      row.className = "dg-artifact-actions";
+      (o.warnings || []).forEach((wTxt) => {
+        const alert = document.createElement("div");
+        alert.className = "dg-alert";
+        alert.textContent = `⚠ ${wTxt}`;
+        card.appendChild(alert);
+      });
+      const st = document.createElement("span");
+      st.textContent = "À valider par le praticien";
+      row.appendChild(st);
+      const printBtn = document.createElement("button");
+      printBtn.type = "button";
+      printBtn.className = "dg-btn-link";
+      printBtn.textContent = "Ouvrir / imprimer";
+      // Ouvre la vraie ordonnance de l'app (en-tête du cabinet, PDF A5/A4) ; pas de HTML construit ici.
+      printBtn.addEventListener("click", () => runner.adapter.openOrdonnance?.(o.id));
+      row.appendChild(printBtn);
+      card.appendChild(header);
+      card.appendChild(ul);
+      card.appendChild(row);
+    } else if (artifact.type === "payment_receipt") {
+      const p = artifact.payment;
+      const info = document.createElement("div");
+      info.style.fontSize = "12.5px";
+      const strong = document.createElement("strong");
+      strong.textContent = "Reçu Caisse";
+      info.append(strong, ` · ${p.patient_name}`, document.createElement("br"), `Acte : ${p.treatment}`, document.createElement("br"),
+        `Encaissé : ${p.amount_paid_dzd} DA${p.method ? ` (${p.method})` : ""}${p.remaining_dzd > 0 ? ` · Reste : ${p.remaining_dzd} DA` : ""}`);
+      card.appendChild(info);
+    } else if (artifact.type === "cropped_image") {
+      const img = document.createElement("img");
+      img.src = artifact.dataUrl;
+      img.alt = `Studio ${artifact.slot}`;
+      const row = document.createElement("div");
+      row.className = "dg-artifact-actions";
+      const note = document.createElement("span");
+      note.textContent = `${artifact.slot === "before" ? "Avant" : "Après"} — ${artifact.note || "Recadré"}`;
+      const dl = document.createElement("a");
+      dl.className = "dg-btn-link";
+      dl.href = artifact.dataUrl;
+      dl.download = `dentagest-studio-${artifact.slot}.jpg`;
+      dl.textContent = "Télécharger";
+      row.appendChild(note);
+      row.appendChild(dl);
+      card.appendChild(img);
+      card.appendChild(row);
+    } else if (artifact.type === "studio_video") {
+      const video = document.createElement("video");
+      video.src = artifact.url;
+      video.controls = true;
+      video.playsInline = true;
+      video.loop = true;
+      const row = document.createElement("div");
+      row.className = "dg-artifact-actions";
+      const info = document.createElement("span");
+      info.textContent = `Vidéo ${artifact.aspectRatio} (${artifact.durationSeconds}s)`;
+      const dl = document.createElement("a");
+      dl.className = "dg-btn-link";
+      dl.href = artifact.url;
+      dl.download = `dentagest-avant-apres.${artifact.extension}`;
+      dl.textContent = "Télécharger";
+      row.appendChild(info);
+      row.appendChild(dl);
+      card.appendChild(video);
+      card.appendChild(row);
+    }
+
+    messagesEl.appendChild(card);
+    scrollToBottom();
+  };
+
+  // Confidentialité : informer avant le premier envoi (données traitées par Google Gemini)
+  const CONSENT_KEY = "dg-ai-consent-v1";
+  const hasConsent = () => {
+    try { return localStorage.getItem(CONSENT_KEY) === "1"; } catch { return false; }
+  };
+  const consentBox = document.createElement("div");
+  consentBox.className = "dg-agent-consent";
+  const consentTxt = document.createElement("p");
+  consentTxt.textContent =
+    "Vos messages, notes vocales, photos Studio et les informations patients nécessaires à l'action demandée sont envoyés au service d'IA Google Gemini pour être traités. Vérifiez toujours les ordonnances, rendez-vous et montants avant de les utiliser.";
+  const consentBtn = document.createElement("button");
+  consentBtn.type = "button";
+  consentBtn.className = "dg-btn-link";
+  consentBtn.textContent = "J'ai compris";
+  consentBtn.addEventListener("click", () => {
+    try { localStorage.setItem(CONSENT_KEY, "1"); } catch {}
+    consentBox.remove();
+  });
+  consentBox.append(consentTxt, consentBtn);
+  if (!hasConsent()) messagesEl.appendChild(consentBox);
+
+  // Welcome message
+  appendMessage(
+    "assistant",
+    "Bonjour ! Appuyez sur 🎙 pour dicter en français, darja ou arabe — je gère l'Agenda, les rappels WhatsApp, les Patients, les Ordonnances, la Caisse et le Studio Photo/Vidéo."
+  );
+
+  // Quick prompt chips
+  QUICK_PROMPTS.forEach((prompt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dg-chip";
+    btn.textContent = prompt;
+    btn.addEventListener("click", () => {
+      input.value = prompt;
+      form.requestSubmit();
+    });
+    chipsEl.appendChild(btn);
+  });
+
+  // Voice reply toggle
+  voiceToggleBtn.addEventListener("click", () => {
+    speakReplies = !speakReplies;
+    voiceToggleBtn.classList.toggle("is-active", speakReplies);
+    if (!speakReplies && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  // Studio photo upload inputs
+  panel.querySelectorAll(".dg-studio-upload").forEach((label) => {
+    const slot = label.dataset.slot;
+    const fileInput = label.querySelector("input");
+    const caption = label.querySelector("span");
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        runner.adapter.setStudioPhoto(slot, dataUrl);
+        label.classList.add("is-loaded");
+        caption.textContent = slot === "before" ? "✓ Avant prête" : "✓ Après prête";
+      } catch (err) {
+        appendMessage("assistant", `Erreur photo : ${err.message}`);
+      }
+    });
+  });
+
+  // Online / offline indicator
+  const syncOnlineState = () => {
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    offlineBanner.classList.toggle("is-visible", offline);
+    sendBtn.disabled = offline || isBusy;
+    micBtn.disabled = offline || isBusy;
+  };
+  window.addEventListener("online", syncOnlineState);
+  window.addEventListener("offline", syncOnlineState);
+  syncOnlineState();
+
+  fab.addEventListener("click", () => {
+    panel.classList.toggle("is-open");
+    if (panel.classList.contains("is-open")) input.focus();
+  });
+  closeBtn.addEventListener("click", () => panel.classList.remove("is-open"));
+
+  async function runAgentTurn({ userText, audioBase64, audioMimeType, audioDurationSec }) {
+    if (!baseUrl) {
+      appendMessage(
+        "assistant",
+        "Configurez `workerBaseUrl` avec l'URL de votre Cloudflare Worker."
+      );
+      return;
+    }
+
+    if (!hasConsent() && consentBox.isConnected) {
+      try { localStorage.setItem(CONSENT_KEY, "1"); } catch {}
+      consentBox.remove();
+    }
+    isBusy = true;
+    sendBtn.disabled = true;
+    micBtn.disabled = true;
+
+    const userParts = [];
+    if (audioBase64) {
+      appendMessage("user", `🎙 Note vocale (${audioDurationSec || 1}s)`);
+      userParts.push({
+        inlineData: {
+          mimeType: (audioMimeType || "audio/webm").split(";")[0],
+          data: audioBase64,
+        },
+      });
+      userParts.push({
+        text: "Écoute cette commande vocale du praticien et exécute directement les actions demandées dans DentaGest DZ.",
+      });
+    } else {
+      appendMessage("user", userText);
+      userParts.push({ text: userText });
+    }
+
+    history.push({ role: "user", parts: userParts });
+    chipsEl.style.display = "none";
+    // Les anciennes notes vocales ne sont plus utiles : on les remplace par un texte court.
+    history.forEach((m, i) => {
+      if (i < history.length - 1 && m.role === "user") {
+        m.parts = m.parts.map((pt) => (pt.inlineData ? { text: "[note vocale précédente]" } : pt));
+      }
+    });
+
+    try {
+      const maxSteps = 8;
+      for (let step = 0; step < maxSteps; step += 1) {
+        const photos = runner.adapter.getStudioPhotos();
+        const res = await fetch(`${baseUrl}/api/agent/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(runner.adapter.requestHeaders?.() || {}) },
+          body: JSON.stringify({
+            contents: history,
+            clinicContext: {
+              clinicName,
+              today: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })(),
+              ...(runner.adapter.getContext?.() || {}),
+              activeModule: runner.adapter.getActiveModule?.() || "accueil",
+              studioHasBefore: Boolean(photos.beforeDataUrl),
+              studioHasAfter: Boolean(photos.afterDataUrl),
+            },
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Erreur serveur (${res.status})`);
+        }
+
+        if (data.modelContent) {
+          history.push(data.modelContent);
+        }
+
+        if (data.type === "tool_calls" && Array.isArray(data.calls) && data.calls.length > 0) {
+          const responseParts = [];
+          for (const call of data.calls) {
+            const statusNode = appendStatus(TOOL_LABELS[call.name] || `Action : ${call.name}…`);
+            try {
+              const output = await runner.executeTool(call.name, call.args, {
+                onArtifact: renderArtifact,
+              });
+              responseParts.push({
+                functionResponse: {
+                  ...(call.id ? { id: call.id } : {}),
+                  name: call.name,
+                  response: { result: output },
+                },
+              });
+            } catch (toolErr) {
+              responseParts.push({
+                functionResponse: {
+                  ...(call.id ? { id: call.id } : {}),
+                  name: call.name,
+                  response: { error: toolErr.message || "Erreur outil local." },
+                },
+              });
+            } finally {
+              statusNode.remove();
+            }
+          }
+
+          history.push({ role: "user", parts: responseParts });
+          continue;
+        }
+
+        const reply = data.text || "Terminé.";
+        appendMessage("assistant", reply);
+        if (speakReplies) speakText(plain(reply));
+        break;
+      }
+    } catch (err) {
+      appendMessage("assistant", `Impossible de contacter DentaGest IA : ${err.message}`);
+    } finally {
+      isBusy = false;
+      syncOnlineState();
+    }
+  }
+
+  // Tap-to-talk recording toggle
+  async function toggleRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      appendMessage("assistant", "Le micro n'est pas disponible sur ce navigateur.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = pickSupportedAudioMime();
+      audioChunks = [];
+      recordSeconds = 0;
+
+      mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        clearInterval(recordTimer);
+        micBtn.classList.remove("is-recording");
+        micBtn.textContent = "🎙";
+        input.placeholder = "Parlez ou écrivez une action…";
+        stream.getTracks().forEach((t) => t.stop());
+
+        const finalMime = mediaRecorder.mimeType || mimeType || "audio/webm";
+        const blob = new Blob(audioChunks, { type: finalMime });
+        if (blob.size < 200) return;
+
+        const audioBase64 = await blobToBase64(blob);
+        await runAgentTurn({
+          audioBase64,
+          audioMimeType: finalMime,
+          audioDurationSec: Math.max(1, recordSeconds),
+        });
+      };
+
+      mediaRecorder.start();
+      micBtn.classList.add("is-recording");
+      micBtn.textContent = "⏹";
+      input.placeholder = "Écoute en cours… (appuyez sur ⏹ pour envoyer)";
+      recordTimer = setInterval(() => {
+        recordSeconds += 1;
+        input.placeholder = `Écoute en cours (${recordSeconds}s)… appuyez sur ⏹`;
+        // Cap single voice note at 60s to keep uploads fast and cost minimal
+        if (recordSeconds >= 60 && mediaRecorder?.state === "recording") {
+          mediaRecorder.stop();
+        }
+      }, 1000);
+    } catch (err) {
+      appendMessage("assistant", `Accès micro refusé : ${err.message}`);
+    }
+  }
+
+  micBtn.addEventListener("click", toggleRecording);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || isBusy) return;
+    input.value = "";
+    runAgentTurn({ userText: text });
+  });
+
+  return {
+    open: () => panel.classList.add("is-open"),
+    close: () => panel.classList.remove("is-open"),
+    send: (text) => runAgentTurn({ userText: text }),
+    toggleRecording,
+    runner,
+  };
+}

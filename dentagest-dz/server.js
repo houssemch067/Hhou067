@@ -384,6 +384,8 @@ __name(api, "api");
 var worker_default = {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    // Assistant DentaGest IA : relayé au Worker dentagest-ai-agent (service binding AGENT, même origine)
+    if (u.pathname.startsWith("/api/agent/") && env.AGENT) return env.AGENT.fetch(req);
     if (u.pathname.startsWith("/api/")) return api(req, env, ctx, u.pathname.replace(/\/+$/, ""));
     if (u.pathname === "/wa/webhook") return webhook(req, env, ctx);
     if (u.pathname === "/suivi") return suivi(env, u);

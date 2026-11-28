@@ -5333,6 +5333,104 @@ window.__androidBack=function(){
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__dgReloaded){window.__dgReloaded=1;location.reload()}})}</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2688e7dea06f42bb8dacfbc1cf781181"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+/* =====================================================================
+   DentaGest IA (assistant Gemini) : adaptateur branché sur les vraies données
+   (S, Store, modèles d'ordonnance, Caisse, Studio photo). Aucun stockage de démo.
+   Le widget ne s'affiche que si /api/agent/health répond (sinon l'app reste inchangée).
+   ===================================================================== */
+window.dgAgentAdapter=(function(){
+ const MOD={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',studio:'photo',caisse:'caisse'};
+ const BACK={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',photo:'studio',reel:'studio',caisse:'caisse'};
+ const ALIAS={post_extraction:'t-extraction',abces_antibiotique:'t-infection',douleur_antalgique:'t-pulpite',parodontie_bain_bouche:'t-gingivite',pediatrique:'t-enfant'};
+ const ALW={penicilline:/penicil|amoxi|augmentin/,ains:/\bains\b|aspirin|ibupro|anti.?inflam/,macrolide:/macrolid|azithro|spiramy|erythro|clarithro/,opioide:/codein|tramadol|opio/,paracetamol:/paracetam|doliprane/,imidazole:/metronid|imidazol|flagyl/,chlorhexidine:/chlorhex/,anesthesique:/anesthe|lidoca|articai/,latex:/latex/};
+ const locked=()=>typeof licLocked==='function'&&licLocked();
+ const LOCK={error:'Lecture seule : l’abonnement est expiré, rien n’a été enregistré.'};
+ const words=s=>norm(s).replace(/[^a-z0-9؀-ۿ ]+/g,' ').split(/\s+/).filter(Boolean);
+ function find(q){
+  const d=String(q||'').replace(/\D/g,''),w=words(q).filter(x=>!/^\d+$/.test(x));
+  return S.patients.filter(p=>{
+   if(d.length>=6&&String(p.tel||'').replace(/\D/g,'').endsWith(d.slice(-8)))return true;
+   if(!w.length)return false;const t=words(p.nom+' '+p.prenom);return w.every(x=>t.some(y=>y.startsWith(x)));
+  });
+ }
+ function one(name){const m=find(name);if(m.length===1)return {p:m[0]};if(!m.length)return {error:'Aucun patient trouvé pour « '+name+' ».'};return {error:'Plusieurs patients correspondent à « '+name+' » : '+m.slice(0,5).map(pname).join(', ')+'. Précisez le nom complet.'}}
+ const info=p=>({id:p.id,name:pname(p),phone:p.tel||'',allergies:(p.allergies||[]).map(k=>ALLERGIES[k]).concat(p.allergiesAutres?[p.allergiesAutres]:[]),
+  medical:(p.medical||[]).map(k=>(typeof MEDCOND!=='undefined'&&MEDCOND[k])||k),last_appointment:(S.rdv.filter(r=>r.patientId===p.id&&r.date<=today()).sort((a,b)=>(b.date+b.heure).localeCompare(a.date+a.heure))[0]||{}).date||null});
+ function allergyKeys(list){const keys=[],other=[];(Array.isArray(list)?list:String(list||'').split(/[,;]/)).map(x=>String(x).trim()).filter(Boolean).forEach(a=>{const n=norm(a),k=Object.keys(ALW).find(k=>ALW[k].test(n));k?keys.push(k):other.push(a)});return {keys,other}}
+ function create(name,phone){const w=String(name||'').trim().split(/\s+/);const p={id:newId(),nom:w[0]||'',prenom:w.slice(1).join(' '),sexe:'',naissance:'',tel:phone||'',adresse:'',medical:[],antecedents:'',allergies:[],allergiesAutres:'',dents:{},cree:today()};Store.save('patients',p);return p}
+ const refresh=()=>{try{render()}catch(e){}};
+ const rdvOut=r=>({id:r.id,time:r.heure,duration_minutes:Number(r.duree)||30,patient_name:pname(pat(r.patientId)),patient_phone:(pat(r.patientId)||{}).tel||'',treatment:r.motif||'',status:r.statut,reminded:!!r.rappel,date:r.date});
+ function findRdv(name,date){const o=one(name);if(o.error)return o;const l=S.rdv.filter(r=>r.patientId===o.p.id&&(date?r.date===date:r.date>=today())).sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure));return l.length?{r:l[0],p:o.p}:{error:'Aucun rendez-vous trouvé pour '+pname(o.p)+(date?' le '+date:' à venir')+'.'}}
+ const shots={before:null,after:null};
+ return {
+  get clinicName(){return S.config.cabinet||'votre cabinet dentaire'},
+  workHours:{start:'08:00',end:'18:00',slotMinutes:30},
+  requestHeaders(){return S.config.licence?{'X-DG-Licence':S.config.licence}:{}},
+  getContext(){return {clinicName:S.config.cabinet||'Cabinet dentaire',workHours:'08:00 à 18:00, créneaux de 30 min',templates:allTemplates().map(t=>({id:t.id,nom:t.nom}))}},
+  getActiveModule(){return BACK[route()]||route()},
+  navigateModule(m){const h=MOD[m]||m;if(!NAV.some(n=>n[0]===h))return {navigated:false,error:'Module inconnu : '+m};closeSheet();location.hash=h;return {navigated:true,module:m}},
+  searchPatients(q){return find(q).slice(0,10).map(info)},
+  upsertPatient({name,phone,allergies,notes}){
+   if(locked())return LOCK;const m=find(name);if(m.length>1)return {saved:false,error:'Plusieurs patients correspondent : '+m.slice(0,5).map(pname).join(', ')};
+   let p=m[0];const isNew=!p;if(isNew)p=create(name,phone);else p={...p};
+   if(phone)p.tel=phone;const a=allergyKeys(allergies);if(a.keys.length)p.allergies=[...new Set([...(p.allergies||[]),...a.keys])];
+   if(a.other.length)p.allergiesAutres=[p.allergiesAutres,...a.other].filter(Boolean).join(', ');if(notes)p.antecedents=[p.antecedents,notes].filter(Boolean).join('\n');
+   Store.save('patients',p);refresh();return {saved:true,created:isNew,patient:info(p)}},
+  getAppointmentsByDate(date){return S.rdv.filter(r=>r.date===date).sort((a,b)=>String(a.heure).localeCompare(String(b.heure))).map(rdvOut)},
+  saveAppointment({patient_name,patient_phone,date,time,duration_minutes,treatment,notes}){
+   if(locked())return LOCK;const m=find(patient_name);if(m.length>1)return {error:'Plusieurs patients correspondent : '+m.slice(0,5).map(pname).join(', ')+'. Précisez le nom complet.'};
+   let p=m[0],created=false;if(!p){p=create(patient_name,patient_phone);created=true}else if(patient_phone&&!p.tel){p={...p,tel:patient_phone};Store.save('patients',p)}
+   const r={id:newId(),patientId:p.id,date,heure:time,motif:treatment||'Consultation',duree:Number(duration_minutes)||30,statut:'prevu',note:notes||'',rappel:false};
+   Store.save('rdv',r);ui.day=date;ui.week=null;refresh();return {...rdvOut(r),new_patient_created:created}},
+  updateAppointmentStatus({action,patient_name,current_date,new_date,new_time}){
+   if(locked())return LOCK;const f=findRdv(patient_name,current_date);if(f.error)return {updated:false,error:f.error};
+   if(action==='cancel'){Store.del('rdv',f.r.id);refresh();return {updated:true,action:'cancel',appointment:rdvOut(f.r)}}
+   const r={...f.r,date:new_date||f.r.date,heure:new_time||f.r.heure,rappel:false};
+   const clash=S.rdv.find(x=>x.id!==r.id&&x.date===r.date&&x.heure===r.heure);if(clash)return {updated:false,error:'Créneau déjà pris par '+pname(pat(clash.patientId))+' à '+r.heure+'.'};
+   Store.save('rdv',r);ui.day=r.date;refresh();return {updated:true,action:'reschedule',appointment:rdvOut(r)}},
+  findPhone(name){const m=find(name);return m.length===1?m[0].tel||'':''},
+  markReminder({patient_name,date}){const f=findRdv(patient_name,date);if(f.r&&!locked()){f.r.rappel=true;Store.save('rdv',f.r);refresh()}},
+  saveOrdonnance({patient_name,template_key,custom_items,notes}){
+   if(locked())return {created:false,...LOCK};const o=one(patient_name);if(o.error)return {created:false,error:o.error};const p=o.p,T=allTemplates();
+   let id=ALIAS[template_key]||template_key;if(id==='t-infection'&&(p.allergies||[]).includes('penicilline'))id='t-infection-pen';
+   const t=T.find(x=>x.id===id);if(!t&&template_key!=='custom')return {created:false,error:'Modèle inconnu : '+template_key,available:T.map(x=>x.id)};
+   const lignes=(t?clone(t.lignes):[]).concat((custom_items||[]).map(s=>({med:String(s),poso:'',duree:''})));
+   if(!lignes.length)return {created:false,error:'Ordonnance vide : précisez les médicaments.'};
+   const d={id:newId(),patientId:p.id,date:today(),lignes,conseils:[t&&t.conseils,notes].filter(Boolean).join('\n'),num:nextNum('ordos')};
+   Store.save('ordos',d);refresh();
+   return {id:d.id,num:d.num,patient_name:pname(p),title:t?t.nom:'Ordonnance personnalisée',date:d.date,items:lignes.map(l=>[l.med,l.poso,l.duree].filter(Boolean).join(' — ')),notes:d.conseils,warnings:allergyHits(p,lignes),switched_for_allergy:id!==(ALIAS[template_key]||template_key)}},
+  openOrdonnance(id){if(!S.ordos.some(o=>o.id===id))return;location.hash='ordonnances';setTimeout(()=>ordoPreview(id),350)},
+  recordPayment({patient_name,treatment,amount_paid_dzd,total_price_dzd,method,date}){
+   if(locked())return {recorded:false,...LOCK};const o=one(patient_name);if(o.error)return {recorded:false,error:o.error};
+   const p=o.p,day=date||today(),amt=Math.max(0,Number(amount_paid_dzd)||0),tot=Number(total_price_dzd)||0,n=norm(treatment||'');
+   const open=S.paiements.filter(x=>x.patientId===p.id&&(Number(x.montant)||0)>(Number(x.verse)||0)&&(!n||norm(x.acte).includes(n)||n.includes(norm(x.acte)))).sort((a,b)=>b.date.localeCompare(a.date))[0];
+   let x;if(open&&!(tot&&tot!==Number(open.montant))){x={...open};setVerse(x,(Number(x.verse)||0)+amt,day)}
+   else{const total=Math.max(tot,amt);x={id:newId(),patientId:p.id,acte:treatment||'Soins',date:day,montant:total,verse:0,versements:[],num:nextNum('paiements')};setVerse(x,amt,day)}
+   if(x.verse>x.montant)return {recorded:false,error:'Le versement dépasse le reste à payer ('+(x.montant-(Number(open&&open.verse)||0))+' DA).'};
+   Store.save('paiements',x);refresh();
+   return {patient_name:pname(p),treatment:x.acte,amount_paid_dzd:amt,total_price_dzd:Number(x.montant),remaining_dzd:Number(x.montant)-Number(x.verse),method:method||'',receipt_num:x.num,added_to_existing_act:!!open&&x.id===open.id}},
+  getCaisseSummary(date){
+   const d=date||today(),day=[];S.paiements.forEach(x=>vers(x).filter(v=>v.date===d).forEach(v=>day.push({patient_name:pname(pat(x.patientId)),treatment:x.acte,amount_dzd:Number(v.montant)||0})));
+   const unpaid=S.paiements.reduce((s,x)=>s+Math.max(0,(Number(x.montant)||0)-(Number(x.verse)||0)),0);
+   return {date:d,day_total_dzd:encaisse(d,d),payments_count:day.length,payments:day.slice(0,20),month_total_dzd:encMois(d.slice(0,7)),unpaid_total_dzd:unpaid}},
+  getStudioPhotos(){
+   const g=k=>{const c=PH[k],s=shots[k];if(s&&(s.c===c||s.c==='pending'))return s.u;if(!c)return null;const u=c.toDataURL('image/jpeg',0.92);shots[k]={c,u};return u};
+   return {beforeDataUrl:g('before'),afterDataUrl:g('after')}},
+  setStudioPhoto(k,u){
+   if(k!=='before'&&k!=='after')return;shots[k]={c:'pending',u};const i=new Image();
+   i.onload=()=>{const c=phPrep(i),K=k==='before'?'B':'A';PH[k]=c;PH['f'+K]=phFocus(c);delete PH.adj[K];delete PH.adj[K+'z'];shots[k]={c,u};if(route()==='photo')refresh()};i.src=u}
+ };
+})();
+</script>
+<script type="module">
+(async()=>{try{
+ const r=await fetch('/api/agent/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json().catch(()=>null);if(!j||!j.ok)return;
+ const l=document.createElement('link');l.rel='stylesheet';l.href='/ai/dentagest-agent-widget.css?v=1';document.head.appendChild(l);
+ const {mountDentaGestAgent}=await import('/ai/dentagest-agent-widget.js?v=1');
+ window.dgAgent=mountDentaGestAgent({workerBaseUrl:location.origin,clinicName:S.config.cabinet||'Cabinet DentaGest DZ',speakRepliesByDefault:true,adapter:window.dgAgentAdapter});
+}catch(e){console.warn('DentaGest IA',e)}})();
+</script>
 </body>
 </html>
 
