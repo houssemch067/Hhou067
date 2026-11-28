@@ -5340,11 +5340,50 @@ function androidSave(name,data){
  r.onload=()=>{try{window.AndroidBridge.saveFile(name,blob.type||type,String(r.result).split(',')[1])}catch(e){toast('Enregistrement impossible')}};
  r.onerror=()=>toast('Enregistrement impossible');r.readAsDataURL(blob);
 }
+/* =====================================================================
+   Bouton « retour » comme une application (Android, iPhone, navigateur, appli installée) :
+   1) ferme d'abord ce qui est ouvert (assistant IA, fiche/feuille, dossier patient, éditeur vidéo),
+   2) sinon revient à l'onglet précédent, 3) ne quitte l'appli que depuis le premier écran.
+   Chaque élément ouvert ajoute une entrée d'historique ; les entrées devenues inutiles
+   (élément fermé avec ×) sont sautées automatiquement.
+   ===================================================================== */
+const BK=(()=>{
+ const agentOpen=()=>!!document.querySelector('.dg-agent-panel.is-open');
+ const modalOpen=()=>{const m=document.getElementById('modal');return !!(m&&m.innerHTML.trim())};
+ /* ce qui est ouvert, du plus haut au plus bas */
+ const top=()=>agentOpen()?'agent':modalOpen()?'modal':(route()==='patients'&&ui.patient)?'pat:'+ui.patient:(typeof RL!=='undefined'&&route()==='reel'&&RL.view==='editor')?'rl':'';
+ function closeTop(k){
+  if(k==='agent'){window.dgAgent&&dgAgent.close();return}
+  if(k==='modal'){if(typeof LG!=='undefined'&&LG&&LG.back==='studio'&&document.getElementById('lg_cv')&&typeof OS!=='undefined'&&OS){osDraw();return}closeSheet();return}
+  if(k.startsWith('pat:')){ui.patient=null;render();return}
+  if(k==='rl'){A['rl-back']();return}
+ }
+ let cur='',lastHash=location.hash,fromPop=false;
+ const depth=()=>(history.state&&history.state.dgd)||0;
+ try{history.replaceState({...(history.state||{}),dgd:depth()},'')}catch(e){}
+ /* quelque chose vient de s'ouvrir : nouvelle entrée d'historique */
+ function sync(){const k=top();if(k&&k!==cur){try{history.pushState({dgd:depth()+1,dgk:k},'')}catch(e){}}cur=k}
+ window.addEventListener('hashchange',()=>{if(!fromPop){try{history.replaceState({dgd:depth()+1},'')}catch(e){}}fromPop=false;lastHash=location.hash;setTimeout(sync,0)});
+ window.addEventListener('popstate',()=>{
+  /* un changement d'onglet déclenche aussi popstate (entrée neuve, sans état) : ce n'est pas un retour */
+  if(!(history.state&&'dgd' in history.state))return;
+  fromPop=location.hash!==lastHash;
+  const k=top();
+  if(k){closeTop(k);cur=top();return}
+  if(location.hash===lastHash&&depth()>0){cur='';history.back()} /* entrée d'un élément déjà fermé : on la saute */
+ });
+ document.addEventListener('click',()=>setTimeout(sync,0),true);
+ new MutationObserver(()=>setTimeout(sync,0)).observe(document.getElementById('modal'),{childList:true});
+ const watchAgent=()=>{const p=document.querySelector('.dg-agent-panel');if(!p)return setTimeout(watchAgent,1000);new MutationObserver(()=>setTimeout(sync,0)).observe(p,{attributes:true,attributeFilter:['class']})};watchAgent();
+ return {top,closeTop,depth};
+})();
+/* appli Android : appelé par le bouton retour natif ; false = quitter l'appli */
+let BK_T=0;
 window.__androidBack=function(){
  try{
-  const m=document.getElementById('modal');
-  if(m&&m.innerHTML.trim()){if(typeof LG!=='undefined'&&LG&&LG.back==='studio'&&document.getElementById('lg_cv')&&typeof OS!=='undefined'&&OS){osDraw();return true}closeSheet();return true}
-  if(typeof RL!=='undefined'&&RL.view==='editor'&&route()==='reel'){A['rl-back']();return true}
+  const now=Date.now();if(now-BK_T<400)return true;BK_T=now; /* appuis rapprochés : un seul retour à la fois */
+  const k=BK.top();if(k){if(history.state&&history.state.dgk)history.back();else BK.closeTop(k);return true} /* popstate fermera l'élément du dessus */
+  if(BK.depth()>0){history.back();return true}
   if(route()!=='accueil'){location.hash='#accueil';return true}
  }catch(e){}
  return false;
