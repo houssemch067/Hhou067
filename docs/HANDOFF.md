@@ -346,3 +346,10 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
 - Compteurs dans le KV `LICENCES` (partagé) : `ia:`, `iac:`, `iax:`. Packs crédités depuis /admin du Worker `dentagest-paiement`.
 - Source du Worker de paiement maintenant dans `dentagest-paiement/` (+ copie de la version en ligne pour retour arrière).
 - Mise en ligne (avec accord) : 1) `python3 dentagest-paiement/deploy.py` 2) agent `dentagest-ai-agent` (wrangler deploy + secret) 3) binding AGENT dans `dentagest-dz/deploy.py` puis déploiement de l'app.
+
+### EN PRODUCTION depuis le 28 nov. 2026 (accord du propriétaire)
+- Workers déployés : `dentagest-ai-agent` (sans workers.dev, joignable seulement via l'app), `dentagest-paiement` (prix + packs + panneau coût), `dentagest-dz` (binding AGENT).
+- Voix : Gemini TTS `gemini-3.8-flash-tts`, voix « Sulafat » (variables GEMINI_TTS_MODEL / GEMINI_TTS_VOICE), repli voix du navigateur. ≈ 1,5 DA par réponse lue, ne consomme pas d'action (plafond 2 lectures par action).
+- `sw.js` et `/ai/*` sont servis par server.js (modules texte) : le proxy de la session bloque l'upload d'assets Cloudflare. Voir WORKER_FILES dans `dentagest-dz/deploy.py`.
+- Les requêtes /api/agent/* de même origine (y compris un domaine personnalisé) passent : server.js retire l'en-tête Origin.
+- À faire : le propriétaire régénère la clé Gemini puis `python3 ai-agent/deploy_production.py --key-file ...` ; lire « DA par action » dans /admin après 2-3 semaines.

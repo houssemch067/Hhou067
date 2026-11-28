@@ -2,6 +2,19 @@
 import APP from "./app-index.html";
 import GUIDE from "./installer-android.html";
 import LANDING from "./decouvrir.html";
+import SW_JS from "./sw.txt";
+import AI_WIDGET from "./ai-widget.txt";
+import AI_TOOLS from "./ai-tools.txt";
+import AI_ENGINE from "./ai-engine.txt";
+import AI_CSS from "./ai-css.txt";
+/* fichiers servis par le Worker (et non par les assets) : service worker + assistant DentaGest IA */
+var FILES = {
+  "/sw.js": [SW_JS, "application/javascript"],
+  "/ai/dentagest-agent-widget.js": [AI_WIDGET, "application/javascript"],
+  "/ai/dentagest-agent-tools.js": [AI_TOOLS, "application/javascript"],
+  "/ai/dentagest-studio-engine.js": [AI_ENGINE, "application/javascript"],
+  "/ai/dentagest-agent-widget.css": [AI_CSS, "text/css"]
+};
 var __name = (f) => f;
 var WA_ROUTES = {};
 var WaError = class extends Error {};
@@ -385,11 +398,20 @@ var worker_default = {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     // Assistant DentaGest IA : relayé au Worker dentagest-ai-agent (service binding AGENT, même origine)
-    if (u.pathname.startsWith("/api/agent/") && env.AGENT) return env.AGENT.fetch(req);
+    if (u.pathname.startsWith("/api/agent/") && env.AGENT) {
+      // même origine (workers.dev ou domaine personnalisé) : on retire Origin, l'agent l'accepte alors comme appel interne.
+      // Une autre origine reste transmise et donc refusée par l'agent.
+      const h = new Headers(req.headers);
+      if (h.get("Origin") === u.origin) h.delete("Origin");
+      return env.AGENT.fetch(new Request(req, { headers: h }));
+    }
     if (u.pathname.startsWith("/api/")) return api(req, env, ctx, u.pathname.replace(/\/+$/, ""));
     if (u.pathname === "/wa/webhook") return webhook(req, env, ctx);
     if (u.pathname === "/suivi") return suivi(env, u);
     if (u.pathname.startsWith("/downloads/")) return Response.redirect(u.origin + "/installer-android", 302);
+    const file = FILES[u.pathname];
+    if (file && (req.method === "GET" || req.method === "HEAD"))
+      return new Response(req.method === "HEAD" ? null : file[0], { headers: { "content-type": file[1] + "; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
     const html = PAGES[u.pathname];
     if (html && (req.method === "GET" || req.method === "HEAD"))
       return new Response(req.method === "HEAD" ? null : html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });

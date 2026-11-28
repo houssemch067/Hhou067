@@ -9,7 +9,7 @@ What it uploads (one new Worker version):
 Static files in public/ (fonts, icons, vendor/jspdf, demo photos, sw.js, manifest) are registered
 through an assets upload session; Cloudflare only asks for files it does not already have.
 
-Bindings kept: ASSETS (static files), DB (D1 `dentagest-prod`), and the PEPPER secret (keep_bindings).
+Bindings kept: ASSETS (static files), DB (D1 `dentagest-prod`), AGENT (service dentagest-ai-agent), and the secrets (keep_bindings).
 Authentication: the Cloudflare API calls are authenticated by the session's proxy (no token here).
 
 Usage:
@@ -24,6 +24,9 @@ D1_ID = "45d65d60-25b3-48d1-a3bf-a57ead7b1f62"   # dentagest-prod
 API = "https://api.cloudflare.com/client/v4/accounts/%s/workers/scripts/%s" % (ACC, SCRIPT)
 LIVE = "https://dentagest-dz.dentagestdz.workers.dev"
 HERE = os.path.dirname(os.path.abspath(__file__))
+# public/ files embedded as text modules in server.js (see FILES there) : published name -> module name
+WORKER_FILES = {"/sw.js": "sw.txt", "/ai/dentagest-agent-widget.js": "ai-widget.txt", "/ai/dentagest-agent-tools.js": "ai-tools.txt",
+                "/ai/dentagest-studio-engine.js": "ai-engine.txt", "/ai/dentagest-agent-widget.css": "ai-css.txt"}
 PUBLIC = os.path.join(HERE, "public")
 
 
@@ -50,6 +53,8 @@ def deploy():
         for f in fs:
             p = os.path.join(d, f)
             rel = "/" + os.path.relpath(p, PUBLIC).replace(os.sep, "/")
+            if rel in WORKER_FILES:  # servis par server.js (modules texte), pas par les assets
+                continue
             data = open(p, "rb").read()
             b64 = base64.b64encode(data).decode()
             h = hashlib.sha256((b64 + os.path.splitext(f)[1].lstrip(".")).encode()).hexdigest()[:32]
@@ -85,17 +90,20 @@ def deploy():
 
     # 2) new Worker version
     meta = {"main_module": "server.js", "compatibility_date": "2025-06-01",
-            "bindings": [{"type": "assets", "name": "ASSETS"}, {"type": "d1", "name": "DB", "id": D1_ID}],
+            "bindings": [{"type": "assets", "name": "ASSETS"}, {"type": "d1", "name": "DB", "id": D1_ID},
+                         # DentaGest IA : /api/agent/* relayé au Worker dentagest-ai-agent (même origine)
+                         {"type": "service", "name": "AGENT", "service": "dentagest-ai-agent", "environment": "production"}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
-                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*"]}}}
+                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*"]}}}
     fd, metaf = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps(meta).encode()); os.close(fd)
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,
               "-F", "server.js=@%s;type=application/javascript+module" % os.path.join(HERE, "server.js"),
               "-F", "app-index.html=@%s;filename=app-index.html;type=text/plain" % os.path.join(HERE, "index.html"),
               "-F", "installer-android.html=@%s;filename=installer-android.html;type=text/plain" % os.path.join(HERE, "installer-android.html"),
-              "-F", "decouvrir.html=@%s;filename=decouvrir.html;type=text/plain" % os.path.join(HERE, "decouvrir.html")])
+              "-F", "decouvrir.html=@%s;filename=decouvrir.html;type=text/plain" % os.path.join(HERE, "decouvrir.html")]
+             + sum([["-F", "%s=@%s;filename=%s;type=text/plain" % (m, os.path.join(PUBLIC, *k.strip("/").split("/")), m)] for k, m in WORKER_FILES.items()], []))
     os.remove(metaf)
     print("deploy:", r.get("success"), r.get("errors"))
     if not r.get("success"):

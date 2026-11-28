@@ -22,7 +22,13 @@ const NOINDEX = { "x-robots-tag": "noindex, nofollow" };
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.pathname.startsWith("/api/agent/")) return env.AGENT.fetch(req);
+    if (u.pathname.startsWith("/api/agent/") && true) {
+      // même origine (workers.dev ou domaine personnalisé) : on retire Origin, l'agent l'accepte alors comme appel interne.
+      // Une autre origine reste transmise et donc refusée par l'agent.
+      const h = new Headers(req.headers);
+      if (h.get("Origin") === u.origin) h.delete("Origin");
+      return env.AGENT.fetch(new Request(req, { headers: h }));
+    }
     if (u.pathname.startsWith("/api/"))
       return new Response(JSON.stringify({ error: "Préversion : serveur cloud désactivé." }), { status: 503, headers: { "content-type": "application/json", ...NOINDEX } });
     if (u.pathname === "/" || u.pathname === "/index.html")

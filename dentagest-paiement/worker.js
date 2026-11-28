@@ -228,9 +228,9 @@ async function adminHistory(env, json2) {
 /* Coût réel de DentaGest IA (compteurs « iau: » écrits par dentagest-ai-agent). Tarifs en $ par million de jetons,
    modifiables sans redéployer via les variables AI_PRICE_IN / AI_PRICE_AUDIO / AI_PRICE_CACHED / AI_PRICE_OUT / USD_DZD. */
 async function aiCost(env, month) {
-  const P = { i: Number(env.AI_PRICE_IN || 1.5), au: Number(env.AI_PRICE_AUDIO || 3), c: Number(env.AI_PRICE_CACHED || 0.15), o: Number(env.AI_PRICE_OUT || 7.5) };
+  const P = { i: Number(env.AI_PRICE_IN || 1.5), au: Number(env.AI_PRICE_AUDIO || 3), c: Number(env.AI_PRICE_CACHED || 0.15), o: Number(env.AI_PRICE_OUT || 7.5), ao: Number(env.AI_PRICE_AUDIO_OUT || 20) };
   const rate = Number(env.USD_DZD || 270);
-  const da = (u) => Math.round(((u.i || 0) * P.i + (u.au || 0) * P.au + (u.c || 0) * P.c + (u.o || 0) * P.o) / 1e6 * rate);
+  const da = (u) => Math.round(((u.i || 0) * P.i + (u.au || 0) * P.au + (u.c || 0) * P.c + (u.o || 0) * P.o + (u.ao || 0) * P.ao) / 1e6 * rate);
   const tot = JSON.parse(await env.LICENCES.get("iau:" + month) || "{}");
   const keys = (await env.LICENCES.list({ prefix: "iau:DG-" })).keys.filter((k) => k.name.endsWith(":" + month));
   const per = [];

@@ -3,11 +3,13 @@
 name = "dentagest-ai-agent"
 main = "worker/index.js"
 compatibility_date = "2026-11-01"
-workers_dev = true
+workers_dev = false   # joignable uniquement via l'app (service binding AGENT)
 
 # ---------- Production (NE PAS déployer avant l'accord du propriétaire) ----------
 [vars]
 GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
+GEMINI_TTS_VOICE = "Sulafat"
 ALLOWED_ORIGINS = "https://dentagest-dz.dentagestdz.workers.dev"
 # "1" = l'assistant exige une licence DentaGest PREMIUM active (en-tête X-DG-Licence envoyé par l'app)
 REQUIRE_LICENSE = "1"

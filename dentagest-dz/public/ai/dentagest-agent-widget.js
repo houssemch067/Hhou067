@@ -100,7 +100,11 @@ function speakText(text) {
   // Auto-detect Arabic script vs French/Latin
   const isArabic = /[\u0600-\u06FF]/.test(cleaned);
   utter.lang = isArabic ? "ar-DZ" : "fr-FR";
-  utter.rate = 1.04;
+  // secours uniquement : la meilleure voix du système (voix « Natural » / Google si présentes)
+  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith(isArabic ? "ar" : "fr"));
+  const best = voices.find((v) => /natural|neural|online/i.test(v.name)) || voices.find((v) => /google/i.test(v.name)) || voices[0];
+  if (best) utter.voice = best;
+  utter.rate = 1;
   window.speechSynthesis.speak(utter);
 }
 
@@ -179,6 +183,46 @@ export function mountDentaGestAgent({
   const micBtn = panel.querySelector(".dg-mic-btn");
   const input = panel.querySelector(".dg-agent-input");
   const sendBtn = panel.querySelector(".dg-agent-send");
+
+  /* Voix naturelle : Gemini TTS via /api/agent/tts ; repli sur la voix du navigateur si indisponible.
+     Un seul élément <audio>, « débloqué » au premier geste (iPhone / Android bloquent la lecture différée sinon). */
+  const voiceEl = new Audio();
+  voiceEl.preload = "auto";
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  let audioUnlocked = false, speakSeq = 0, lastVoiceUrl = null;
+  const unlockAudio = () => {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try { voiceEl.src = SILENT; voiceEl.play().catch(() => {}); } catch {}
+  };
+  const stopSpeaking = () => {
+    speakSeq += 1;
+    try { voiceEl.pause(); } catch {}
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    panel.classList.remove("is-speaking");
+  };
+  voiceEl.addEventListener("play", () => { if (voiceEl.src !== SILENT) panel.classList.add("is-speaking"); });
+  ["pause", "ended", "error"].forEach((ev) => voiceEl.addEventListener(ev, () => panel.classList.remove("is-speaking")));
+  async function speak(text) {
+    stopSpeaking();
+    const my = speakSeq;
+    try {
+      const r = await fetch(`${baseUrl}/api/agent/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(runner.adapter.requestHeaders?.() || {}) },
+        body: JSON.stringify({ text }),
+      });
+      if (!r.ok) throw new Error("tts");
+      const blob = await r.blob();
+      if (my !== speakSeq || !speakReplies) return;
+      if (lastVoiceUrl) URL.revokeObjectURL(lastVoiceUrl);
+      lastVoiceUrl = URL.createObjectURL(blob);
+      voiceEl.src = lastVoiceUrl;
+      await voiceEl.play();
+    } catch {
+      if (my === speakSeq && speakReplies) speakText(text);
+    }
+  }
   const subEl = panel.querySelector(".dg-sub");
 
   // Actions restantes (quota mensuel + packs), affichées sous le titre
@@ -389,9 +433,8 @@ export function mountDentaGestAgent({
   voiceToggleBtn.addEventListener("click", () => {
     speakReplies = !speakReplies;
     voiceToggleBtn.classList.toggle("is-active", speakReplies);
-    if (!speakReplies && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    if (!speakReplies) stopSpeaking();
+    else unlockAudio();
   });
 
   // Studio photo upload inputs
@@ -435,6 +478,7 @@ export function mountDentaGestAgent({
     if (panel.classList.contains("is-open")) input.focus();
   });
   closeBtn.addEventListener("click", () => {
+    stopSpeaking();
     panel.classList.remove("is-open");
     fab.classList.remove("is-hidden");
   });
@@ -555,7 +599,7 @@ export function mountDentaGestAgent({
 
         const reply = data.text || "Terminé.";
         appendMessage("assistant", reply);
-        if (speakReplies) speakText(plain(reply));
+        if (speakReplies) speak(plain(reply));
         break;
       }
     } catch (err) {
@@ -627,10 +671,15 @@ export function mountDentaGestAgent({
     }
   }
 
-  micBtn.addEventListener("click", toggleRecording);
+  micBtn.addEventListener("click", () => {
+    unlockAudio();
+    stopSpeaking();
+    toggleRecording();
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    unlockAudio();
     const text = input.value.trim();
     if (!text || isBusy) return;
     input.value = "";

@@ -191,3 +191,6 @@
 }
 .dg-sub { font-style: normal; }
 .dg-sub.is-low { color: #d4380d; font-weight: 600; }
+/* l'orbe « respire » pendant que l'assistante parle */
+.dg-agent-panel.is-speaking .dg-orb { animation: dg-speak 1s ease-in-out infinite; }
+@keyframes dg-speak { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(92, 108, 255, 0.18), 0 6px 16px -4px rgba(92, 108, 255, 0.55); } }

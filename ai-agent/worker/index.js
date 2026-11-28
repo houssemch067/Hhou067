@@ -39,7 +39,8 @@ RÈGLES DE FIABILITÉ :
 - N'invente jamais de numéro de téléphone, de montant ou d'heure non mentionnés : demande la précision manquante en une phrase courte.
 - Pour une ordonnance, choisis toujours un modèle de la liste du contexte ; si l'outil signale une allergie ou une interaction, préviens le praticien et propose le modèle adapté (ex. allergie aux pénicillines).
 - Avant de supprimer ou déplacer un rendez-vous, assure-toi du bon patient et de la bonne date.
-- Ne répète pas inutilement les données médicales du patient dans tes réponses.`;
+- Ne répète pas inutilement les données médicales du patient dans tes réponses.
+- Tes réponses sont lues à voix haute : commence par une phrase courte et naturelle qui donne l'essentiel, puis les détails éventuels en liste brève.`;
 
 const TOOL_DECLARATIONS = [
   {
@@ -416,7 +417,7 @@ async function callGemini(env, payload, modelOverride) {
    i = entrée texte/image non mise en cache, au = entrée audio, c = entrée en cache, o = sortie + réflexion,
    n = appels, a = actions. Le coût en DA est calculé dans /admin (Worker dentagest-paiement). */
 async function recordUsage(env, device, list, isNewAction) {
-  const add = { i: 0, au: 0, c: 0, o: 0, n: 0, a: isNewAction ? 1 : 0 };
+  const add = { i: 0, au: 0, c: 0, o: 0, ao: 0, n: 0, a: isNewAction ? 1 : 0 };
   for (const u of list) {
     if (!u) continue;
     const audio = (u.promptTokensDetails || []).filter((d) => d.modality === "AUDIO").reduce((t, d) => t + (d.tokenCount || 0), 0);
@@ -424,7 +425,9 @@ async function recordUsage(env, device, list, isNewAction) {
     add.au += audio;
     add.c += cached;
     add.i += Math.max(0, (u.promptTokenCount || 0) - cached - audio);
-    add.o += (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
+    const audioOut = (u.candidatesTokensDetails || []).filter((d) => d.modality === "AUDIO").reduce((t, d) => t + (d.tokenCount || 0), 0);
+    add.ao += audioOut;
+    add.o += Math.max(0, (u.candidatesTokenCount || 0) - audioOut) + (u.thoughtsTokenCount || 0);
     add.n += 1;
   }
   if (!add.n && !add.a) return;
@@ -434,6 +437,34 @@ async function recordUsage(env, device, list, isNewAction) {
     for (const k of Object.keys(add)) cur[k] = (cur[k] || 0) + add[k];
     await env.LICENCES.put(key, JSON.stringify(cur), key.split(":").length > 2 ? { expirationTtl: 60 * 60 * 24 * 400 } : undefined);
   }
+}
+
+/* POST /api/agent/tts : voix naturelle (Gemini TTS) pour lire les réponses. Renvoie un audio/wav. */
+async function handleTts(request, env, corsHeaders) {
+  const body = await request.json().catch(() => ({}));
+  let text = String(body.text || "").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+  if (!text) return jsonResponse({ error: "Texte vide." }, 400, corsHeaders);
+  if (text.length > 600) {
+    const cut = text.slice(0, 600);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    text = end > 200 ? cut.slice(0, end + 1) : cut;
+  }
+  const data = await callGemini(
+    env,
+    {
+      contents: [{ parts: [{ text: "Lis ce texte d'une voix chaleureuse, naturelle et posée, comme une assistante de cabinet dentaire algérienne, sans lire les symboles : " + text }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.GEMINI_TTS_VOICE || "Sulafat" } } },
+      },
+    },
+    env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts"
+  );
+  const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+  if (!part) return jsonResponse({ error: "Voix indisponible." }, 502, corsHeaders);
+  const bin = atob(part.inlineData.data), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Response(bytes, { headers: { "Content-Type": part.inlineData.mimeType || "audio/wav", "Cache-Control": "no-store", ...corsHeaders } });
 }
 
 /**
@@ -744,7 +775,13 @@ export default {
         if (path === "/api/agent/quota") {
           return jsonResponse(publicQuota(await quotaState(env, lic.d)), 200, corsHeaders);
         }
-        if (path !== "/api/agent/reminders/send") {
+        if (path === "/api/agent/tts") {
+          // la voix ne consomme pas d'action ; plafond séparé : 2 lectures par action disponible
+          const q = await quotaState(env, lic.d), k = `iat:${lic.d}:${monthKey()}`, n = Number((await env.LICENCES.get(k)) || 0);
+          if (n >= 2 * (q.quota + q.extra)) return jsonResponse({ error: "Limite de lecture vocale atteinte ce mois." }, 429, corsHeaders);
+          await env.LICENCES.put(k, String(n + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+          usageDevice = lic.d;
+        } else if (path !== "/api/agent/reminders/send") {
           const q = await quotaState(env, lic.d);
           const body = path === "/api/agent/chat" ? await request.clone().json().catch(() => ({})) : {};
           const last = Array.isArray(body.contents) ? body.contents[body.contents.length - 1] : null;
@@ -812,6 +849,14 @@ export default {
           done();
           return r;
         }
+        if (request.method === "POST" && url.pathname === "/api/agent/tts") {
+          const r = await handleTts(request, env, corsHeaders);
+          done();
+          return r;
+        }
+      }
+      if (request.method === "POST" && url.pathname === "/api/agent/tts") {
+        return await handleTts(request, env, corsHeaders);
       }
       if (request.method === "POST" && url.pathname === "/api/agent/chat") {
         return await handleChat(request, env, corsHeaders);
