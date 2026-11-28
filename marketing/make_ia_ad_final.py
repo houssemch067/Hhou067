@@ -9,7 +9,7 @@ DEMO, C1, C2, C3, C4, OUT = sys.argv[1:7]
 TL = json.load(open(os.path.splitext(DEMO)[0] + ".timeline.json"))
 GFX = os.path.join(os.path.dirname(DEMO), "gfx")
 TMP = os.path.join(os.path.dirname(OUT), "final_build"); os.makedirs(TMP, exist_ok=True)
-FPS, XF = 30, 0.25
+FPS, XF = 30, 0.2
 
 
 def run(a):
@@ -26,7 +26,7 @@ NORM = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=
 AUD = "aresample=48000,aformat=channel_layouts=stereo"
 
 
-def part(name, src, a=None, b=None, sub=None):
+def part(name, src, a=None, b=None, sub=None, hold=0.0):
     """découpe/normalise un morceau (1080x1920, 30 i/s, stéréo 48 kHz) ; sous-titre PNG optionnel."""
     out = os.path.join(TMP, name + ".mp4")
     args = []
@@ -38,26 +38,28 @@ def part(name, src, a=None, b=None, sub=None):
     has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip())
     if not has_audio:
         args += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
-    fc = "[0:v]%s[v0]" % NORM
+    # hold : la dernière image est prolongée (et le son complété de silence) pour que la fin de phrase
+    # ne soit pas mangée par le fondu suivant
+    fc = "[0:v]%s%s[v0]" % (NORM, ",tpad=stop_mode=clone:stop_duration=%.2f" % hold if hold else "")
     if sub:
         args += ["-loop", "1", "-framerate", str(FPS), "-i", os.path.join(GFX, sub + ".png")]
         si = 2 if not has_audio else 1
         fc += ";[%d:v]format=rgba,fade=t=in:st=0.3:d=0.2:alpha=1[s];[v0][s]overlay=0:0:shortest=1[v]" % si
     else:
         fc += ";[v0]copy[v]"
-    fc += ";[%s]%s,loudnorm=I=-14:TP=-1.5[a]" % ("0:a" if has_audio else "1:a", AUD)
+    fc += ";[%s]%s%s,loudnorm=I=-14:TP=-1.5[a]" % ("0:a" if has_audio else "1:a", AUD, ",apad=pad_dur=%.2f" % hold if hold else "")
     run(args + ["-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-c:a", "aac", "-b:a", "192k", out])
     return out
 
 
 parts = [
-    part("p1_hook", C1),
+    part("p1_hook", C1, hold=0.35),
     part("p2_cold", DEMO, 0, TL["SHIFT"]),
-    part("p3_cmd", C2, sub="s1"),
+    part("p3_cmd", C2, 0, 6.3, sub="s1"),  # la phrase finit à 5,3 s ; on garde son sourire puis on coupe
     part("p4_demo_phones", DEMO, TL["after_voice_android"] - 0.2, TL["pc"]),
-    part("p5_to_pc", C3),
+    part("p5_to_pc", C3, hold=0.35),
     part("p6_pc", DEMO, TL["pc"], TL["end"]),
-    part("p7_cta", C4),
+    part("p7_cta", C4, hold=0.35),
     part("p8_end", DEMO, TL["end"] + 0.3, TL["total"]),
 ]
 # chaîne de fondus vidéo + audio
