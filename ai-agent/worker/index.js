@@ -452,10 +452,12 @@ async function handleTts(request, env, corsHeaders) {
   const data = await callGemini(
     env,
     {
-      contents: [{ parts: [{ text: "Lis ce texte d'une voix chaleureuse, naturelle et posée, comme une assistante de cabinet dentaire algérienne, sans lire les symboles : " + text }] }],
+      // texte seul : toute consigne de ton (même courte, même en anglais) est LUE à voix haute par le modèle TTS ;
+      // le ton vient du choix de la voix.
+      contents: [{ parts: [{ text }] }],
       generationConfig: {
         responseModalities: ["AUDIO"],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.GEMINI_TTS_VOICE || "Sulafat" } } },
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: ["Sulafat", "Kore", "Aoede", "Leda", "Achernar", "Charon"].includes(body.voice) ? body.voice : env.GEMINI_TTS_VOICE || "Sulafat" } } },
       },
     },
     env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts"
