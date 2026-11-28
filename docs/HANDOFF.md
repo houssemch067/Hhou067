@@ -330,3 +330,10 @@ To publish: upload to Higgsfield, then `createScheduledPost` or `updateScheduled
   - creative: the update Reel with a LEARN_MORE button to /decouvrir?src=ad
   - Meta can't fetch images from the Higgsfield CloudFront host (`create_ad` image_url fails), and the Windsor upload host is blocked by the proxy, so ads use IG posts as creative.
 - **Trial data:** the `LICENCES` KV of `dentagest-paiement` has `trial:<device>` = start date. There were 22 trials by 24 Nov, 12 of them on 21 Nov. Sales are `sale:*`; the only one is the owner's own device.
+
+## DentaGest IA (assistant Gemini), état au 28 nov. 2026
+- **DZ uniquement** (pas dans dentagest-fr, à la demande du propriétaire). Détails : `ai-agent/README.md`.
+- Préversion en ligne : https://dentagest-dz-preview.dentagestdz.workers.dev (Workers `dentagest-dz-preview` + `dentagest-ai-agent-preview`, secret GEMINI_API_KEY posé). Testée : RDV, rappel WhatsApp darja, ordonnance (alerte allergie), Caisse, recadrage 9:16, vidéo avant/après, annulation.
+- **Production NON déployée.** À faire après accord : déployer `dentagest-ai-agent` (REQUIRE_LICENSE=1) puis ajouter le binding `AGENT` dans `deploy.py` et déployer l'app.
+- Le propriétaire doit **régénérer la clé Gemini** (elle a été collée dans le chat).
+- Nouveau domaine : inconnu (le QR passe par scanned.page, bloqué ici) ; à demander au propriétaire.
