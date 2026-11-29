@@ -13,7 +13,14 @@
     "instagram",
     "facebook"
    ],
-   "status": "todo"
+   "status": "done",
+   "result": {
+    "instagram_media_id": "17970521841228914",
+    "instagram_first_comment_id": "17941239150125486",
+    "facebook_post_id": "1434772993054182_122110801965550829",
+    "facebook_video_id": "1129761979677460",
+    "published_at": "2026-11-29T10:07+01:00"
+   }
   },
   {
    "date": "2026-11-29",
