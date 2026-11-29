@@ -12,5 +12,6 @@
 - Remise pour le dentiste sur son 1er abonnement : −10 % Standard, −5 % Premium, jamais sur les packs IA (`CR_DISC`).
 - Commission (`CR_COMM`) : Standard 400 / 1 100 / 4 000 DA (mois / 3 mois / an), Premium 1 200 / 3 000 / 10 000 DA ; Premium annuel versé 5 000 à la vente + 5 000 après 90 jours.
 - KV : `cr:CODE` (nom, contact), `crby:<appareil>` (code utilisé), `crn:CODE` (essais), `crs:CODE:<date>:<appareil>` (ventes), `crdone:<appareil>`, `crpay:CODE:<date>` (versements).
+- Versement au choix du créateur : chaque semaine ou chaque mois (champ `freq` : « s » / « m », choisi à la création du code).
 - /admin → section « Créateurs » : créer un code, voir dû / versé / à venir, « Marquer … versé », copier le lien dentistes et le lien privé du créateur (`/createur?c=CODE&k=…`).
 - Paiement BaridiMob : /admin affiche le « montant attendu » (remise comprise) quand on choisit l’appareil et l’offre ; la commission est enregistrée à la génération du code.

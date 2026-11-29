@@ -42,7 +42,7 @@ const html=`<style>${css}</style><div class="glow"></div><div class="glow2"></di
 <div class="steps">
  <div class="st"><i>1</i><b>Votre code + votre lien</b><p>Ex. NOUR · dentagestdz.com/decouvrir?ref=NOUR</p></div>
  <div class="st"><i>2</i><b>Le dentiste économise</b><p><b style="display:inline;font:inherit;color:#F2D9A2;margin:0">−10 %</b> sur Standard, <b style="display:inline;font:inherit;color:#F2D9A2;margin:0">−5 %</b> sur Premium (1er abonnement)</p></div>
- <div class="st"><i>3</i><b>Vous êtes payé</b><p>Une commission fixe sur son 1er abonnement, versée chaque mois</p></div>
+ <div class="st"><i>3</i><b>Vous êtes payé</b><p>Une commission fixe sur son 1er abonnement, versée chaque semaine ou chaque mois</p></div>
 </div>
 <div class="tbl">
  <div class="col"><h3>Standard <small>votre commission</small></h3>
@@ -54,7 +54,7 @@ const html=`<style>${css}</style><div class="glow"></div><div class="glow2"></di
 <div class="ex">Exemple : <b>3 Standard annuels + 2 Premium annuels</b> = 12 000 + 20 000 = <b>32 000 DA</b></div>
 <div class="trust">
  <div class="tr"><b>📊 Votre page privée</b>Essais, ventes, gains et versements, en direct.</div>
- <div class="tr"><b>💸 Versement mensuel</b>Par BaridiMob / CCP, sur ce que vous avez gagné.</div>
+ <div class="tr"><b>💸 Hebdo ou mensuel</b>Comme vous préférez, par BaridiMob / CCP. <span style="font-family:C;font-weight:700" dir="rtl">كيما تحب</span></div>
  <div class="tr"><b>🤝 Transparent</b>Partenariat déclaré (#collaboration). Packs IA et renouvellements non comptés.</div>
 </div>
 <div class="foot"><div>dentagestdz.com<small>Instagram @dentagest_dz</small></div><div class="wa">WhatsApp 0779 95 01 97</div></div>
