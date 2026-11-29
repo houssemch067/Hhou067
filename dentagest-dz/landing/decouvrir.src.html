@@ -408,13 +408,13 @@ footer{border-top:1px solid var(--line);padding:28px 0 110px;color:var(--dim);fo
  <div class="plans">
   <div class="plan" data-r>
    <h3>Standard</h3><p class="for">Tout le cabinet, sans l’assistant IA.</p>
-   <div class="rows"><div><span>Par mois</span><b>2 000 DA</b></div><div><span>Par an <em>2 mois offerts</em></span><b>20 000 DA</b></div></div>
+   <div class="rows"><div><span>Par mois</span><b>2 000 DA</b></div><div><span>3 mois <em>−10 %</em></span><b>5 400 DA</b></div><div><span>Par an <em>2 mois offerts</em></span><b>20 000 DA</b></div></div>
    <ul><li>Agenda, salle d’attente, rappels WhatsApp</li><li>Dossiers, schéma dentaire, alertes</li><li>18 modèles d’ordonnance, certificats</li><li>Caisse, devis, reçus, statistiques</li><li>Cabinet à plusieurs, hors connexion</li><li>11 modèles vidéo avant/après</li></ul>
   </div>
   <div class="plan p" data-r="2">
    <span class="tg">✨ DentaGest IA</span>
    <h3>Premium</h3><p class="for">Tout Standard + l’assistant qui fait le travail.</p>
-   <div class="rows"><div><span>Par mois</span><b>6 000 DA</b></div><div><span>3 mois <em>−11 %</em></span><b>16 000 DA</b></div><div><span>Par an <em>−24 %</em></span><b>55 000 DA</b></div></div>
+   <div class="rows"><div><span>Par mois</span><b>7 000 DA</b></div><div><span>3 mois <em>−10 %</em></span><b>19 000 DA</b></div><div><span>Par an <em>2 mois offerts</em></span><b>70 000 DA</b></div></div>
    <ul><li>Tout ce qu’il y a dans Standard</li><li>DentaGest IA : 500 actions par mois</li><li>Les 142 modèles vidéo avant/après</li><li>Avant/après en image (Studio photo)</li><li>Besoin de plus ? +100 actions 1 200 DA, +300 actions 3 000 DA</li></ul>
   </div>
  </div>
@@ -455,6 +455,11 @@ footer{border-top:1px solid var(--line);padding:28px 0 110px;color:var(--dim);fo
 <script>
 (function(){
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,SAVE=navigator.connection&&navigator.connection.saveData;
+/* code créateur : ?ref=CODE est gardé pour l'application (même adresse) et ajouté aux boutons d'essai */
+var REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase();
+if(/^[A-Z][A-Z0-9]{2,15}$/.test(REF)){try{localStorage.setItem('dg_ref',REF)}catch(e){}
+ document.querySelectorAll('a[href^="/?src="]').forEach(function(a){a.href=a.getAttribute('href')+'&ref='+REF});
+ var n=document.createElement('p');n.className='note';n.style.cssText='color:#F2D9A2;opacity:1;animation:none';n.textContent='🎁 Code '+REF+' : réduction sur votre 1er abonnement (−10 % Standard, −5 % Premium).';var h=document.querySelector('.hero .note');if(h)h.after(n)}
 /* vidéo de fond du hero (400 Ko, muette) — pas chargée si économie de données ou mouvement réduit */
 if(!RM&&!SAVE){var bg=document.getElementById('herobg'),v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.poster='{{IMG:poster}}';v.src='{{HERO}}';
  v.addEventListener('playing',function(){bg.replaceChildren(v)},{once:true});v.play&&v.play().catch(function(){});}

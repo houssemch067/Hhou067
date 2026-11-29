@@ -192,6 +192,7 @@ async function adminIssue(req, env, h) {
   if (!DEV.test(dev)) return json2({ error: "Code appareil invalide (format DG-XXXX-XXXX)" }, 400);
   if (!P) return json2({ error: "Offre inconnue" }, 400);
   const today = /* @__PURE__ */ new Date(), cleanNote = String(note || "").slice(0, 120);
+  const crc = P.aiPack || P.pack ? null : await crOf(env, dev), amount = crPrice(P, plan, crc);
   let out;
   if (P.aiPack) {
     const extra = await addAiPack(env, dev, P.aiPack);
@@ -204,10 +205,11 @@ async function adminIssue(req, env, h) {
     await env.LICENCES.put("lic:" + dev, code);
     await env.LICENCES.put("end:" + dev, payload.e, { metadata: { e: payload.e } });
     if (payload.pe) await env.LICENCES.put("endp:" + dev, payload.pe, { metadata: { e: payload.pe } });
-    out = { kind: "licence", device: dev, plan, label: P.label, amount: P.amount, code, e: payload.e, pe: payload.pe || null };
+    out = { kind: "licence", device: dev, plan, label: P.label, amount, code, e: payload.e, pe: payload.pe || null };
+    if (crc) out.creator = await crReward(env, dev, plan, amount);
   }
   await env.LICENCES.put("sale:" + today.toISOString() + ":" + dev, "1", {
-    metadata: { d: dev, p: plan, a: P.amount, e: out.e || "", pe: out.pe || "", x: out.extra || 0, n: cleanNote, t: iso2(today) }
+    metadata: { d: dev, p: plan, a: amount, e: out.e || "", pe: out.pe || "", x: out.extra || 0, n: cleanNote + (crc ? (cleanNote ? " · " : "") + "Code " + crc : ""), t: iso2(today) }
   });
   return json2(out);
 }
@@ -278,13 +280,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <p class="m" style="margin:12px 0 6px">Offre pay\xE9e</p>
 <div class="plans" id="plans">
 <button data-p="m"><span>Standard mensuel</span><b>2 000 DA</b></button>
+<button data-p="s3"><span>Standard 3 mois</span><b>5 400 DA</b></button>
 <button data-p="y"><span>Standard annuel</span><b>20 000 DA</b></button>
-<button data-p="pm"><i>PREMIUM</i><span>Premium mensuel</span><b>6 000 DA</b></button>
-<button data-p="p3"><i>PREMIUM</i><span>Premium 3 mois</span><b>16 000 DA</b></button>
-<button data-p="py"><i>PREMIUM</i><span>Premium annuel</span><b>55 000 DA</b></button>
+<button data-p="pm"><i>PREMIUM</i><span>Premium mensuel</span><b>7 000 DA</b></button>
+<button data-p="p3"><i>PREMIUM</i><span>Premium 3 mois</span><b>19 000 DA</b></button>
+<button data-p="py"><i>PREMIUM</i><span>Premium annuel</span><b>70 000 DA</b></button>
 <button data-p="ia100"><i>DENTAGEST IA</i><span>Pack +100 actions</span><b>1 200 DA</b></button>
 <button data-p="ia300"><i>DENTAGEST IA</i><span>Pack +300 actions</span><b>3 000 DA</b></button>
 </div>
+<p class="m" id="quote" style="margin-top:10px" hidden></p>
 <label style="margin-top:12px">Note (facultatif : cabinet, r\xE9f\xE9rence du re\xE7u)<input id="note" maxlength="120" autocomplete="off"></label>
 <div class="row" style="margin-top:12px"><button id="issue" disabled>G\xE9n\xE9rer</button></div><p class="err" id="ierr" hidden></p></section>
 
@@ -295,21 +299,37 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 
 <section class="c" id="aic" hidden><div class="k"><h2>DentaGest IA \u2014 co\xFBt r\xE9el ce mois</h2></div><p class="m" id="aisum"></p><table><tbody id="airows"></tbody></table></section>
 
+<section class="c" id="crs" hidden><div class="k"><h2>Cr\xE9ateurs (codes promo)</h2></div>
+<p class="m">Remise dentiste : \u221210 % Standard, \u22125 % Premium (1er abonnement, pas les packs). Commission : 400 / 1 100 / 4 000 DA (Standard mois / 3 mois / an), 1 200 / 3 000 / 10 000 DA (Premium ; annuel en 5 000 + 5 000 apr\xE8s 90 jours).</p>
+<div class="row" style="margin:10px 0"><input id="crcode" placeholder="CODE (ex. NOUR)" maxlength="16" style="flex:1;min-width:120px;text-transform:uppercase"><input id="crname" placeholder="Nom du cr\xE9ateur" maxlength="60" style="flex:2;min-width:160px"><input id="crcontact" placeholder="WhatsApp / RIP pour le versement" maxlength="120" style="flex:3;min-width:200px"><button id="crsave">Cr\xE9er</button></div><p class="err" id="crerr" hidden></p>
+<table><tbody id="crrows"></tbody></table></section>
+
 <section class="c" id="hist" hidden><div class="k"><h2>Ventes manuelles</h2><span><small id="mlabel"></small> <b id="mtotal"></b></span></div>
 <table><tbody id="rows"></tbody></table></section>
 </main><script>
 const $=s=>document.querySelector(s),api=p=>location.origin+p,fmt=n=>Number(n).toLocaleString('fr-FR').replace(/\\u202f|\\u00a0/g,' ')+' DA';
-const NAMES={m:'Standard mensuel',y:'Standard annuel',pm:'Premium mensuel',p3:'Premium 3 mois',py:'Premium annuel',pk20:'Pack +20 aper\xE7us',ia100:'Pack +100 actions IA',ia300:'Pack +300 actions IA'};
+const NAMES={m:'Standard mensuel',s3:'Standard 3 mois',y:'Standard annuel',pm:'Premium mensuel',p3:'Premium 3 mois',py:'Premium annuel',pk20:'Pack +20 aper\xE7us',ia100:'Pack +100 actions IA',ia300:'Pack +300 actions IA'};
 const frd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 let KEY='',PLAN='';try{KEY=sessionStorage.getItem('dgk')||''}catch(e){}
 async function call(p,body){const r=await fetch(api(p),{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(r.status===403){logout();throw new Error('Mot de passe refus\xE9')}if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j}
-function logout(){KEY='';try{sessionStorage.removeItem('dgk')}catch(e){}$('#login').hidden=false;$('#form').hidden=$('#hist').hidden=$('#res').hidden=$('#aic').hidden=true}
-async function enter(){const e=$('#lerr');e.hidden=true;try{await history();try{sessionStorage.setItem('dgk',KEY)}catch(x){}$('#login').hidden=true;$('#form').hidden=$('#hist').hidden=false;$('#dev').focus()}catch(err){e.textContent=err.message;e.hidden=false}}
+function logout(){KEY='';try{sessionStorage.removeItem('dgk')}catch(e){}$('#login').hidden=false;$('#form').hidden=$('#hist').hidden=$('#res').hidden=$('#aic').hidden=$('#crs').hidden=true}
+async function enter(){const e=$('#lerr');e.hidden=true;try{await history();try{sessionStorage.setItem('dgk',KEY)}catch(x){}$('#login').hidden=true;$('#form').hidden=$('#hist').hidden=$('#crs').hidden=false;crs();$('#dev').focus()}catch(err){e.textContent=err.message;e.hidden=false}}
 async function history(){const j=await call('/admin/api/history');
  if(j.ai){const a=j.ai;$('#aic').hidden=false;$('#aisum').textContent=a.actions+' actions \xB7 '+a.calls+' appels Gemini \xB7 '+a.cabinets+' cabinet(s) \xB7 co\xFBt \u2248 '+fmt(a.costDA)+(a.perActionDA!=null?' \xB7 '+a.perActionDA+' DA par action':'')+' (1 $ = '+a.rate+' DA)';
   $('#airows').innerHTML=a.top.map(t=>'<tr><td>'+t.d+'</td><td>'+t.a+' actions<br><small>'+t.n+' appels</small></td><td class="n">'+fmt(t.da)+'</td></tr>').join('')}$('#mlabel').textContent='Ce mois ('+j.month.slice(5)+'/'+j.month.slice(0,4)+') :';$('#mtotal').textContent=fmt(j.monthTotal);
  $('#rows').innerHTML=j.sales.map(s=>'<tr><td>'+frd(s.at.slice(0,10))+'<br><small>'+s.d+'</small></td><td>'+(NAMES[s.p]||s.p)+(s.n?'<br><small>'+s.n.replace(/[<>&]/g,'')+'</small>':'')+'</td><td class="n">'+fmt(s.a)+'<br><small>'+(s.x?'+'+s.x+(/^ia/.test(s.p)?' actions':' aper\xE7us'):'\u2192 '+frd(s.pe||s.e))+'</small></td></tr>').join('')||'<tr><td><small>Aucune vente manuelle pour l\u2019instant.</small></td></tr>'}
-function canIssue(){$('#issue').disabled=!(/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test($('#dev').value.trim().toUpperCase())&&PLAN)}
+function canIssue(){const ok=/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test($('#dev').value.trim().toUpperCase())&&PLAN;$('#issue').disabled=!ok;const q=$('#quote');if(!ok){q.hidden=true;return}
+ call('/admin/api/cr-quote',{device:$('#dev').value.trim(),plan:PLAN}).then(j=>{q.hidden=false;q.innerHTML=j.code?'Code cr\xE9ateur <b>'+j.code+'</b> : montant attendu <b>'+fmt(j.amount)+'</b> (au lieu de '+fmt(j.base)+'). La commission est enregistr\xE9e \xE0 la g\xE9n\xE9ration.':'Montant attendu : <b>'+fmt(j.amount)+'</b>'}).catch(()=>{q.hidden=true})}
+const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+async function crs(){const j=await call('/admin/api/cr-list');
+ $('#crrows').innerHTML=j.creators.map(c=>{const priv=location.origin+'/createur?c='+c.code+'&k='+c.token,pub='https://dentagestdz.com/decouvrir?ref='+c.code;
+  return '<tr><td><b>'+c.code+'</b>'+(c.off?' <small>(d\xE9sactiv\xE9)</small>':'')+'<br><small>'+esc2(c.name)+(c.contact?' \xB7 '+esc2(c.contact):'')+'</small><br><small>'+c.trials+' essai(s) \xB7 '+c.sales.length+' vente(s)</small></td><td class="n">d\xFB <b>'+fmt(c.owed)+'</b><br><small>gagn\xE9 '+fmt(c.due)+' \xB7 vers\xE9 '+fmt(c.paid)+(c.later?' \xB7 \xE0 venir '+fmt(c.later):'')+'</small><br>'
+   +(c.owed>0?'<button class="sec" data-pay="'+c.code+'" data-a="'+c.owed+'" style="padding:6px 10px;margin-top:4px">Marquer '+fmt(c.owed)+' vers\xE9</button> ':'')
+   +'<button class="sec" data-copy="'+pub+'" style="padding:6px 10px;margin-top:4px">Lien dentistes</button> <button class="sec" data-copy="'+priv+'" style="padding:6px 10px;margin-top:4px">Lien priv\xE9 cr\xE9ateur</button></td></tr>'}).join('')||'<tr><td><small>Aucun cr\xE9ateur pour l\u2019instant.</small></td></tr>'}
+$('#crsave').onclick=async()=>{const e=$('#crerr');e.hidden=true;try{await call('/admin/api/cr-save',{code:$('#crcode').value.trim(),name:$('#crname').value.trim(),contact:$('#crcontact').value.trim()});$('#crcode').value=$('#crname').value=$('#crcontact').value='';crs()}catch(err){e.textContent=err.message;e.hidden=false}};
+$('#crrows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);const t=b.textContent;b.textContent='Copi\xE9 \u2713';setTimeout(()=>b.textContent=t,1500)}catch(x){prompt('Copier :',b.dataset.copy)}return}
+ if(b.dataset.pay&&confirm('Confirmer le versement de '+fmt(b.dataset.a)+' \xE0 '+b.dataset.pay+' ?')){try{await call('/admin/api/cr-paid',{code:b.dataset.pay,amount:Number(b.dataset.a),note:'Versement'});crs()}catch(err){alert(err.message)}}};
 $('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY)enter()};$('#key').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#dev').oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.startsWith('DG'))v=v.slice(2);v=v.slice(0,8);e.target.value=v?'DG-'+v.slice(0,4)+(v.length>4?'-'+v.slice(4):''):'';canIssue()};
 $('#plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;PLAN=b.dataset.p;document.querySelectorAll('#plans button').forEach(x=>x.classList.toggle('on',x===b));canIssue()};
@@ -331,10 +351,11 @@ if(KEY)enter();
 // src/worker.js
 var PRICES = {
   m: { amount: 2e3, months: 1, label: "Mensuel" },
+  s3: { amount: 5400, months: 3, label: "Standard 3 mois" },
   y: { amount: 2e4, months: 12, label: "Annuel" },
-  pm: { amount: 6e3, months: 1, label: "Premium mensuel", premium: true },
-  p3: { amount: 16e3, months: 3, label: "Premium 3 mois", premium: true },
-  py: { amount: 55e3, months: 12, label: "Premium annuel", premium: true },
+  pm: { amount: 7e3, months: 1, label: "Premium mensuel", premium: true },
+  p3: { amount: 19e3, months: 3, label: "Premium 3 mois", premium: true },
+  py: { amount: 7e4, months: 12, label: "Premium annuel", premium: true },
   // packs DentaGest IA : actions en plus des 300 du mois, sans expiration (compteur iax:<appareil>, lu par dentagest-ai-agent).
   // Coût Gemini max ≈ 7 DA par action (plafond d'appels côté agent).
   ia100: { amount: 1200, aiPack: 100, label: "Pack +100 actions DentaGest IA" },
@@ -508,6 +529,74 @@ async function refReward(env, device) {
   return payload;
 }
 __name(refReward, "refReward");
+// ---- créateurs de contenu : code promo (remise pour le dentiste) + commission sur son 1er abonnement ----
+// Remise : 10 % Standard, 5 % Premium, jamais sur les packs IA. Commission fixe par offre ; Premium annuel en 2 fois (2e part après 90 jours).
+var CRC = /^[A-Z][A-Z0-9]{2,15}$/;
+var CR_DISC = { std: 0.1, prem: 0.05 };
+var CR_COMM = { m: [400], s3: [1100], y: [4e3], pm: [1200], p3: [3e3], py: [5e3, 5e3] };
+var CR_LATER_DAYS = 90;
+var crPrice = /* @__PURE__ */ __name((P, plan, code) => !code || !CR_COMM[plan] ? P.amount : Math.round(P.amount * (1 - (P.premium ? CR_DISC.prem : CR_DISC.std)) / 10) * 10, "crPrice");
+async function crOf(env, device) {
+  if (await env.LICENCES.get("crdone:" + device)) return null;
+  return await env.LICENCES.get("crby:" + device);
+}
+__name(crOf, "crOf");
+async function crAttach(env, device, code) {
+  code = String(code || "").trim().toUpperCase();
+  if (!CRC.test(code)) return null;
+  const c = JSON.parse(await env.LICENCES.get("cr:" + code) || "null");
+  if (!c || c.off || await env.LICENCES.get("crdone:" + device)) return null;
+  const prev = await env.LICENCES.get("crby:" + device);
+  if (prev && prev !== code) return null;
+  if (!prev) {
+    await env.LICENCES.put("crby:" + device, code, { metadata: { at: iso(/* @__PURE__ */ new Date()) } });
+    await refInc(env, "crn:" + code);
+  }
+  return { code, name: c.name || "", disc: CR_DISC };
+}
+__name(crAttach, "crAttach");
+async function crReward(env, device, plan, paid) {
+  const code = await crOf(env, device), C = CR_COMM[plan];
+  if (!code || !C) return null;
+  const today = /* @__PURE__ */ new Date();
+  await env.LICENCES.put("crdone:" + device, code);
+  const meta = { d: device, p: plan, a: Number(paid) || 0, c1: C[0], c2: C[1] || 0, due2: C[1] ? iso(new Date(today.getTime() + CR_LATER_DAYS * 864e5)) : "", t: iso(today) };
+  await env.LICENCES.put("crs:" + code + ":" + today.toISOString() + ":" + device, "1", { metadata: meta });
+  return { code, ...meta };
+}
+__name(crReward, "crReward");
+var crToken = /* @__PURE__ */ __name(async (env, code) => (await hmacHex(env.STATS_KEY || "dentagest-cr", "createur:" + code)).slice(0, 20), "crToken");
+async function crSummary(env, code) {
+  const td = iso(/* @__PURE__ */ new Date());
+  const sales = (await listAll(env.LICENCES, "crs:" + code + ":")).map((k) => ({ at: k.name.split(":").slice(2, -1).join(":"), ...k.metadata || {} })).sort((a, b) => a.at < b.at ? 1 : -1);
+  const pays = (await listAll(env.LICENCES, "crpay:" + code + ":")).map((k) => k.metadata || {});
+  let due = 0, later = 0;
+  for (const x of sales) {
+    due += x.c1 || 0;
+    if (x.c2) x.due2 <= td ? due += x.c2 : later += x.c2;
+  }
+  const paid = pays.reduce((t, x) => t + (Number(x.a) || 0), 0);
+  return { trials: parseInt(await env.LICENCES.get("crn:" + code) || "0", 10) || 0, sales, pays, due, later, paid, owed: due - paid };
+}
+__name(crSummary, "crSummary");
+async function crList(env) {
+  const out = [];
+  for (const k of await listAll(env.LICENCES, "cr:")) {
+    const code = k.name.slice(3), c = JSON.parse(await env.LICENCES.get(k.name) || "{}");
+    out.push({ code, name: c.name || "", contact: c.contact || "", off: !!c.off, created: c.created || "", token: await crToken(env, code), ...await crSummary(env, code) });
+  }
+  return out.sort((a, b) => b.due - a.due || (a.code < b.code ? -1 : 1));
+}
+__name(crList, "crList");
+var CR_NAMES = { m: "Standard mensuel", s3: "Standard 3 mois", y: "Standard annuel", pm: "Premium mensuel", p3: "Premium 3 mois", py: "Premium annuel" };
+var hx = /* @__PURE__ */ __name((t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), "hx");
+var fda = /* @__PURE__ */ __name((n) => Number(n || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " DA", "fda");
+function creatorPage(code, c, s) {
+  const rows = s.sales.map((x) => "<tr><td>" + x.t.slice(8, 10) + "/" + x.t.slice(5, 7) + "/" + x.t.slice(0, 4) + "</td><td>" + (CR_NAMES[x.p] || x.p) + "</td><td class=n>" + fda(x.c1 + (x.c2 || 0)) + (x.c2 ? "<br><small>" + fda(x.c1) + " + " + fda(x.c2) + " le " + x.due2.slice(8, 10) + "/" + x.due2.slice(5, 7) + "</small>" : "") + "</td></tr>").join("") || "<tr><td colspan=3><small>Pas encore de vente. Partagez votre lien !</small></td></tr>";
+  const link = "https://dentagestdz.com/decouvrir?ref=" + code;
+  return new Response('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DentaGest DZ \u2014 espace cr\xE9ateur</title><style>body{margin:0;background:#0A0A0A;color:#F3F3F3;font:15px/1.5 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:14px}h1{font-size:22px;margin:0}.c{background:#151515;border:1px solid #2A2A2A;border-radius:16px;padding:16px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g div{background:#1E1E1E;border-radius:12px;padding:12px}.g b{display:block;font-size:22px}small,p.m{color:#9C9C9C}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-bottom:1px solid #222;vertical-align:top}td.n{text-align:right}code{display:block;word-break:break-all;background:#1E1E1E;padding:10px;border-radius:10px;margin-top:6px}</style></head><body><main><h1>Bonjour ' + hx(c.name || code) + ' \u{1F44B}</h1><p class="m">Votre code promo : <b>' + code + "</b> (\u221210 % sur Standard, \u22125 % sur Premium pour les dentistes, sur leur 1er abonnement).</p>" + '<div class="c"><small>Votre lien \xE0 partager</small><code>' + link + "</code></div>" + '<div class="g"><div><small>Essais avec votre code</small><b>' + s.trials + "</b></div><div><small>Ventes</small><b>" + s.sales.length + "</b></div><div><small>Gagn\xE9 (d\xFB)</small><b>" + fda(s.due) + "</b></div><div><small>D\xE9j\xE0 vers\xE9</small><b>" + fda(s.paid) + "</b></div></div>" + (s.later ? '<p class="m">+ ' + fda(s.later) + " \xE0 venir (2e part des abonnements Premium annuels, 90 jours apr\xE8s la vente).</p>" : "") + '<div class="c"><b>Vos ventes</b><table>' + rows + '</table></div><p class="m">Commission par 1er abonnement : Standard mensuel 400 DA \xB7 3 mois 1 100 DA \xB7 annuel 4 000 DA \xB7 Premium mensuel 1 200 DA \xB7 3 mois 3 000 DA \xB7 annuel 10 000 DA (5 000 + 5 000 apr\xE8s 90 jours). Versement chaque mois. Les packs IA ne comptent pas.</p></main></body></html>', { headers: { "Content-Type": "text/html; charset=utf-8", ...NOSTORE } });
+}
+__name(creatorPage, "creatorPage");
 var api = /* @__PURE__ */ __name((env) => env.CHARGILY_MODE === "live" ? "https://pay.chargily.net/api/v2" : "https://pay.chargily.net/test/api/v2", "api");
 var worker_default = {
   async fetch(req, env, ctx) {
@@ -519,23 +608,24 @@ var worker_default = {
         const { device, plan } = await req.json().catch(() => ({}));
         const P = PRICES[plan];
         if (!DEV2.test(device || "") || !P) return json({ error: "Demande invalide" }, 400);
+        const crc = P.aiPack || P.pack ? null : await crOf(env, device), amount = crPrice(P, plan, crc);
         const r = await fetch(api(env) + "/checkouts", {
           method: "POST",
           headers: { Authorization: "Bearer " + env.CHARGILY_SECRET, "Content-Type": "application/json" },
           body: JSON.stringify({
-            amount: P.amount,
+            amount,
             currency: "dzd",
             locale: "fr",
             success_url: url.origin + "/ok",
             failure_url: url.origin + "/echec",
             webhook_endpoint: url.origin + "/webhook",
-            description: "DentaGest DZ \u2014 " + P.label + " \u2014 " + device,
+            description: "DentaGest DZ \u2014 " + P.label + " \u2014 " + device + (crc ? " \u2014 code " + crc : ""),
             metadata: { device, plan }
           })
         });
         const co = await r.json().catch(() => ({}));
         if (!r.ok || !co.checkout_url) return json({ error: "Chargily indisponible" }, 502);
-        await env.LICENCES.put("co:" + co.id, JSON.stringify({ device, plan, at: Date.now() }), { expirationTtl: 60 * 60 * 24 * 7 });
+        await env.LICENCES.put("co:" + co.id, JSON.stringify({ device, plan, amount, at: Date.now() }), { expirationTtl: 60 * 60 * 24 * 7 });
         return json({ url: co.checkout_url });
       }
       if (path === "/webhook" && req.method === "POST") {
@@ -549,7 +639,7 @@ var worker_default = {
         if (await env.LICENCES.get("done:" + co.id)) return new Response("ok");
         const meta = JSON.parse(await env.LICENCES.get("co:" + co.id) || "null") || co.metadata || {};
         const P = PRICES[meta.plan];
-        if (!P || !DEV2.test(meta.device || "") || Number(co.amount) < P.amount) return new Response("ignored");
+        if (!P || !DEV2.test(meta.device || "") || Number(co.amount) < (Number(meta.amount) || P.amount)) return new Response("ignored");
         if (P.aiPack || P.pack) {
           if (P.aiPack) await addAiPack(env, meta.device, P.aiPack);
           else await addPack(env, meta.device, P.pack);
@@ -562,6 +652,7 @@ var worker_default = {
         if (payload.pe) await env.LICENCES.put("endp:" + meta.device, payload.pe, { metadata: { e: payload.pe } });
         await env.LICENCES.put("done:" + co.id, iso(today));
         try { await refReward(env, meta.device); } catch (e) { console.error("parrainage", e); }
+        try { await crReward(env, meta.device, meta.plan, Number(co.amount)); } catch (e) { console.error("createur", e); }
         return new Response("ok");
       }
       if (path === "/ai/smile" && req.method === "POST") {
@@ -593,6 +684,45 @@ var worker_default = {
         if (!DEV2.test(device || "") || k < 1 || k > 200) return json({ error: "Demande invalide" }, 400);
         return json({ ok: true, device, extra: await addPack(env, device, k) });
       }
+      if (path === "/promo" && req.method === "POST") {
+        const { device, code } = await req.json().catch(() => ({}));
+        if (!DEV2.test(device || "")) return json({ error: "Appareil invalide" }, 400);
+        const r = await crAttach(env, device, code);
+        return r ? json({ ok: true, ...r }) : json({ error: "Code promo inconnu ou d\xE9j\xE0 utilis\xE9 sur cet appareil" }, 404);
+      }
+      if (path === "/createur" && req.method === "GET") {
+        const code = String(url.searchParams.get("c") || "").toUpperCase(), k = url.searchParams.get("k") || "";
+        const c = CRC.test(code) ? JSON.parse(await env.LICENCES.get("cr:" + code) || "null") : null;
+        if (!c || !safeEq(k, await crToken(env, code))) return page("Lien invalide", "Demandez votre lien personnel \xE0 DentaGest DZ.");
+        return creatorPage(code, c, await crSummary(env, code));
+      }
+      if (path.startsWith("/admin/api/cr") && req.method === "POST") {
+        if (!await adminAuth(req, env, safeEq, hmacHex)) return json({ error: "Non autoris\xE9" }, 403);
+        const b = await req.json().catch(() => ({}));
+        if (path === "/admin/api/cr-list") return json({ creators: await crList(env) });
+        if (path === "/admin/api/cr-quote") {
+          const dev = String(b.device || "").trim().toUpperCase(), P = PRICES[b.plan];
+          if (!DEV2.test(dev) || !P) return json({ error: "Demande invalide" }, 400);
+          const crc = P.aiPack || P.pack ? null : await crOf(env, dev);
+          return json({ amount: crPrice(P, b.plan, crc), base: P.amount, code: crc || null });
+        }
+        const code = String(b.code || "").trim().toUpperCase();
+        if (!CRC.test(code)) return json({ error: "Code : 3 \xE0 16 lettres/chiffres, commence par une lettre" }, 400);
+        if (path === "/admin/api/cr-save") {
+          if (await env.LICENCES.get("refc:" + code)) return json({ error: "Code d\xE9j\xE0 pris par un parrainage" }, 400);
+          const old = JSON.parse(await env.LICENCES.get("cr:" + code) || "null");
+          const c = { name: String(b.name || "").slice(0, 60), contact: String(b.contact || "").slice(0, 120), off: !!b.off, created: old && old.created || iso(/* @__PURE__ */ new Date()) };
+          await env.LICENCES.put("cr:" + code, JSON.stringify(c));
+          return json({ ok: true, code, token: await crToken(env, code) });
+        }
+        if (path === "/admin/api/cr-paid") {
+          const s2 = await crSummary(env, code), a = Math.round(Number(b.amount) || 0);
+          if (a <= 0 || a > s2.owed) return json({ error: "Montant invalide (d\xFB : " + s2.owed + " DA)" }, 400);
+          await env.LICENCES.put("crpay:" + code + ":" + (/* @__PURE__ */ new Date()).toISOString(), "1", { metadata: { a, n: String(b.note || "").slice(0, 80), t: iso(/* @__PURE__ */ new Date()) } });
+          return json({ ok: true });
+        }
+        return json({ error: "Inconnu" }, 404);
+      }
       if (path === "/licence" && req.method === "GET") {
         const d = url.searchParams.get("device") || "";
         if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
@@ -611,7 +741,7 @@ var worker_default = {
         const k = "trial:" + device;
         if (await env.LICENCES.get(k)) return json({ ok: true, known: true });
         if (ref) {
-          try { await refAttach(env, device, ref); } catch (e) { console.error("parrainage", e); }
+          try { if (!await crAttach(env, device, ref)) await refAttach(env, device, ref); } catch (e) { console.error("parrainage", e); }
         }
         const d = iso(/* @__PURE__ */ new Date()), c = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : "";
         await env.LICENCES.put(k, d, { metadata: { d, c } });

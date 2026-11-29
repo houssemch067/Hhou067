@@ -397,7 +397,8 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 #licbar.warn{background:var(--crit);color:#fff}#licbar.warn b{color:#fff}#licbar.warn button{background:#fff;color:#0A0A0A}
 @media (min-width:900px){#licbar{order:1;width:100%}}
 .pay-st{border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13.5px}.pay-st.ok{color:var(--ok)}.pay-st.warn{border:1px solid var(--crit);color:var(--crit);background:var(--surface)}
-.pay-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pay-plans button:last-child:nth-child(odd){grid-column:1/-1}
+.pay-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-plans s{display:block;opacity:.55;font-weight:500;font-size:12px;line-height:1.2}.pay-promo{display:flex;gap:8px;margin:10px 0 0}.pay-promo input{flex:1;min-width:0;text-transform:uppercase}.pay-promo.on{display:block;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px}.pay-plans button:last-child:nth-child(odd){grid-column:1/-1}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .rg-b{position:absolute;top:8px;right:8px;font:700 10px var(--f-display);letter-spacing:.06em;padding:3px 7px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font-style:normal}.rg-dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
 .sr-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sr-sw{display:grid;justify-items:center;gap:4px;min-width:48px;padding:6px;border-radius:12px;border:2px solid transparent;background:none;font-size:12px}.sr-sw i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}.sr-sw.on{border-color:var(--ink)}
@@ -3710,10 +3711,19 @@ function demoClear(){
    titulaire: nom du titulaire du compte
    whatsapp : votre numéro WhatsApp au format international sans + (ex. 213555123456)
    ===================================================================== */
-const PAY={api:'https://dentagest-paiement.dentagestdz.workers.dev',rip:'00799999004107506043',titulaire:'',whatsapp:'213779950197',prix:{m:2000,y:20000,pm:6000,p3:16000,py:55000},essai:7};
+const PAY={api:'https://dentagest-paiement.dentagestdz.workers.dev',rip:'00799999004107506043',titulaire:'',whatsapp:'213779950197',prix:{m:2000,s3:5400,y:20000,pm:7000,p3:19000,py:70000},essai:7};
 /* Clé publique de vérification des licences (la clé privée reste uniquement chez vous et sur le serveur) */
 const LIC_PUB={kty:'EC',crv:'P-256',x:'Pl0qnwdo2PmZfBRamaqjwgAqTcRP4Kjkg2vnYYVtx0w',y:'hWfg0GanEeVLa7y87Uy7Kakxggamx6YtGioXk8eIXSE'};
-const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'DentaGest IA'},p3:{nom:'Premium 3 mois',duree:'3 mois',unite:'3 mois',premium:1,badge:'−11 %'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'−24 %'}};
+const PLANS={m:{nom:'Mensuel',duree:'1 mois',unite:'mois'},s3:{nom:'Standard 3 mois',duree:'3 mois',unite:'3 mois',badge:'−10 %'},y:{nom:'Annuel',duree:'12 mois',unite:'an',badge:'2 mois offerts'},pm:{nom:'Premium mensuel',duree:'1 mois',unite:'mois',premium:1,badge:'DentaGest IA'},p3:{nom:'Premium 3 mois',duree:'3 mois',unite:'3 mois',premium:1,badge:'−10 %'},py:{nom:'Premium annuel',duree:'12 mois',unite:'an',premium:1,badge:'2 mois offerts'}};
+/* Code promo créateur (?ref=CODE ou champ « Code promo ») : remise sur le 1er abonnement (pas sur les packs IA), commission gérée par le Worker dentagest-paiement. */
+let PROMO=null;try{PROMO=JSON.parse(localStorage.getItem('dg_promo')||'null')}catch(e){}
+try{const q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z][A-Za-z0-9]{2,15}$/.test(q))localStorage.setItem('dg_ref',q.toUpperCase())}catch(e){}
+const promoOn=()=>!!(PROMO&&PAY.api&&!S.config.licence);
+const promoPrice=k=>{const p=PAY.prix[k];if(!promoOn()||!PLANS[k])return p;const d=PLANS[k].premium?PROMO.disc.prem:PROMO.disc.std;return Math.round(p*(1-d)/10)*10};
+async function promoApply(code,quiet){code=String(code||'').trim().toUpperCase();if(!/^[A-Z][A-Z0-9]{2,15}$/.test(code)){if(!quiet)toast('Code promo invalide');return false}
+ if(!PAY.api)return false;try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),code})}),j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok){if(r.status===404)lsSet('dg_ref','');if(!quiet)toast(j.error||'Code promo refusé');return false}
+  PROMO={c:j.code,n:j.name||'',disc:j.disc};lsSet('dg_promo',JSON.stringify(PROMO));lsSet('dg_ref','');if(!quiet)toast('Code '+j.code+' appliqué');return true}catch(e){if(!quiet)toast('Connexion nécessaire pour appliquer le code');return false}}
 /* Premium : tout DentaGest + DentaGest IA (assistant vocal Gemini). La licence porte la date de fin Premium « pe ». */
 const SR_QUOTA=30,SR_PACK={n:20,prix:700};
 /* DentaGest IA : 300 actions incluses par mois (Premium) + packs sans expiration (Worker dentagest-paiement) */
@@ -3753,8 +3763,9 @@ function licBar(){
 /* Compteur d'essais anonyme : envoie une seule fois le code appareil et la date (aucune donnée du cabinet ni des patients).
    Réessaie à l'ouverture suivante si le téléphone était hors connexion. */
 async function trialPing(){
+ if(PAY.api&&!PROMO&&lsGet('dg_ref'))promoApply(lsGet('dg_ref'),true);
  if(!PAY.api||lsGet('dg_trial_sent')||!S.config.onboarded)return;
- try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),date:today()})});if(r.ok)lsSet('dg_trial_sent',today())}catch(e){}
+ try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),date:today(),ref:(PROMO&&PROMO.c)||lsGet('dg_ref')||undefined})});if(r.ok)lsSet('dg_trial_sent',today())}catch(e){}
 }
 /* ---------- Première ouverture : informations du cabinet ---------- */
 const OLD_DEMO={cabinet:'Golden Smile',praticien:'Dr KERROUM Amine'};
@@ -3878,14 +3889,15 @@ async function licStart(){
 }
 /* ---------- Abonnement : carte (Chargily) ou virement BaridiMob ---------- */
 function payOpen(why){
- const dev=licDevice(),st=LIC.status,p=PLANS[PAYSEL],price=PAY.prix[PAYSEL];
+ const dev=licDevice(),st=LIC.status,p=PLANS[PAYSEL],price=promoPrice(PAYSEL);
  const head=st==='active'?'<div class="pay-st ok">Abonnement actif jusqu’au <b>'+fr(LIC.until)+'</b>. Un nouveau paiement prolonge la période.</div>':
   st==='trial'?'<div class="pay-st">Essai gratuit : <b>'+LIC.daysLeft+' jour'+(LIC.daysLeft>1?'s':'')+'</b> restant'+(LIC.daysLeft>1?'s':'')+' (jusqu’au '+fr(LIC.until)+').</div>':
   '<div class="pay-st warn">'+(LIC.tamper?'La date du téléphone semble incorrecte : corrigez-la, ou activez un abonnement.':(why?'Cette action nécessite un abonnement. ':'')+'L’application est en <b>lecture seule</b> : vos patients et ordonnances restent consultables et exportables.')+'</div>';
- const plans='<div class="pay-plans">'+Object.entries(PLANS).map(([k,x])=>'<button data-a="pay-plan" data-k="'+k+'" class="'+(PAYSEL===k?'on':'')+'">'+(x.badge?'<i>'+x.badge+'</i>':'')+'<b>'+x.nom+'</b><span>'+fmtDA(PAY.prix[k])+'</span><small>par '+x.unite+'</small></button>').join('')+'</div>';
+ const plans='<div class="pay-plans">'+Object.entries(PLANS).map(([k,x])=>'<button data-a="pay-plan" data-k="'+k+'" class="'+(PAYSEL===k?'on':'')+'">'+(x.badge?'<i>'+x.badge+'</i>':'')+'<b>'+x.nom+'</b><span>'+(promoPrice(k)!==PAY.prix[k]?'<s>'+fmtDA(PAY.prix[k])+'</s> ':'')+fmtDA(promoPrice(k))+'</span><small>par '+x.unite+'</small></button>').join('')+'</div>'
+  +(!PAY.api||S.config.licence?'':promoOn()?'<div class="pay-promo on">🎁 Code <b>'+esc(PROMO.c)+'</b> appliqué : −'+Math.round(PROMO.disc.std*100)+' % sur Standard, −'+Math.round(PROMO.disc.prem*100)+' % sur Premium (1er abonnement).</div>':'<div class="pay-promo"><input type="text" id="pay_promo" placeholder="Code promo (facultatif)" autocomplete="off" autocapitalize="characters"><button class="btn sm" data-a="pay-promo">Appliquer</button></div>');
 const card=PAYCARDS?'<button class="btn pri pay-card" data-a="pay-card">'+ic('caisse')+'Payer '+fmtDA(price)+' par carte</button><small class="pay-note">EDAHABIA (Algérie Poste) ou CIB, paiement sécurisé par Chargily. Activation automatique.</small><div id="pay_wait"></div>':
   '';
- const ripOk=!!PAY.rip,msg='Bonjour, je souhaite activer DentaGest DZ — formule '+p.nom+' ('+fmtDA(price)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+'\nCi-joint le reçu du virement BaridiMob.';
+ const ripOk=!!PAY.rip,msg='Bonjour, je souhaite activer DentaGest DZ — formule '+p.nom+' ('+fmtDA(price)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+(promoOn()?'\nCode promo : '+PROMO.c:'')+'\nCi-joint le reçu du virement BaridiMob.';
  const bm='<div class="pay-bm"><p class="lbl">'+(PAYCARDS?'Ou par virement BaridiMob':'Payer par virement BaridiMob · activation en moins d’une heure')+'</p><ol>'+
   '<li>Envoyez <b>'+fmtDA(price)+'</b> depuis BaridiMob au RIP :<div class="pay-rip">'+(ripOk?'<code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button>':'<code>RIP à compléter</code>')+'</div>'+(PAY.titulaire?'<small>Titulaire : '+esc(PAY.titulaire)+'</small>':'')+'</li>'+
   '<li>Envoyez la capture du reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'<small> numéro à compléter</small>')+'</li>'+
@@ -3900,7 +3912,7 @@ async function payCard(){
  try{const r=await fetch(PAY.api.replace(/\/$/,'')+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev,plan:PAYSEL})}),j=await r.json();if(!r.ok||!j.url)throw new Error(j.error||'checkout');
   if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(j.url);else window.open(j.url,'_blank','noopener');
   PAYPOLL=Date.now();payWaitUI();payLoop()}
- catch(e){console.warn(e);toast('Paiement indisponible pour le moment. Vérifiez la connexion ou utilisez BaridiMob.');if(btn){btn.disabled=false;btn.innerHTML=ic('caisse')+'Payer '+fmtDA(PAY.prix[PAYSEL])+' par carte'}}
+ catch(e){console.warn(e);toast('Paiement indisponible pour le moment. Vérifiez la connexion ou utilisez BaridiMob.');if(btn){btn.disabled=false;btn.innerHTML=ic('caisse')+'Payer '+fmtDA(promoPrice(PAYSEL))+' par carte'}}
 }
 function payWaitUI(){const w=$('#pay_wait');if(w)w.innerHTML='<div class="pay-wait"><span class="spin"></span><span>En attente de la confirmation du paiement… Revenez ici après avoir payé : l’activation est automatique.</span><button class="btn sm" data-a="pay-check">Vérifier</button></div>';const b=$('[data-a="pay-card"]');if(b){b.disabled=false;b.innerHTML=ic('caisse')+'Rouvrir la page de paiement'}}
 async function payCheck(quiet){
@@ -4513,6 +4525,7 @@ const A={
  'os-apply'(d){const c=S.config,oc=c.osCfg||{},st={style:d.k,col:oc.col||'#0B7A6A',logo:oc.logo!==false,info:Object.fromEntries(OS_INFO.map(([k])=>[k,c[k]||'']))};c.tpl=osEls(st);c.modele='libre';c.osCfg={style:d.k,col:st.col,logo:st.logo};Store.saveConfig();render();toast('Modèle « '+OS_STYLES[d.k]+' » appliqué')},
  'os-col'(d){const c=S.config,oc=c.osCfg||{};c.osCfg={style:oc.style||'moderne',col:d.v,logo:oc.logo!==false};if(c.modele==='libre')c.tpl=osEls({...c.osCfg,info:Object.fromEntries(OS_INFO.map(([k])=>[k,c[k]||'']))});Store.saveConfig();render()},
  'pay-plan'(d){PAYSEL=d.k;payOpen()},
+ 'pay-promo'(){const i=$('#pay_promo');promoApply(i?i.value:'').then(ok=>{if(ok)payOpen()})},
  'ai-pack-sel'(d){AIPACK=d.k;aiPackSheet()},'ai-pack-card'(){aiPackCard()},
  'pay-card'(){payCard()},
  'pay-check'(){payCheck()},
