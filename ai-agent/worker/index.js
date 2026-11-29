@@ -361,9 +361,11 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024; // note vocale de 60 s + photo compress�
 const CALLS_PER_ACTION = 3.5;
 const monthKey = () => new Date().toISOString().slice(0, 7);
 async function quotaState(env, device) {
-  const m = monthKey(), usedKey = `ia:${device}:${m}`, callsKey = `iac:${device}:${m}`;
+  // iaq:<appareil> = quota propre à l'appareil (licence créateur : 10 actions au total, compteur sans remise à zéro mensuelle), posé par dentagest-paiement
+  const cap = await env.LICENCES.get("iaq:" + device), fixed = cap != null && cap !== "";
+  const m = fixed ? "cr" : monthKey(), usedKey = `ia:${device}:${m}`, callsKey = `iac:${device}:${m}`;
   const [used, calls, extra] = await Promise.all([env.LICENCES.get(usedKey), env.LICENCES.get(callsKey), env.LICENCES.get("iax:" + device)]);
-  const quota = Number(env.AI_MONTHLY_ACTIONS || 500);
+  const quota = fixed ? Math.max(0, Number(cap) || 0) : Number(env.AI_MONTHLY_ACTIONS || 500);
   const ex = Math.max(0, Number(extra || 0));
   const d = new Date();
   return {

@@ -51,6 +51,8 @@ here on purpose: the owner knows them.
 - Creator page `/createur?c=CODE&k=…` (link from /admin → Créateurs → « Lien privé créateur »): trials, sales with the amount the dentist paid, total earned, paid, still owed, due later, and every payment. The paiement Worker can't be reached from the cloud session (proxy), so test it from a browser.
 - Deploy order: `python3 dentagest-paiement/deploy.py` first (the app calls `/promo`), then `python3 dentagest-dz/deploy.py`. Rollback: `worker.live-2026-11-29.js`.
 
+- **Licence créateur** (owner's request, 29 Nov): /admin → « Licence créateur », 0 DA, all Premium for 1 month, DentaGest IA capped at 10 actions in total (`iaq:` in KV, read by the agent). Removed automatically when the device pays a real plan. Creator payouts weekly or monthly (`freq` on the creator code).
+
 **Open problems / next steps:**
 1. **Metricool hit its plan limit** ("You have reached your Metricool account limit"): scheduled posts from 29 Nov to 16 Dec will likely fail. Either the owner upgrades Metricool, or publish them through Windsor (`instagram` create_video_post / create_carousel_post, `facebook_organic` create_reel / create_multi_photo_post) — ask the owner which.
 2. **Check the ad's audience** around 30 Nov (spend by age, followers, trials); keep the money on dentists, not 55+.

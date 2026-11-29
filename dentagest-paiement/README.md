@@ -15,3 +15,8 @@
 - Versement au choix du créateur : chaque semaine ou chaque mois (champ `freq` : « s » / « m », choisi à la création du code).
 - /admin → section « Créateurs » : créer un code, voir dû / versé / à venir, « Marquer … versé », copier le lien dentistes et le lien privé du créateur (`/createur?c=CODE&k=…`).
 - Paiement BaridiMob : /admin affiche le « montant attendu » (remise comprise) quand on choisit l’appareil et l’offre ; la commission est enregistrée à la génération du code.
+
+## Licence créateur (essai gratuit pour les créateurs de contenu)
+- /admin → offre « Licence créateur » (0 DA) : tout Premium pendant 1 mois (Studio, modèles Premium, toutes les fonctions), DentaGest IA limité à **10 actions au total**.
+- Le Worker pose `iaq:<appareil>` = 10 ; `dentagest-ai-agent` l'utilise comme quota (compteur `ia:<appareil>:cr`, sans remise à zéro mensuelle). Pas de commission, pas de récompense de parrainage, pas de paiement par carte possible.
+- Si le créateur paie ensuite une vraie offre (admin ou carte), `iaq:` est supprimé : il retrouve les 500 actions par mois.

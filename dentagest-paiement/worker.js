@@ -206,7 +206,11 @@ async function adminIssue(req, env, h) {
     await env.LICENCES.put("end:" + dev, payload.e, { metadata: { e: payload.e } });
     if (payload.pe) await env.LICENCES.put("endp:" + dev, payload.pe, { metadata: { e: payload.pe } });
     out = { kind: "licence", device: dev, plan, label: P.label, amount, code, e: payload.e, pe: payload.pe || null };
-    if (crc) out.creator = await crReward(env, dev, plan, amount);
+    if (P.creator) await env.LICENCES.put("iaq:" + dev, String(P.aiCap));
+    else {
+      await env.LICENCES.delete("iaq:" + dev);
+      if (crc) out.creator = await crReward(env, dev, plan, amount);
+    }
   }
   await env.LICENCES.put("sale:" + today.toISOString() + ":" + dev, "1", {
     metadata: { d: dev, p: plan, a: amount, e: out.e || "", pe: out.pe || "", x: out.extra || 0, n: cleanNote + (crc ? (cleanNote ? " · " : "") + "Code " + crc : ""), t: iso2(today) }
@@ -285,6 +289,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <button data-p="pm"><i>PREMIUM</i><span>Premium mensuel</span><b>7 000 DA</b></button>
 <button data-p="p3"><i>PREMIUM</i><span>Premium 3 mois</span><b>19 000 DA</b></button>
 <button data-p="py"><i>PREMIUM</i><span>Premium annuel</span><b>70 000 DA</b></button>
+<button data-p="cr" style="grid-column:1/-1"><i>CR\xC9ATEUR DE CONTENU \xB7 GRATUIT</i><span>Licence cr\xE9ateur : tout Premium 1 mois, 10 actions IA</span><b>0 DA</b></button>
 <button data-p="ia100"><i>DENTAGEST IA</i><span>Pack +100 actions</span><b>1 200 DA</b></button>
 <button data-p="ia300"><i>DENTAGEST IA</i><span>Pack +300 actions</span><b>3 000 DA</b></button>
 </div>
@@ -308,7 +313,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <table><tbody id="rows"></tbody></table></section>
 </main><script>
 const $=s=>document.querySelector(s),api=p=>location.origin+p,fmt=n=>Number(n).toLocaleString('fr-FR').replace(/\\u202f|\\u00a0/g,' ')+' DA';
-const NAMES={m:'Standard mensuel',s3:'Standard 3 mois',y:'Standard annuel',pm:'Premium mensuel',p3:'Premium 3 mois',py:'Premium annuel',pk20:'Pack +20 aper\xE7us',ia100:'Pack +100 actions IA',ia300:'Pack +300 actions IA'};
+const NAMES={cr:'Licence cr\xE9ateur (10 actions IA)',m:'Standard mensuel',s3:'Standard 3 mois',y:'Standard annuel',pm:'Premium mensuel',p3:'Premium 3 mois',py:'Premium annuel',pk20:'Pack +20 aper\xE7us',ia100:'Pack +100 actions IA',ia300:'Pack +300 actions IA'};
 const frd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 let KEY='',PLAN='';try{KEY=sessionStorage.getItem('dgk')||''}catch(e){}
 async function call(p,body){const r=await fetch(api(p),{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(r.status===403){logout();throw new Error('Mot de passe refus\xE9')}if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j}
@@ -341,7 +346,7 @@ $('#issue').onclick=async()=>{const e=$('#ierr');e.hidden=true;const btn=$('#iss
   else if(j.kind==='pack'){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.extra+' aper\xE7us Sourire IA suppl\xE9mentaires. Rien \xE0 envoyer : ils apparaissent dans l\u2019application.';$('#code').hidden=true;
    MSG='Bonjour, votre pack de 20 aper\xE7us Sourire IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Bonne utilisation !'}
   else{$('#rtitle').textContent='Code cr\xE9\xE9';$('#rinfo').textContent=j.device+' \xB7 '+j.label+' \xB7 DentaGest actif jusqu\u2019au '+frd(j.e)+(j.pe?' \xB7 Premium jusqu\u2019au '+frd(j.pe):'');$('#code').hidden=false;$('#code').value=j.code;
-   MSG='Bonjour, merci pour votre paiement. Votre code d\u2019activation DentaGest DZ ('+j.label+', jusqu\u2019au '+frd(j.pe||j.e)+') :\\n\\n'+j.code+'\\n\\nDans l\u2019application : Abonnement \u2192 collez le code \u2192 Activer.'}
+   MSG=(j.plan==='cr'?'Bonjour, voici votre licence cr\xE9ateur DentaGest DZ : tout Premium jusqu\u2019au '+frd(j.pe||j.e)+', avec 10 actions DentaGest IA pour vos vid\xE9os :':'Bonjour, merci pour votre paiement. Votre code d\u2019activation DentaGest DZ ('+j.label+', jusqu\u2019au '+frd(j.pe||j.e)+') :')+'\\n\\n'+j.code+'\\n\\nDans l\u2019application : Abonnement \u2192 collez le code \u2192 Activer.'}
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(MSG);$('#res').hidden=false;$('#res').scrollIntoView({behavior:'smooth'});history()}
  catch(err){e.textContent=err.message;e.hidden=false}finally{btn.textContent='G\xE9n\xE9rer';canIssue()}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(MSG);$('#copy').textContent='Copi\xE9 \u2713';setTimeout(()=>$('#copy').textContent='Copier le message',1500)}catch(e){$('#code').hidden=false;$('#code').select()}};
@@ -356,6 +361,8 @@ var PRICES = {
   pm: { amount: 7e3, months: 1, label: "Premium mensuel", premium: true },
   p3: { amount: 19e3, months: 3, label: "Premium 3 mois", premium: true },
   py: { amount: 7e4, months: 12, label: "Premium annuel", premium: true },
+  // licence gratuite pour les créateurs de contenu : tout Premium pendant 1 mois, DentaGest IA limité à 10 actions (iaq:<appareil>, lu par dentagest-ai-agent)
+  cr: { amount: 0, months: 1, label: "Licence cr\xE9ateur (Premium 1 mois, 10 actions IA)", premium: true, creator: true, aiCap: 10 },
   // packs DentaGest IA : actions en plus des 300 du mois, sans expiration (compteur iax:<appareil>, lu par dentagest-ai-agent).
   // Coût Gemini max ≈ 7 DA par action (plafond d'appels côté agent).
   ia100: { amount: 1200, aiPack: 100, label: "Pack +100 actions DentaGest IA" },
@@ -610,6 +617,7 @@ var worker_default = {
         const { device, plan } = await req.json().catch(() => ({}));
         const P = PRICES[plan];
         if (!DEV2.test(device || "") || !P) return json({ error: "Demande invalide" }, 400);
+        if (P.creator) return json({ error: "Demande invalide" }, 400);
         const crc = P.aiPack || P.pack ? null : await crOf(env, device), amount = crPrice(P, plan, crc);
         const r = await fetch(api(env) + "/checkouts", {
           method: "POST",
@@ -653,6 +661,7 @@ var worker_default = {
         await env.LICENCES.put("end:" + meta.device, payload.e, { metadata: { e: payload.e } });
         if (payload.pe) await env.LICENCES.put("endp:" + meta.device, payload.pe, { metadata: { e: payload.pe } });
         await env.LICENCES.put("done:" + co.id, iso(today));
+        await env.LICENCES.delete("iaq:" + meta.device);
         try { await refReward(env, meta.device); } catch (e) { console.error("parrainage", e); }
         try { await crReward(env, meta.device, meta.plan, Number(co.amount)); } catch (e) { console.error("createur", e); }
         return new Response("ok");
@@ -668,7 +677,7 @@ var worker_default = {
       if (path === "/admin/api/issue" && req.method === "POST") {
         if (!await adminAuth(req, env, safeEq, hmacHex)) return json({ error: "Non autoris\xE9" }, 403);
         const body = await req.clone().json().catch(() => ({})), res = await adminIssue(req, env, { PRICES, nextLicence, signLicence, addPack, iso, json });
-        if (res.status === 200 && PRICES[body.plan] && !PRICES[body.plan].pack && !PRICES[body.plan].aiPack) {
+        if (res.status === 200 && PRICES[body.plan] && !PRICES[body.plan].pack && !PRICES[body.plan].aiPack && !PRICES[body.plan].creator) {
           try { await refReward(env, String(body.device || "").trim().toUpperCase()); } catch (e) { console.error("parrainage", e); }
         }
         return res;
