@@ -1,0 +1,482 @@
+{
+ "_readme": "Calendrier de publication via Windsor (Metricool bloqué par la limite du forfait). Chaque tâche planifiée (10:05, 13:05 le 3 déc, 18:05, heure d'Alger) publie le créneau du jour : voir docs/HANDOFF.md « Publication via Windsor ». source=new : tout est ici. source=metricool : texte, médias et 1er commentaire viennent du post Metricool (metricool_uuid) ; sauter s'il est déjà PUBLISHED. Sur Facebook, remplacer « lien dans la bio » par « 👉 dentagestdz.com ».",
+ "slots": [
+  {
+   "date": "2026-11-29",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "meme-sourire",
+   "metricool_uuid": "5424575905854210262",
+   "note": "07:00 Metricool post failed (plan limit); the owner wanted it kept",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-11-29",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "ia-phrases",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-29-ia-phrases/6.jpg"
+   ],
+   "caption": "4 phrases. 4 tâches faites. ✨\n\nDentaGest IA, c’est l’assistant vocal inclus dans DentaGest Premium : vous parlez en français, en darja ou en arabe, et il agit dans l’application avec vos vraies données.\n\n1️⃣ Rendez-vous + rappel WhatsApp en darja\n2️⃣ Ordonnance depuis vos modèles (alerte allergie)\n3️⃣ Paiement noté, reste à payer calculé\n4️⃣ Vidéo avant/après prête pour Instagram\n\nVous relisez, vous validez. 500 actions par mois incluses.\n\n🎁 Découvrez tout sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez ce post · 📲 Envoyez-le à un confrère qui court après le temps\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Laquelle de ces 4 phrases vous ferait gagner le plus de temps ? 1, 2, 3 ou 4 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-11-30",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-ordonnance",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/ff064422-9079-4cc6-88ca-78428f95b95f.mp4"
+   ],
+   "caption": "Stop ✋ Vous écrivez encore vos ordonnances à la main ?\n\nAvec DentaGest DZ :\n1️⃣ 18 modèles prêts (abcès, extraction, dent de sagesse, enfant…)\n2️⃣ Une alerte rouge si le patient est allergique, avant d’imprimer\n3️⃣ Ou dites-le simplement à DentaGest IA (Premium)\n\nUn PDF propre avec votre en-tête, en 3 touches.\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la au confrère qui écrit encore tout à la main\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien d’ordonnances écrivez-vous encore à la main par jour ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-11-30",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "allergie",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/6.jpg"
+   ],
+   "caption": "L’erreur de prescription que DentaGest bloque ⚠️\n\nPatiente allergique aux pénicillines, abcès, fin de journée… et l’amoxicilline part sur l’ordonnance. Ça arrive aux meilleurs.\n\nAvec DentaGest DZ, les allergies et les antécédents sont dans le dossier : l’ordonnance affiche une alerte rouge avant d’imprimer.\n\n🎁 7 jours gratuits sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez · 📲 Envoyez-le au confrère qui prescrit toujours en fin de journée 😅\n\n#chirurgiendentiste #dentistedz #dentistealgerie #ordonnance #medecindentaire #cabinetdentaire",
+   "first_comment": "Ça vous est déjà arrivé de vérifier une allergie à la dernière seconde ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-rush",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/36d37266-5c97-4a61-9b21-295518e9393e.mp4"
+   ],
+   "caption": "12h00. Salle d’attente pleine, dossier introuvable, téléphone qui sonne… 😮‍💨\n\nMême journée, avec DentaGest DZ :\n🪑 la salle d’attente en direct\n🗂️ chaque dossier en 2 secondes\n📲 les rappels WhatsApp en 1 clic la veille\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la à votre assistante 😉\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Votre heure la plus chargée au cabinet, c’est laquelle ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "standard-premium",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-01-standard-premium/6.jpg"
+   ],
+   "caption": "Standard ou Premium ? 🤔\n\n🦷 Standard · 2 000 DA/mois (ou 20 000 DA/an)\nAgenda, rappels WhatsApp, dossiers, ordonnances, caisse, statistiques, cabinet à plusieurs, hors connexion.\n\n✨ Premium · 6 000 DA/mois (16 000 DA/3 mois, 55 000 DA/an)\nTout Standard + DentaGest IA, l’assistant vocal (500 actions/mois) + tous les modèles vidéo avant/après.\n\nPaiement par BaridiMob, activation en moins d’une heure.\n🎁 Commencez par 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre associé pour décider ensemble\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+   "first_comment": "Vous, ce serait plutôt Standard ou Premium ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-confreres",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/f5e09739-a833-4159-9b0d-6af0b12d8b19.mp4"
+   ],
+   "caption": "Les confrères, 2 secondes ✋\n\nCahier papier ou logiciel qui plante dès que la connexion coupe ? DentaGest DZ gère tout le cabinet, même sans internet. Et les rappels WhatsApp partent en 1 clic.\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Taguez le confrère qui a encore un cahier de rendez-vous\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Votre cabinet tourne avec quoi aujourd’hui : cahier 📒, Excel 📊 ou logiciel 💻 ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "midi",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-02-midi/6.jpg"
+   ],
+   "caption": "12h00 au cabinet : 4 problèmes, 4 solutions 🦷\n\n🪑 Salle d’attente pleine → la salle d’attente en direct\n🗂️ Dossier introuvable → recherche par nom, 2 secondes\n📵 Patient qui oublie → rappel WhatsApp en 1 clic la veille\n💸 Crédit qui s’accumule → reste à payer calculé tout seul\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre assistante 😉\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire",
+   "first_comment": "Lequel des 4 vous arrive le plus souvent ? 🪑 🗂️ 📵 ou 💸 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-etudes",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/89add146-d52b-41a5-9ee0-43ae40621c1e.mp4"
+   ],
+   "caption": "Vous avez étudié des années pour soigner des sourires. Pas pour remplir des cahiers. 🦷\n\n📅 Agenda clair\n📲 Rappels WhatsApp en 1 clic\n📝 Ordonnances en 3 touches\n💰 Chaque dinar suivi\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la à un confrère qui mérite de rentrer plus tôt\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien d’heures par semaine passez-vous sur la paperasse ? Soyez honnêtes 😅👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "13:05",
+   "kind": "image",
+   "source": "metricool",
+   "id": "giveaway-rappel",
+   "metricool_uuid": "-8016337609309009522",
+   "networks": [
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "site",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-12-03-site/6.jpg"
+   ],
+   "caption": "Nouveau : dentagestdz.com 🎉\n\nTout DentaGest DZ expliqué simplement, écran par écran : agenda, rappels WhatsApp, dossiers, ordonnances, caisse, Studio vidéo et DentaGest IA. Les prix, les questions fréquentes, et une démo d’une minute.\n\n👉 dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le au confrère qui dit « les logiciels, c’est compliqué »\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+   "first_comment": "Quel écran voulez-vous qu’on vous montre en vidéo la semaine prochaine ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519557",
+   "metricool_uuid": "-5424003012173347842",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-438519656",
+   "metricool_uuid": "-7711811675951839915",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519756",
+   "metricool_uuid": "-6069942649967457137",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-438519835",
+   "metricool_uuid": "-5782893929778560846",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519904",
+   "metricool_uuid": "-6221573782999447727",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "18:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519970",
+   "metricool_uuid": "140108619730862762",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490449",
+   "metricool_uuid": "-4398450658420767778",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492056",
+   "metricool_uuid": "-2678571044371150527",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490522",
+   "metricool_uuid": "-6246015986194168644",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-08",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492133",
+   "metricool_uuid": "1889209752993156661",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490609",
+   "metricool_uuid": "-3211270194588597955",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492181",
+   "metricool_uuid": "2782582961606708068",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-10",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490711",
+   "metricool_uuid": "-8344620841368534004",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-10",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492292",
+   "metricool_uuid": "2536467014124982238",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490924",
+   "metricool_uuid": "4879287303967099871",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492381",
+   "metricool_uuid": "1554014003063573370",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492499",
+   "metricool_uuid": "3725249592721555705",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491225",
+   "metricool_uuid": "7721431541051968213",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-14",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491434",
+   "metricool_uuid": "-954774126715712239",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-15",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491866",
+   "metricool_uuid": "-7692057587784793825",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-16",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491957",
+   "metricool_uuid": "34941915733837424",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  }
+ ]
+}
