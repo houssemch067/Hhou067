@@ -1,8 +1,28 @@
-# DentaGest DZ — hand-off (last updated 28 Nov 2026, ~20:30 Algiers)
+# DentaGest DZ — hand-off (last updated 29 Nov 2026, ~20:30 Algiers)
 
 Everything a new session needs to continue the work: the app, how to deploy it, Instagram, ads,
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
 here on purpose: the owner knows them.
+
+## 00. NEWEST — 29 Nov 2026 session summary (read this first, then section 0)
+
+**Live since 29 Nov (all with the owner's OK):**
+- **dentagestdz.com** (+ www → bare domain). `/` sends first-time visitors to `/decouvrir` (cookie `dg_app` skips it). New cinematic `/decouvrir` page. Details: section 0, « 29 Nov — custom domain ».
+- **Prices:** Standard 2 000 / 5 400 (3 mois, new) / 20 000 DA; Premium 7 000 / 19 000 / 70 000 DA.
+- **Creator program:** promo codes (−10 % Standard, −5 % Premium, 1st subscription only), commissions 400/1 100/4 000 and 1 200/3 000/10 000 DA (Premium yearly 5 000 + 5 000 after 90 days), payout weekly or monthly (creator's choice), private creator page, « Licence créateur » (free Premium month, 10 AI actions in total). All managed in `dentagest-paiement` /admin → « Créateurs ». Details: `dentagest-paiement/README.md`. Visual to send creators: `marketing/creators/programme-createurs.jpg`.
+- **iPhone fixes:** 16 px fields on touch screens (no Safari zoom), patient tags under the name, safe-area padding.
+- **Publishing through Windsor** (Metricool is blocked by its plan limit): `marketing/windsor_calendar.json`, scheduled tasks at 10:05 / 18:05 (+ 3 Dec 13:05). 29 Nov 10:05 and 18:05 slots are done. 4 new presenter Reels and 5 new carousels made this session.
+
+**Waiting on the owner (ask at the start of the next chat):**
+1. Weekly review (29 Nov): the human/humour Reels reach 3–5× more than generated screen Reels; carousels are weakest; too many posts/day (incl. Buzzfy duplicates). **Proposed, not applied:** move the 30 Nov–3 Dec Reels from 10:05 to 20:30, and replace about half of the 18:05 carousels after 4 Dec with Reels. Needs the owner's yes.
+2. iPhone: the owner said the interface « looks like shit ». Fixes above are live; ask for a **screenshot** of anything still wrong.
+3. Creators: no names yet. Researched leads (academies, student platforms, dentist-creators) are in the 29 Nov chat; best first targets: LB Dental Academy (@lb_stomatology), DentoXcellence, DentaQuiz, ResiDentaire, @mounirk.98, Dr Ladjali. Offer: write the contact message per group (FR + darja).
+4. The DentaGest IA ad campaign (`120249249645650018`) was found paused (not by Claude); the only active ad was an IG-app boost. Ask whether to restart (needs an amount OK).
+5. Old tasks: still rotate the Gemini key; Chargily live key; giveaway draw 7 Dec.
+
+**Scheduled tasks fire into session `session_01PWNvVHu2s1hKEEHdCGNfKD`** (this chat). If the owner clears it, those reminders still arrive there, not in a new chat. Active: 10:05 publish `trig_01YEtEzuM4F1som1AbxV81ja`, 18:05 publish `trig_01KUtbLvUUBiFFq4SXURNYxG`, 3 Dec 13:05 giveaway reminder `trig_01MofRdvJbUP33Ly2S9wATws`, 2 Dec 10:30 old « Sourire IA boost » `trig_013DaytYu67F1CwTGgt8en1J` (obsolete: Sourire IA was removed, ignore or delete), 7 Dec 10:00 giveaway draw `trig_01FFsdLqm4WWZ6Q2ZrhninSP`. A new session can list them with list_triggers.
+
+**Deploy blocks:** live deploys are blocked by the session's safety check until the owner switches the permission mode and says « go ». Static assets can't be uploaded from the cloud session; `sw.js`, `/ai/*` and the manifest are served by `server.js`.
 
 ## 0. START HERE — state on 28 Nov 2026 evening (newer than sections 1–10 below)
 
