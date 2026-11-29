@@ -36,6 +36,9 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--f-body);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
+/* iPhone/Android : un champ < 16 px fait zoomer Safari au toucher (et la page reste zoomée) */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -43,7 +46,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 #app{flex:1;min-height:0;display:flex;flex-direction:column}
-header.top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:var(--bg)}
+header.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));background:var(--bg)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;transform:skewX(-8deg)}.logo svg{transform:skewX(8deg);width:22px;height:22px}
 .brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-display);font-size:20px;font-weight:700;display:block;line-height:1.05;letter-spacing:-.02em}
@@ -54,7 +57,7 @@ header.top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;backg
 .iconbtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
 header .iconbtn{width:46px;height:46px;border-radius:50%;background:var(--surface2);color:var(--ink)}
 .iconbtn:hover{background:var(--surface2);color:var(--ink)}
-main{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 28px}
+main{flex:1;min-height:0;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 nav.tabs{display:flex;align-items:flex-end;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
 nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;color:#A9A9A9;text-decoration:none;font-size:12px;font-weight:600;font-family:var(--f-display)}nav.tabs a svg.i{width:24px;height:24px}
@@ -101,7 +104,8 @@ nav.tabs a span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:
 .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);width:100%;text-align:left}
 .list .item:first-child{border-top:0}
 .item .grow{flex:1;min-width:0}
-.item b{display:block;overflow-wrap:anywhere}
+.item b{display:block;overflow-wrap:break-word}
+.item .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .item small{color:var(--muted);font-size:12.5px;display:block;overflow-wrap:anywhere}
 button.item:hover b{color:var(--accent)}
 .time{font-family:var(--f-display);font-size:14px;width:48px;flex:none}
@@ -3566,7 +3570,7 @@ const PAGE=60;
 const moreBtn=(k,shown,total)=>total>shown?'<button class="btn sm" data-a="more" data-k="'+k+'" style="margin:10px auto 0;display:flex">Afficher plus ('+(total-shown)+' restant'+(total-shown>1?'s':'')+')</button>':'';
 function patListHTML(){
  const q=norm(ui.q),l=[...S.patients].filter(p=>!q||norm(pname(p)+' '+(p.tel||'')).includes(q)).sort((a,b)=>pname(a).localeCompare(pname(b),'fr'));
- const all=l,n=ui.patN||PAGE;return all.slice(0,n).map(p=>'<button class="item" data-a="pat-open" data-id="'+p.id+'"><span class="av">'+esc(initials(p))+'</span><span class="grow"><b>'+esc(pname(p))+'</b><small>'+[age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</small></span>'+(p.ex?'<span class="pill plain">Exemple</span>':'')+((p.allergies||[]).length||p.allergiesAutres?'<span class="pill crit">Allergie</span>':'')+((p.medical||[]).some(k=>MED_RED.has(k))?'<span class="pill warn">À risque</span>':'')+'</button>').join('')+moreBtn('patN',n,all.length)||'<div class="empty">'+(S.patients.length?'Aucun patient ne correspond.':'Aucun patient pour le moment.')+'</div>';
+ const all=l,n=ui.patN||PAGE;return all.slice(0,n).map(p=>'<button class="item" data-a="pat-open" data-id="'+p.id+'"><span class="av">'+esc(initials(p))+'</span><span class="grow"><b>'+esc(pname(p))+'</b><small>'+[age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</small>'+((()=>{const t=(p.ex?'<span class="pill plain">Exemple</span>':'')+((p.allergies||[]).length||p.allergiesAutres?'<span class="pill crit">Allergie</span>':'')+((p.medical||[]).some(k=>MED_RED.has(k))?'<span class="pill warn">À risque</span>':'');return t?'<span class="tags">'+t+'</span>':''})())+'</span></button>').join('')+moreBtn('patN',n,all.length)||'<div class="empty">'+(S.patients.length?'Aucun patient ne correspond.':'Aucun patient pour le moment.')+'</div>';
 }
 function vPatients(){
  const p=ui.patient&&pat(ui.patient);
