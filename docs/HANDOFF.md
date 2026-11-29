@@ -34,7 +34,7 @@ here on purpose: the owner knows them.
 
 **29 Nov — publishing moved to Windsor (Metricool blocked by its plan limit):**
 - Calendar: `marketing/windsor_calendar.json` (Algiers time, 10:05 Reel / 18:05 carousel; 3 Dec 13:05 giveaway reminder, Instagram only). 29 Nov–3 Dec = new content; from 4 Dec = the old Metricool posts.
-- Scheduled tasks fire into this session at 10:05, 13:05 (3 Dec) and 18:05. **Publication via Windsor**, per slot:
+- Scheduled tasks fire into this session at 10:05 (`trig_01YEtEzuM4F1som1AbxV81ja`), 18:05 (`trig_01KUtbLvUUBiFFq4SXURNYxG`) and 3 Dec 13:05 (`trig_01MofRdvJbUP33Ly2S9wATws`); the daily ones disable themselves after 16 Dec. **Publication via Windsor**, per slot:
   1. Find today's slot at this time with `status` todo.
   2. `source: metricool`: read the post (getScheduledPosts, its date). If a provider is already PUBLISHED, set `status: skipped`. Otherwise use its text, media and firstCommentText.
   3. Instagram (account 17841430174265201): video → `create_video_post` (share_to_feed true); carousel → `create_carousel_post` (image_urls); image → `create_image_post`. Then `create_comment` on the new media_id with the first comment.
