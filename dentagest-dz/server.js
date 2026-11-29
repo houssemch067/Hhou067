@@ -7,13 +7,15 @@ import AI_WIDGET from "./ai-widget.txt";
 import AI_TOOLS from "./ai-tools.txt";
 import AI_ENGINE from "./ai-engine.txt";
 import AI_CSS from "./ai-css.txt";
+import MANIFEST from "./manifest.txt";
 /* fichiers servis par le Worker (et non par les assets) : service worker + assistant DentaGest IA */
 var FILES = {
   "/sw.js": [SW_JS, "application/javascript"],
   "/ai/dentagest-agent-widget.js": [AI_WIDGET, "application/javascript"],
   "/ai/dentagest-agent-tools.js": [AI_TOOLS, "application/javascript"],
   "/ai/dentagest-studio-engine.js": [AI_ENGINE, "application/javascript"],
-  "/ai/dentagest-agent-widget.css": [AI_CSS, "text/css"]
+  "/ai/dentagest-agent-widget.css": [AI_CSS, "text/css"],
+  "/manifest.webmanifest": [MANIFEST, "application/manifest+json"]
 };
 var __name = (f) => f;
 var WA_ROUTES = {};
@@ -397,6 +399,12 @@ __name(api, "api");
 var worker_default = {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    // Domaine personnalisé : www -> domaine nu (les données de l'app sont rangées par adresse, une seule adresse donc)
+    if (u.hostname === "www.dentagestdz.com") return Response.redirect("https://dentagestdz.com" + u.pathname + u.search, 301);
+    // Première visite sur dentagestdz.com : d'abord la page /decouvrir. Le cookie dg_app (posé quand l'app est servie)
+    // ou un paramètre (?src=lp, ?src=pwa de l'app installée…) ouvre directement l'application.
+    if (u.pathname === "/" && !u.search && u.hostname === "dentagestdz.com" && (req.method === "GET" || req.method === "HEAD") && !/(?:^|;\s*)dg_app=1/.test(req.headers.get("Cookie") || ""))
+      return new Response(null, { status: 302, headers: { location: "/decouvrir", "cache-control": "no-store" } });
     // Assistant DentaGest IA : relayé au Worker dentagest-ai-agent (service binding AGENT, même origine)
     if (u.pathname.startsWith("/api/agent/") && env.AGENT) {
       // même origine (workers.dev ou domaine personnalisé) : on retire Origin, l'agent l'accepte alors comme appel interne.
@@ -413,8 +421,11 @@ var worker_default = {
     if (file && (req.method === "GET" || req.method === "HEAD"))
       return new Response(req.method === "HEAD" ? null : file[0], { headers: { "content-type": file[1] + "; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
     const html = PAGES[u.pathname];
-    if (html && (req.method === "GET" || req.method === "HEAD"))
-      return new Response(req.method === "HEAD" ? null : html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
+    if (html && (req.method === "GET" || req.method === "HEAD")) {
+      const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" };
+      if (html === APP) h["set-cookie"] = "dg_app=1; Max-Age=63072000; Path=/; Secure; SameSite=Lax";
+      return new Response(req.method === "HEAD" ? null : html, { headers: h });
+    }
     return env.ASSETS.fetch(req);
   }
 };

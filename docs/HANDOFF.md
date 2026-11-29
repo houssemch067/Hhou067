@@ -27,6 +27,10 @@ here on purpose: the owner knows them.
 - Facts checked in `index.html`: Studio 142 templates (11 in Standard, rest Premium), 18 prescription templates, the trial covers Standard only, Premium = 500 AI actions/month + packs.
 - Screens: `node marketing/shot_landing.js` (local, demo data) + frames of the IA ad (`ia-*.webp`). Videos on Higgsfield CloudFront (ids in `build_landing.py`). Build: `python3 dentagest-dz/landing/build_landing.py`, then deploy (owner's OK).
 - The Darija lines and the Arabic CTA need a native read.
+- **Redirect (owner's request):** on `dentagestdz.com`, a plain `/` goes to `/decouvrir` (302) unless the visitor has the cookie `dg_app=1`. The Worker sets that cookie whenever it serves the app, so anyone who has opened the app once goes straight to it. Any query (`/?src=lp`, `/?src=ad`, `/?src=login`) opens the app. `www.dentagestdz.com` → 301 to the bare domain (app data is stored per address). workers.dev is unchanged. Code: top of `fetch` in `server.js`.
+- Installed app: manifest now has `"id": "./"` (same identity as before) and `start_url` `./?src=pwa`, so it never hits the redirect. The manifest is served by `server.js` (module `manifest.txt` in `WORKER_FILES`), because static assets can't be uploaded from the cloud session.
+- The landing header has "Déjà inscrit ? Ouvrir l’app" ("Connexion" on phones), and the footer has a link too.
+- `www.dentagestdz.com` still needs attaching as a Workers custom domain (`PUT /accounts/<acc>/workers/domains` with hostname, service `dentagest-dz`, zone id): approved by the owner on 29 Nov but blocked by the session's permission check.
 
 **Open problems / next steps:**
 1. **Metricool hit its plan limit** ("You have reached your Metricool account limit"): scheduled posts from 29 Nov to 16 Dec will likely fail. Either the owner upgrades Metricool, or publish them through Windsor (`instagram` create_video_post / create_carousel_post, `facebook_organic` create_reel / create_multi_photo_post) — ask the owner which.

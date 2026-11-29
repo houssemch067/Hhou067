@@ -26,7 +26,8 @@ LIVE = "https://dentagest-dz.dentagestdz.workers.dev"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # public/ files embedded as text modules in server.js (see FILES there) : published name -> module name
 WORKER_FILES = {"/sw.js": "sw.txt", "/ai/dentagest-agent-widget.js": "ai-widget.txt", "/ai/dentagest-agent-tools.js": "ai-tools.txt",
-                "/ai/dentagest-studio-engine.js": "ai-engine.txt", "/ai/dentagest-agent-widget.css": "ai-css.txt"}
+                "/ai/dentagest-studio-engine.js": "ai-engine.txt", "/ai/dentagest-agent-widget.css": "ai-css.txt",
+                "/manifest.webmanifest": "manifest.txt"}
 PUBLIC = os.path.join(HERE, "public")
 
 
@@ -95,7 +96,7 @@ def deploy():
                          {"type": "service", "name": "AGENT", "service": "dentagest-ai-agent", "environment": "production"}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
-                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*"]}}}
+                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest"]}}}
     fd, metaf = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps(meta).encode()); os.close(fd)
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,
