@@ -21,6 +21,13 @@ here on purpose: the owner knows them.
 - **Meta ad running: $5/day, 28 Nov 20:15 → 1 Dec 20:15 ($15 total, approved)**, ad set `120249305380040018` in campaign `120249249645650018`, dentists only (Advantage+ off). The old ad set `120249249646600018` was paused.
 - **Retention rules** from the owner (hook in the first 3 s, precise share CTA, real dentist problems, tight edits): see the bottom of this file. Apply them to every post.
 
+**29 Nov — custom domain and new sales page:**
+- Owner's domain: **dentagestdz.com** (Cloudflare zone `0d9fef40206def6a96ea6efb1c34b520`, active, attached as a Workers custom domain to `dentagest-dz`). Sales page: **https://dentagestdz.com/decouvrir**. `www.dentagestdz.com` has **no DNS record** yet. Use the bare domain in ads and in the bio.
+- `/decouvrir` redesigned: dark, cinematic, scroll story. Sections: hero with a muted 6 s loop from the IA ad, the 4 problems lighting up, then 13 chapters with one simple sentence + 3 steps + a short Darija line each (accueil, agenda, rappels, attente, dossier, ordonnances, caisse/devis, stats, Studio, cabinet, hors connexion, guide, DentaGest IA). Then the 72 s ad (loaded on click), devices, Standard/Premium prices, FAQ. On desktop one sticky phone changes screen with each chapter.
+- Facts checked in `index.html`: Studio 142 templates (11 in Standard, rest Premium), 18 prescription templates, the trial covers Standard only, Premium = 500 AI actions/month + packs.
+- Screens: `node marketing/shot_landing.js` (local, demo data) + frames of the IA ad (`ia-*.webp`). Videos on Higgsfield CloudFront (ids in `build_landing.py`). Build: `python3 dentagest-dz/landing/build_landing.py`, then deploy (owner's OK).
+- The Darija lines and the Arabic CTA need a native read.
+
 **Open problems / next steps:**
 1. **Metricool hit its plan limit** ("You have reached your Metricool account limit"): scheduled posts from 29 Nov to 16 Dec will likely fail. Either the owner upgrades Metricool, or publish them through Windsor (`instagram` create_video_post / create_carousel_post, `facebook_organic` create_reel / create_multi_photo_post) — ask the owner which.
 2. **Check the ad's audience** around 30 Nov (spend by age, followers, trials); keep the money on dentists, not 55+.
