@@ -44,6 +44,12 @@ here on purpose: the owner knows them.
 - Metricool: the 10 replaced posts of 29 Nov–3 Dec (incl. the outdated Sourire IA Reel) were set to **draft**, not deleted.
 - Ads: page-promotion ad `120249214367230018` now links to dentagestdz.com/decouvrir?src=ad. The 2 paused IG-post ads (`120249228448000018`, `120249235885590018`) can't be edited by API (no object_story_spec); the old workers.dev link still works. On 29 Nov the only active ad was an IG-app boost (`120249306149620018`, "Elle a juste parlé…"); the DentaGest IA ad campaign was paused (not by Claude).
 
+**29 Nov — new prices + creator promo codes (code ready, deploy pending owner's go):**
+- Standard 2 000 / **5 400 (3 mois, new)** / 20 000 DA. Premium **7 000 / 19 000 / 70 000 DA** (was 6 000 / 16 000 / 55 000). Packs unchanged.
+- Creator codes: dentist gets −10 % Standard / −5 % Premium on the 1st subscription; creator commission 400 / 1 100 / 4 000 (Standard) and 1 200 / 3 000 / 10 000 DA (Premium, yearly paid 5 000 + 5 000 after 90 days). Details: `dentagest-paiement/README.md`. App: `PROMO`, `promoApply`, `promoPrice` in index.html; landing passes `?ref=` to the app.
+- Math behind it (owner's request, 1 $ = 270 DA, AI ≈ 8.4 DA/action measured on 6 test actions): every plan stays profitable with a creator, even a heavy AI user (500 actions/month).
+- Deploy order: `python3 dentagest-paiement/deploy.py` first (the app calls `/promo`), then `python3 dentagest-dz/deploy.py`. Rollback: `worker.live-2026-11-29.js`.
+
 **Open problems / next steps:**
 1. **Metricool hit its plan limit** ("You have reached your Metricool account limit"): scheduled posts from 29 Nov to 16 Dec will likely fail. Either the owner upgrades Metricool, or publish them through Windsor (`instagram` create_video_post / create_carousel_post, `facebook_organic` create_reel / create_multi_photo_post) — ask the owner which.
 2. **Check the ad's audience** around 30 Nov (spend by age, followers, trials); keep the money on dentists, not 55+.
