@@ -42,12 +42,12 @@
     "instagram",
     "facebook"
    ],
-   "status": "partial",
+   "status": "done",
    "result": {
     "instagram_media_id": "17916830055506432",
     "instagram_first_comment_id": "18108645677196596",
-    "facebook": "pending check (first call unconfirmed)",
-    "published_at": "2026-11-29T18:07+01:00"
+    "published_at": "2026-11-29T18:07+01:00",
+    "facebook_post_id": "1434772993054182_122110947669550829"
    }
   },
   {
