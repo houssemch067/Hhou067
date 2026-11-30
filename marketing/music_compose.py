@@ -80,8 +80,8 @@ def lofi():
     b = 0; i = 0
     while b < total:
         c = chords[i % 4]
-        s.chord(0, c[1:], b + hum(0.04), 1.8, vel(58), 0.03); s.chord(0, c[1:], b + 2.5 + hum(0.04), 1.6, vel(50), 0.03)
-        s.note(1, c[0] - 12, b, 1.5, vel(82)); s.note(1, c[0] - 12 + 7, b + 1.75, 0.5, vel(66)); s.note(1, c[0] - 12, b + 2.5, 1.55, vel(76))
+        s.chord(0, c[1:], b + hum(0.04), 1.8, vel(58), 0.03); s.chord(0, c[1:], b + 2.5 + hum(0.04), 1.42, vel(50), 0.03)
+        s.note(1, c[0] - 12, b, 1.5, vel(82)); s.note(1, c[0] - 12 + 7, b + 1.75, 0.5, vel(66)); s.note(1, c[0] - 12, b + 2.5, 1.42, vel(76))
         for k in range(8):
             sw = 0.08 if k % 2 else 0                                                      # swing
             s.note(9, 42, b + k * 0.5 + sw + hum(0.015), 0.1, vel(38 if k % 2 else 52))
