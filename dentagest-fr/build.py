@@ -22,6 +22,11 @@ CFG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
 
 s = open(os.path.join(DZ, "index.html"), encoding="utf-8").read()
 
+# ---------- Snina (DZ only: BaridiMob, DA, Arabic, Cloud, DentaGest IA) ----------
+_i = s.find("/* SNINA:BEGIN */"); _j = s.find("/* SNINA:END */\n", _i)
+if _i < 0 or _j < 0: sys.exit("build-fr: Snina block not found")
+s = s[:_i] + s[_j + len("/* SNINA:END */\n"):]
+
 def rep(a, b, n=1):
     global s
     c = s.count(a)
