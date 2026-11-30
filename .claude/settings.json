@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "remotion@anthropic-plugin-directory": true,
+    "it-reelsmaker@anthropic-plugin-directory": true,
+    "social-media-skills@anthropic-plugin-directory": true
+  }
+}
