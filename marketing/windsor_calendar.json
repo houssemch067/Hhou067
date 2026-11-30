@@ -96,7 +96,15 @@
     "instagram",
     "facebook"
    ],
-   "status": "todo"
+   "status": "done",
+   "instagram": {
+    "media_id": "18101831966451493",
+    "first_comment_id": "18118570226031121"
+   },
+   "facebook": {
+    "post_id": "1434772993054182_122111437011550829"
+   },
+   "published_at": "2026-11-30T18:07 Africa/Algiers"
   },
   {
    "date": "2026-12-01",
