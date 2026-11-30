@@ -66,7 +66,7 @@ SCENE_LIST.push(['barsScene',barsScene]);
 
 /* Mention IA sur les plans de la présentatrice et du patient */
 function iaTag(t){ if((t>=3.48&&t<6.28)||t>=VEND) return; txt('Vidéo réalisée avec l’IA',60,1470,24,'rgba(255,255,255,0.75)','left',600); }
-SCENE_LIST.push(['iaTag',iaTag]);
+// mention IA retirée : le profil Instagram affiche déjà « Profil généré par l'IA »
 
 /* Carte de fin DentaGest (remplace celle du moteur : texte français, tout dans la zone sûre) */
 const SN_IMG=new Image();
