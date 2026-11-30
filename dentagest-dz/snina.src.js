@@ -114,9 +114,9 @@ const SN_SVG='<svg class="sn-svg" viewBox="0 0 100 112" aria-hidden="true"><defs
  '<ellipse class="sn-cheek" cx="28" cy="56" rx="5" ry="3"/><ellipse class="sn-cheek" cx="72" cy="56" rx="5" ry="3"/>'+
  '<path class="sn-mouth sn-m1" d="M42 57q8 8 16 0"/><path class="sn-mouth sn-m2" d="M40 55q10 13 20 0z"/><path class="sn-mouth sn-m3" d="M45 59q5 2 10 0"/></svg>';
 const SN_CSS=`
-#sn{position:fixed;left:0;top:0;width:66px;height:74px;z-index:16;transform:translate(-200px,-200px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sn{position:fixed;left:0;top:0;width:66px;height:74px;z-index:16;transform:translate(-200px,-200px);touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;will-change:transform}
 #sn.tour,#sn.msg{z-index:32}
-#sn .sn-in{width:100%;height:100%;animation:snBob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+#sn .sn-in{width:100%;height:100%;animation:snBob 2.6s ease-in-out infinite;transform-origin:50% 90%;will-change:transform}
 #sn .sn-face{width:100%;height:100%;transition:transform .35s}
 #sn.left .sn-face{transform:scaleX(-1)}
 #sn .sn-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgba(10,40,60,.28))}
@@ -142,13 +142,16 @@ const SN_CSS=`
 #sn.fly .sn-armL{transform:rotate(-25deg)}#sn.fly .sn-armR{transform:rotate(25deg)}
 #sn.hop .sn-in{animation:snHop .55s ease-out}
 #sn.spin .sn-in{animation:snSpin .8s ease-in-out}
+#sn.tuck{opacity:.6}#sn.tuck .sn-in{animation:none;transform:translateX(-28px) rotate(-14deg);transition:transform .25s}
+@media (max-width:899px){body.sn-on main .wrap{padding-bottom:104px}}
 #sn.peek{opacity:.85}#sn.peek .sn-in{animation:none;transform:translateX(-34px) rotate(18deg)}
 #sn .sn-z{position:absolute;right:-4px;top:-8px;font:800 13px var(--f-display,system-ui);color:var(--muted,#888);opacity:0;pointer-events:none}
 #sn.sleep .sn-z{animation:snZ 2.4s ease-in-out infinite}
 #sn .sn-dot{position:absolute;right:2px;top:4px;width:12px;height:12px;border-radius:50%;background:#E5484D;border:2px solid var(--surface,#fff);display:none}
 #sn.has-msg .sn-dot{display:block}
 .sn-trail{position:fixed;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff,#9FD3FF 60%,transparent 70%);pointer-events:none;z-index:31;animation:snTrail .7s ease-out forwards}
-#sn-spot{position:fixed;z-index:30;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5);transition:all .35s cubic-bezier(.2,.8,.2,1);animation:snRing 1.4s ease-in-out infinite}
+#sn-spot{position:fixed;z-index:30;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5);transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1)}
+#sn-spot::after{content:'';position:absolute;inset:-4px;border-radius:17px;border:3px solid var(--accent,#0B7A6A);animation:snRing 1.4s ease-in-out infinite;will-change:transform,opacity}
 #sn-bub{position:fixed;z-index:33;display:flex;flex-direction:column;max-width:min(320px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#111);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.45;border:1px solid var(--line,#e5e5e5);animation:snPop .28s cubic-bezier(.2,1.4,.4,1)}
 #sn-bub[dir=rtl]{font-family:Cairo,var(--f-body,system-ui),sans-serif}
 #sn-bub .sn-h{font:800 15px var(--f-display,system-ui);margin:0 0 6px;display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -174,9 +177,9 @@ const SN_CSS=`
 @keyframes snSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 @keyframes snZ{0%{opacity:0;transform:translate(0,0) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px) scale(1.1)}}
 @keyframes snTrail{to{opacity:0;transform:scale(.2)}}
-@keyframes snRing{0%,100%{box-shadow:0 0 0 4px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5)}50%{box-shadow:0 0 0 8px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5)}}
+@keyframes snRing{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:.35}}
 @keyframes snPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#sn .sn-in{animation:none}#sn-spot{animation:none}}
+@media (prefers-reduced-motion:reduce){#sn .sn-in{animation:none}#sn-spot::after{animation:none}}
 @media print{#sn,#sn-bub,#sn-spot{display:none!important}}`;
 const snSleep=ms=>new Promise(r=>setTimeout(r,ms));
 const snL=()=>SN.lang;
@@ -274,7 +277,7 @@ async function snEnd(run){
  const t=run||SN.tour;if(!t||t.ended)return;t.ended=1;if(t.el&&t.once)t.el.removeEventListener('click',t.once);SN.tour=null;t.i=1e9;if(t.res)t.res();
  snSpot(null);snCloseBub();const e=snEl();e.classList.remove('point');
  const hm=snHome();await snFly(hm.x,hm.y);e.classList.remove('tour');snMood('happy',1800);snMood('wave',1400);
- snBubble('<p style="margin:0">'+esc(snTx('bye'))+'</p>',{near:1});setTimeout(()=>{if(!SN.tour&&!SN.open){const b=$('#sn-bub');if(b&&!b.querySelector('button'))b.remove()}},2200);
+ if($('#modal').children.length)return;snBubble('<p style="margin:0">'+esc(snTx('bye'))+'</p>',{near:1});setTimeout(()=>{if(!SN.tour&&!SN.open){const b=$('#sn-bub');if(b&&!b.querySelector('button'))b.remove()}},2200);
 }
 /* ---------- Messages automatiques ---------- */
 function snSeen(){try{return JSON.parse(lsGet('dg_sn_seen')||'{}')}catch(e){return {}}}
@@ -308,7 +311,7 @@ function snLife(){
  addEventListener('hashchange',()=>{if(!SN.tour&&!SN.hidden){snMood('hop',560);if(SN.open&&!$('#sn-q'))snMsgClose()}});
 }
 function snReflow(){if(SN.hidden){const h=snHome();snPlace(-6,h.y);return}if(SN.tour){const t=SN.tour;if(t.el){const r=t.el.getBoundingClientRect();snSpot(r)}return}if(!SN.open){const h=snHome();snPlace(h.x,h.y)}}
-function snSetHidden(v){SN.hidden=v;lsSet('dg_sn_hide',v?'1':'');const e=snEl();e.classList.toggle('peek',v);snCloseBub();snReflow()}
+function snSetHidden(v){SN.hidden=v;lsSet('dg_sn_hide',v?'1':'');document.body.classList.toggle('sn-on',!v);const e=snEl();e.classList.toggle('peek',v);snCloseBub();snReflow()}
 function snClick(ev){
  const t=ev.target.closest('[data-sn]');if(!t)return;ev.preventDefault();ev.stopPropagation();const a=t.dataset.sn,k=t.dataset.k;
  if(a==='go'){snTour(k)}else if(a==='cat'){snPanel(0,k,($('#sn-q')||{}).value||'')}else if(a==='lang'){SN.lang=k;lsSet('dg_sn_lang',k);snPanel(0,SN.cat||'',($('#sn-q')||{}).value||'')}
@@ -327,10 +330,11 @@ function snBoot(){
  document.addEventListener('click',snClick,true);
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(SN.tour||SN.open)){if(SN.tour)snEnd();else{snCloseBub();snReflow()}}});
  document.addEventListener('pointerdown',ev=>{if(SN.open&&!SN.tour&&!ev.target.closest('#sn-bub,#sn')){snCloseBub();if(e.classList.contains('msg'))snMsgClose()}},true);
- addEventListener('resize',()=>setTimeout(snReflow,120));const mn=$('main');if(mn)mn.addEventListener('scroll',()=>{const t=SN.tour;if(t&&t.el){const r=t.el.getBoundingClientRect();snSpot(r);if(t.off&&!snEl().classList.contains('fly'))snPlace(r.left+t.off.dx,r.top+t.off.dy)}},{passive:true});
+ addEventListener('resize',()=>setTimeout(snReflow,120));const mn=$('main');if(mn)mn.addEventListener('scroll',()=>{if(!SN.tour&&!SN.open&&!SN.hidden){e.classList.add('tuck');clearTimeout(SN.tk);SN.tk=setTimeout(()=>e.classList.remove('tuck'),900)}},{passive:true});
+ if(mn)mn.addEventListener('scroll',()=>{const t=SN.tour;if(t&&t.el){const r=t.el.getBoundingClientRect();snSpot(r);if(t.off&&!snEl().classList.contains('fly'))snPlace(r.left+t.off.dx,r.top+t.off.dy)}},{passive:true});
  if(A.backup){const ob=A.backup;A.backup=function(){lsSet('dg_sn_bk',String(Date.now()));return ob.apply(this,arguments)}}
  snLife();
- if(lsGet('dg_sn_hide')){SN.hidden=true;e.classList.add('peek');snReflow()}else setTimeout(()=>snFly(h.x,h.y).then(()=>snMood('wave',1400)),400);
+ document.body.classList.add('sn-on');if(lsGet('dg_sn_hide')){SN.hidden=true;document.body.classList.remove('sn-on');e.classList.add('peek');snReflow()}else setTimeout(()=>snFly(h.x,h.y).then(()=>snMood('wave',1400)),400);
  setTimeout(snMessage,3500);setInterval(snMessage,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(snMessage,2500)});
 }
 /* démarrage : quand les données sont chargées */
