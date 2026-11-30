@@ -3992,7 +3992,7 @@ const SN_MSG=[
  {id:'premium',every:14,when:()=>LIC.status==='active'&&!LIC.premium,fr:()=>'Vous saviez ? Avec Premium, vous dites « rendez-vous pour Karim demain à 10 h » et DentaGest IA s’en occupe.',ar:()=>'هل تعلم؟ مع Premium تقول «موعد لكريم غدًا على العاشرة» وDentaGest IA يتكفّل بالباقي.',btn:['Découvrir','اكتشف'],go:()=>snTour('premium')}
 ];
 const SN_SVG='<svg class="sn-svg" viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="snG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCE9F2"/></linearGradient></defs>'+
- '<g class="sn-arm sn-armL"><path d="M20 56 C10 56 6 50 5 44" /></g><g class="sn-arm sn-armR"><path d="M80 56 C90 56 94 50 95 44"/><circle cx="95" cy="42" r="3.2"/></g>'+
+ '<g class="sn-arm sn-armL"><path d="M17 60C7 62 1 56-1 47"/><circle cx="-1.5" cy="44" r="4"/></g><g class="sn-arm sn-armR"><path d="M83 60C93 62 99 56 101 47"/><circle cx="101.5" cy="44" r="4"/></g>'+
  '<path class="sn-body" d="M50 15C38 6 17 8 13 27c-4 18 6 30 10 44 3 12 4 32 13 32s7-21 14-21 5 21 14 21 10-20 13-32c4-14 14-26 10-44C83 8 62 6 50 15z"/>'+
  '<path class="sn-shine" d="M25 25c2-6 7-9 13-9"/>'+
  '<g class="sn-eyes"><ellipse class="sn-eye" cx="38" cy="42" rx="7" ry="8.5"/><ellipse class="sn-eye" cx="62" cy="42" rx="7" ry="8.5"/><g class="sn-pup"><circle cx="38" cy="43" r="3.8"/><circle cx="62" cy="43" r="3.8"/><circle class="sn-glint" cx="39.6" cy="41" r="1.3"/><circle class="sn-glint" cx="63.6" cy="41" r="1.3"/></g></g>'+
@@ -4000,7 +4000,7 @@ const SN_SVG='<svg class="sn-svg" viewBox="0 0 100 112" aria-hidden="true"><defs
  '<ellipse class="sn-cheek" cx="28" cy="56" rx="5" ry="3"/><ellipse class="sn-cheek" cx="72" cy="56" rx="5" ry="3"/>'+
  '<path class="sn-mouth sn-m1" d="M42 57q8 8 16 0"/><path class="sn-mouth sn-m2" d="M40 55q10 13 20 0z"/><path class="sn-mouth sn-m3" d="M45 59q5 2 10 0"/></svg>';
 const SN_CSS=`
-#sn{position:fixed;left:0;top:0;width:62px;height:70px;z-index:16;transform:translate(-200px,-200px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sn{position:fixed;left:0;top:0;width:66px;height:74px;z-index:16;transform:translate(-200px,-200px);touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #sn.tour,#sn.msg{z-index:32}
 #sn .sn-in{width:100%;height:100%;animation:snBob 2.6s ease-in-out infinite;transform-origin:50% 90%}
 #sn .sn-face{width:100%;height:100%;transition:transform .35s}
@@ -4020,8 +4020,8 @@ const SN_CSS=`
 #sn .sn-m2{fill:#7A2E3B;opacity:0}#sn .sn-m3{opacity:0}
 #sn.happy .sn-m1{opacity:0}#sn.happy .sn-m2{opacity:1}
 #sn.sleep .sn-m1,#sn.sleep .sn-m2{opacity:0}#sn.sleep .sn-m3{opacity:1}
-#sn .sn-arm path{fill:none;stroke:#1F3340;stroke-width:3.4;stroke-linecap:round}#sn .sn-arm circle{fill:#fff;stroke:#1F3340;stroke-width:2.4}
-#sn .sn-armR{transform-origin:80px 56px;transition:transform .3s}#sn .sn-armL{transform-origin:20px 56px}
+#sn .sn-arm path{fill:none;stroke:#1F3340;stroke-width:4;stroke-linecap:round}#sn .sn-arm circle{fill:#fff;stroke:#1F3340;stroke-width:2.4}
+#sn .sn-armR{transform-origin:83px 60px;transition:transform .3s}#sn .sn-armL{transform-origin:17px 60px}
 #sn.wave .sn-armR{animation:snWave .45s ease-in-out 3}
 #sn.point .sn-armR{transform:rotate(var(--arm,0deg))}
 #sn.fly .sn-in{animation:none;transform:rotate(var(--tilt,0deg))}
@@ -4035,7 +4035,7 @@ const SN_CSS=`
 #sn.has-msg .sn-dot{display:block}
 .sn-trail{position:fixed;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff,#9FD3FF 60%,transparent 70%);pointer-events:none;z-index:31;animation:snTrail .7s ease-out forwards}
 #sn-spot{position:fixed;z-index:30;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5);transition:all .35s cubic-bezier(.2,.8,.2,1);animation:snRing 1.4s ease-in-out infinite}
-#sn-bub{position:fixed;z-index:33;max-width:min(320px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#111);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.45;border:1px solid var(--line,#e5e5e5);animation:snPop .28s cubic-bezier(.2,1.4,.4,1)}
+#sn-bub{position:fixed;z-index:33;display:flex;flex-direction:column;max-width:min(320px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#111);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.45;border:1px solid var(--line,#e5e5e5);animation:snPop .28s cubic-bezier(.2,1.4,.4,1)}
 #sn-bub[dir=rtl]{font-family:Cairo,var(--f-body,system-ui),sans-serif}
 #sn-bub .sn-h{font:800 15px var(--f-display,system-ui);margin:0 0 6px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 #sn-bub .sn-x{border:0;background:var(--surface2,#f3f3f3);width:30px;height:30px;border-radius:50%;font-size:16px;line-height:1;flex:none;color:inherit}
@@ -4046,7 +4046,7 @@ const SN_CSS=`
 #sn-bub .sn-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 #sn-bub .sn-cats button{border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:5px 10px;font-size:13px;font-weight:700}
 #sn-bub .sn-cats button.on{background:var(--accent,#0B7A6A);border-color:var(--accent,#0B7A6A);color:var(--accent-ink,#fff)}
-#sn-bub .sn-list{max-height:min(46vh,340px);overflow:auto;display:grid;gap:4px;margin:0 -4px 8px;padding:0 4px}
+#sn-bub .sn-list{flex:1 1 auto;min-height:90px;overflow:auto;display:grid;gap:4px;margin:0 -4px 8px;padding:0 4px}
 #sn-bub .sn-list button{text-align:start;border:0;background:var(--surface2,#f4f4f4);color:inherit;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600;display:flex;gap:8px;align-items:center}
 #sn-bub .sn-list button::after{content:"›";margin-inline-start:auto;opacity:.5;font-size:18px}
 #sn-bub[dir=rtl] .sn-list button::after{content:"‹"}
@@ -4071,8 +4071,8 @@ const snFill=s=>{let h=esc(s);if(snL()==='ar')h=h.replace(/«([^»]*)»/g,(_,x)=
 const snEl=()=>document.getElementById('sn');
 function snHome(){
  const n=$('#nav'),r=n?n.getBoundingClientRect():{top:innerHeight,right:0},w=innerWidth;
- if(w>=900)return {x:Math.round(r.right+16),y:innerHeight-70-18};
- return {x:12,y:Math.round((r.top||innerHeight)-70-12)};
+ if(w>=900)return {x:Math.round(r.right+16),y:innerHeight-74-18};
+ return {x:12,y:Math.round((r.top||innerHeight)-74-10)};
 }
 function snPlace(x,y){const e=snEl();SN.x=x;SN.y=y;e.style.transform='translate('+x+'px,'+y+'px)'}
 function snMood(c,ms){const e=snEl();if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);if(ms)setTimeout(()=>e.classList.remove(c),ms)}
@@ -4094,10 +4094,16 @@ function snSpot(r){let s=$('#sn-spot');if(!r){if(s)s.remove();return}if(!s){s=do
 function snBubble(html,opt){
  opt=opt||{};let b=$('#sn-bub');if(!b){b=document.createElement('div');b.id='sn-bub';b.setAttribute('role','dialog');document.body.appendChild(b)}
  b.setAttribute('dir',snL()==='ar'?'rtl':'ltr');b.setAttribute('lang',snL());b.innerHTML=html;b.style.visibility='hidden';b.style.left='0px';b.style.top='0px';
- const bw=b.offsetWidth,bh=b.offsetHeight,W=innerWidth,H=innerHeight,tx=SN.x+31,above=SN.y-bh-12,below=SN.y+82;
- let top=opt.near?(above>8?above:Math.min(below,H-bh-8)):(above>8?above:Math.max(8,H-bh-8));
- let left=Math.max(12,Math.min(W-bw-12,tx-bw/2));
- if(opt.avoid){const a=opt.avoid;if(top<a.bottom+6&&top+bh>a.top-6){const t2=a.bottom+10;top=t2+bh<H-8?t2:Math.max(8,a.top-bh-10)}}
+ b.style.maxHeight=opt.near?'':Math.max(260,SN.y-20)+'px';
+ const bw=b.offsetWidth,bh=b.offsetHeight,W=innerWidth,H=innerHeight;
+ /* zone à ne pas couvrir : Snina, et le bouton montré */
+ const U={left:SN.x,top:SN.y,right:SN.x+66,bottom:SN.y+74},a=opt.avoid;
+ if(a){U.left=Math.min(U.left,a.left);U.top=Math.min(U.top,a.top);U.right=Math.max(U.right,a.right);U.bottom=Math.max(U.bottom,a.bottom)}
+ let top;
+ if(!opt.near)top=Math.max(8,SN.y-bh-12);
+ else{const up=U.top-10-bh,down=U.bottom+10,fitUp=up>=8,fitDown=down+bh<=H-8;
+  top=a?(fitDown?down:fitUp?up:(U.top>H-U.bottom?Math.max(8,up):Math.min(H-bh-8,down))):(fitUp?up:fitDown?down:Math.max(8,H-bh-8))}
+ let left=Math.max(12,Math.min(W-bw-12,(a?(U.left+U.right)/2:SN.x+33)-bw/2));
  Object.assign(b.style,{left:left+'px',top:top+'px',visibility:''});return b;
 }
 function snCloseBub(){const b=$('#sn-bub');if(b)b.remove();SN.open=false}
@@ -4119,6 +4125,8 @@ function snPanel(fromMsg,cat,q){
 }
 /* ---------- Visite guidée : Snina vole jusqu'au bouton ---------- */
 async function snWait(sel,ms){const t0=Date.now();while(Date.now()-t0<ms){const l=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent||e.getClientRects().length);if(l.length)return l[0];await snSleep(90)}return null}
+/* attend que le défilement soit fini : position stable sur 3 mesures */
+async function snSettle(el){let last=null,same=0;const t0=Date.now();while(Date.now()-t0<1600){await snSleep(70);const r=el.getBoundingClientRect();if(last&&Math.abs(r.top-last.top)<1&&Math.abs(r.left-last.left)<1){if(++same>=3)return r}else same=0;last=r}return el.getBoundingClientRect()}
 async function snTour(id){
  const h=SN_HELP.find(x=>x.id===id);if(!h)return;snCloseBub();const run={id,i:0};SN.tour=run;snEl().classList.add('tour');snEl().classList.remove('has-msg','msg');
  for(;run.i<h.s.length;){
@@ -4129,11 +4137,11 @@ async function snTour(id){
   if(st.run&&A[st.run]){try{A[st.run]({},null,{})}catch(e){}await snSleep(380)}
   const el=await snWait(st.sel,2600);if(SN.tour!==run)return;
   let r=null;
-  if(el){el.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});await snSleep(reduceMotion()?60:480);r=el.getBoundingClientRect();snSpot(r);
+  if(el){el.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});r=await snSettle(el);snSpot(r);
    const W=innerWidth,cy=r.top+r.height/2-35;let x,y=cy,side;
    if(r.right+74<W){x=r.right+8;side='r'}else if(r.left-74>0){x=r.left-70;side='l'}else{x=Math.min(W-70,r.left+r.width/2-31);y=r.bottom+10>innerHeight-90?r.top-80:r.bottom+10;side='b'}
-   await snFly(x,y);const e=snEl();const ang=Math.atan2((r.top+r.height/2)-(SN.y+30),(r.left+r.width/2)-(SN.x+31))*180/Math.PI;
-   e.classList.toggle('left',side==='l');e.style.setProperty('--arm',((side==='l'?180-ang:ang)-(-40))+'deg');e.classList.add('point');
+   await snFly(x,y);r=el.getBoundingClientRect();snSpot(r);const e=snEl();const ang=Math.atan2((r.top+r.height/2)-(SN.y+30),(r.left+r.width/2)-(SN.x+31))*180/Math.PI;
+   const mir=side==='r'||(side==='b'&&r.left+r.width/2<SN.x+33);e.classList.toggle('left',mir);e.style.setProperty('--arm',((mir?180-ang:ang)+38)+'deg');e.classList.add('point');
    const once=()=>{el.removeEventListener('click',once);if(SN.tour===run){setTimeout(()=>{if(SN.tour===run){run.i++;snStepGo(h,run)}},650)}};el.addEventListener('click',once);run.el=el;run.once=once;
   }
   const last=run.i===h.s.length-1;
