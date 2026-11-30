@@ -1,72 +1,53 @@
-# Prompts Arena AI — 3 nouveaux Reels DentaGest (montage avec le plugin majed-video)
+# Prompts Arena AI — Reels DentaGest (générateur différent à chaque fois)
 
-Réglages pour chaque clip : **9:16**, la meilleure résolution possible (1080p si dispo), **modèle avec son et voix** (ex. Veo).
-Pour la dentiste : mode **image-to-video** avec `ref-dentiste-face.jpg` ou `ref-dentiste-cabinet.jpg` comme première image (même visage partout).
-Pas de texte, pas de sous-titres, pas de musique dans les clips, et **aucun écran de téléphone/PC visible** : je mets les vrais écrans de l'app au montage.
-Si la voix n'est pas en français ou si le visage change, régénérer seulement ce clip.
+Arena change de modèle à chaque génération : le même visage ne revient pas. Donc :
+- **la dentiste n'apparaît jamais de face** (mains, de dos, flou) ;
+- chaque personne n'apparaît que dans **un seul clip** (ou est décrite exactement pareil) ;
+- l'histoire passe par les **sous-titres, les vrais écrans de l'app et la musique** (ajoutés au montage).
+Chaque prompt commence par « Vertical 9:16 » ; si le clip sort en 16:9, je recadre (sujet toujours au centre).
+Musique : composée par Claude avec de vrais instruments (`marketing/music_compose.py`), libre de droits.
 
----
-
-## Reel 1 — « L'allergie » (alerte allergie des ordonnances) · ~17 s
-
-**A — HOOK, la patiente (4 s)**
+## Reel 1 — « L'allergie » · A déjà reçu (la patiente)
+**B — la main s'arrête (4 s)**
 ```
-Vertical 9:16, realistic, bright modern dental clinic in Algiers. Close-up of a North African woman in her late 50s wearing a light beige headscarf, sitting in a dental chair with a paper bib. She suddenly raises her hand, eyes wide, and says urgently in French with an Algerian accent: "Docteur ! Je suis allergique à la pénicilline !" Handheld, slight push-in. Real sound: clinic room tone, her voice close. No music, no text, no subtitles.
+Vertical 9:16 portrait video, realistic, centered subject. Extreme close-up of a dentist's hand in a navy-blue scrub sleeve writing on a white paper prescription pad on a clinic desk. The pen writes the word "Amoxicilline" in French handwriting, then stops abruptly and lifts off the paper. Shallow depth of field, soft daylight, slow push-in. Real sound: pen scratching on paper, then sudden silence. No face, no music, no subtitles, no logos.
 ```
-
-**B — la dentiste se fige (3 s)** · image-to-video avec `ref-dentiste-face.jpg`
+**C — l'ordonnance papier à la poubelle (3 s)**
 ```
-Vertical 9:16. The woman from the reference image, a dentist in navy-blue scrubs, holds a pen over a paper prescription pad. She freezes, looks up slowly with a shocked expression, then looks back down at the pad. Quick dramatic push-in on her face. Real sound: a pen stops scratching, silence. No dialogue, no music, no text.
+Vertical 9:16 portrait video, realistic, centered subject. Close-up of two hands in navy-blue scrub sleeves crumpling a handwritten paper prescription into a ball and dropping it into a small white trash bin next to a dental clinic desk. Quick, decisive movement. Real sound: paper crumpling, soft thud in the bin. No face, no music, no subtitles, no logos.
 ```
-
-**C — PAYOFF (6 s)** · image-to-video avec `ref-dentiste-cabinet.jpg`
+**D — fin rassurante (4 s)**
 ```
-Vertical 9:16. The same dentist from the reference image, same navy scrubs and thin gold necklaces, in the same bright clinic. She turns to the camera, relieved and confident, and says in French with a natural Algerian accent: "Maintenant, DentaGest m'arrête avant d'imprimer. Alerte rouge." She gives a small nod. Slow push-in, warm daylight. Real sound: soft room tone, her clear voice. No music, no text.
+Vertical 9:16 portrait video, realistic, centered subject. Over-the-shoulder shot from behind a dentist in navy-blue scrubs (face never visible) handing a neatly printed prescription to an older North African woman wearing a light beige headscarf, sitting in a modern dental chair. She reads it, smiles with relief and says in French: "Merci docteur." Warm daylight, slow push-in. Real sound: soft clinic room tone, her voice. No music, no subtitles, no logos.
 ```
-Montage : A → B → **vrai écran : ordonnance + alerte allergie rouge** → C → carte de fin. Musique : tension (A-B) puis rassurante (C).
+Montage : A (patiente) → B → **vrai écran : ordonnance + alerte allergie rouge** → C → D → carte de fin. Musique « suspense » (impact sur l'alerte).
 
----
-
-## Reel 2 — « Qui me doit encore ? » (Caisse, filtre Impayés) · ~16 s
-
-**A — HOOK (5 s)** · image-to-video avec `ref-dentiste-cabinet.jpg`
+## Reel 2 — « Qui me doit encore ? » (Caisse, filtre Impayés)
+**A — le cahier (4 s)**
 ```
-Vertical 9:16, realistic. The dentist from the reference image, navy scrubs, sits at a small reception desk covered with loose receipts and an old paper notebook. She flips the pages fast, sighs, and says to the camera in French, half-annoyed, half-amused: "Qui me doit encore de l'argent ce mois-ci ? Aucune idée." Handheld medium shot, natural light. Real sound: pages flipping, paper rustle, her voice. No music, no text.
+Vertical 9:16 portrait video, realistic, centered subject. Top-down close-up of hands flipping fast through an old paper notebook full of handwritten names and amounts in Algerian dinars, many crossed out, loose receipts sliding off the desk. A coffee cup on the side. Real sound: pages flipping, paper rustle, a frustrated sigh. No face, no music, no subtitles, no logos.
 ```
-
-**B — PAYOFF (5 s)** · image-to-video avec `ref-dentiste-face.jpg`
+**B — le stylo qui tape (3 s)**
 ```
-Vertical 9:16. The same dentist, same outfit, now relaxed, holding a phone (screen facing away from the camera, never visible). She glances at it, smiles and says in French: "Un filtre, et je vois tout. Au dinar près." Then she puts the old notebook in a drawer and closes it. Medium close-up, slow push-in. Real sound: drawer closing softly, her voice. No music, no text.
+Vertical 9:16 portrait video, realistic, centered subject. Close-up of a hand tapping a pen nervously on a messy reception desk covered with receipts, in a dental clinic. Shallow depth of field. Real sound: pen tapping, clinic ambience. No face, no music, no subtitles, no logos.
 ```
-Montage : A → **vrais écrans : Caisse → « Impayés » → liste + total** → B → carte de fin. Musique : lofi décontractée.
+**C — le cahier au tiroir (3 s)**
+```
+Vertical 9:16 portrait video, realistic, centered subject. Close-up of hands calmly placing an old paper notebook into a desk drawer and closing it, then the desk is tidy and clean. Soft daylight, satisfying slow motion. Real sound: drawer sliding shut. No face, no music, no subtitles, no logos.
+```
+Montage : A → B → **vrais écrans : Caisse → « Impayés » → liste + total** → C → carte de fin. Musique « lofi ».
 
----
-
-## Reel 3 — « C'est mon tour ? » (salle d'attente + grand écran) · ~15 s, humour
-
+## Reel 3 — « C'est mon tour ? » (salle d'attente + grand écran)
 **A — HOOK (4 s)**
 ```
-Vertical 9:16, realistic, comedic. A busy waiting room of a dental clinic in Algiers. An Algerian man in his 60s with a grey moustache leans toward the reception desk for the third time and asks in French with an Algerian accent, a bit impatient: "C'est mon tour, là ?" Behind him other patients look at each other. Handheld, natural light. Real sound: waiting-room murmur, his voice. No music, no text.
+Vertical 9:16 portrait video, realistic, comedic, centered subject. In the waiting room of a dental clinic in Algiers, an Algerian man in his 60s with a grey moustache and a beige jacket leans toward the reception desk and asks in French with an Algerian accent, a bit impatient: "C'est mon tour, là ?" Other patients behind him exchange looks. Handheld, natural light. Real sound: waiting-room murmur, his voice. No music, no subtitles, no logos.
 ```
-
-**B — la dentiste allume l'écran (4 s)** · image-to-video avec `ref-dentiste-cabinet.jpg`
+**B — l'écran (3 s)**
 ```
-Vertical 9:16. The dentist from the reference image, navy scrubs, walks into the waiting room holding a remote and points it at a TV on the wall (the TV screen is turned away from the camera or out of focus, never readable). Patients look up at the TV and nod calmly. Tracking shot. Real sound: soft click of the remote, murmur that quiets down. No dialogue, no music, no text.
+Vertical 9:16 portrait video, realistic, centered subject. A flat TV on the wall of a modern dental waiting room, its screen glowing but out of focus and unreadable. In the foreground, several seated patients look up at it and nod calmly. Slow push-in. Real sound: soft murmur quieting down. No dialogue, no music, no subtitles, no logos.
 ```
-
-**C — PAYOFF (5 s)** · image-to-video avec `ref-dentiste-face.jpg`
+**C — PAYOFF (4 s)**
 ```
-Vertical 9:16. The same dentist, smiling with a playful look at the camera, says in French: "Depuis, plus personne ne demande : c'est mon tour ?" She raises an eyebrow and smiles. Static close-up, slow push-in. Real sound: room tone, her voice. No music, no text.
+Vertical 9:16 portrait video, realistic, comedic, centered subject. In a calm dental waiting room, an Algerian man in his 60s with a grey moustache and a beige jacket sits back in his chair, relaxed, looks at a wall screen out of frame, smiles and gives a thumbs-up. Static medium shot, natural light. Real sound: quiet room tone. No dialogue, no music, no subtitles, no logos.
 ```
-Montage : A → B → **vrai écran : salle d'attente en mode « Grand écran »** → C → carte de fin. Musique : légère et drôle.
-
----
-
-## Musique (réelle, libre de droits pour la pub)
-Télécharger **1 morceau par Reel** (mp3) sur **pixabay.com/music** (usage commercial gratuit, sans attribution)
-ou dans la **Bibliothèque audio YouTube** (filtre « Attribution non requise »), puis me l'envoyer :
-- Reel 1 : chercher « suspense build up » ou « tension cinematic » (ou 1 morceau qui monte puis se libère)
-- Reel 2 : « lofi chill hip hop »
-- Reel 3 : « funny quirky » ou « comedy pizzicato »
-Ne pas prendre de musique d'artiste connu ni de son « tendance » Instagram : la pub serait coupée ou bloquée.
-Je cale les coupes et les zooms sur le rythme du morceau (mode « beat » du plugin) et je baisse la musique sous les voix.
+Montage : A → B → **vrai écran : salle d'attente « Grand écran »** → C → carte de fin. Musique « quirky ».
