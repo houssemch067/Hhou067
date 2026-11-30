@@ -13,6 +13,9 @@ here on purpose: the owner knows them.
 - **iPhone fixes:** 16 px fields on touch screens (no Safari zoom), patient tags under the name, safe-area padding.
 - **Publishing through Windsor** (Metricool is blocked by its plan limit): `marketing/windsor_calendar.json`, scheduled tasks at 10:05 / 18:05 (+ 3 Dec 13:05). 29 Nov 10:05 and 18:05 slots are done. 4 new presenter Reels and 5 new carousels made this session.
 
+- **Snina (LIVE since 30 Nov, owner's OK):** animated tooth mascot in the DZ app. Tap → help menu (34 questions, FR/AR, Darija search); she flies to the button, spotlights it and explains; multi-step tours. Local automated messages (trial end, expired, renew, rappels for tomorrow after 15:00, unpaid weekly, backup 14 days, first patient/RDV, Premium teaser), max one per 4 h. No AI, no server, 0 DA. Source `dentagest-dz/snina.src.js` → `python3 dentagest-dz/snina_build.py` inserts it into index.html between `SNINA:BEGIN/END`; the FR build strips it. Tested on iPhone 13 emulation (Chromium, CPU ×4): 60 fps idle/flight. Arabic texts need a native read.
+- **FR build is broken** (pre-existing): `dentagest-fr/build.py` still expects the removed Sourire IA card.
+
 **Waiting on the owner (ask at the start of the next chat):**
 1. Weekly review (29 Nov): the human/humour Reels reach 3–5× more than generated screen Reels; carousels are weakest; too many posts/day (incl. Buzzfy duplicates). **Proposed, not applied:** move the 30 Nov–3 Dec Reels from 10:05 to 20:30, and replace about half of the 18:05 carousels after 4 Dec with Reels. Needs the owner's yes.
 2. iPhone: the owner said the interface « looks like shit ». Fixes above are live; ask for a **screenshot** of anything still wrong.
