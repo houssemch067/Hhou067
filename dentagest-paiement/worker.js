@@ -238,8 +238,28 @@ async function adminHistory(env, json2) {
   const sales = keys.map((k) => ({ at: k.name.slice(5, 29), ...k.metadata || {} })).sort((a, b) => a.at < b.at ? 1 : -1);
   const month = (/* @__PURE__ */ new Date()).toISOString().slice(0, 7);
   const monthTotal = sales.filter((s) => s.at.startsWith(month)).reduce((t, s) => t + (Number(s.a) || 0), 0);
-  return json2({ sales: sales.slice(0, 60), count: sales.length, monthTotal, month, ai: await aiCost(env, month) });
+  const ai = await aiCost(env, month);
+  let dep = null;
+  try { dep = await depositCalc(env, month, ai, sales); } catch (e) { console.error("dep", e); }
+  return json2({ sales: sales.slice(0, 60), count: sales.length, monthTotal, month, ai, dep });
 }
+/* Dépôts à prévoir sur fal.ai (Sourire IA + vidéos IA) et Gemini (DentaGest IA), en $.
+   Coûts unitaires modifiables sans redéployer : FAL_SR_USD, FAL_VID_USD, GEM_ACTION_USD (sinon coût réel mesuré), AI_QUOTA_MONTH, SR_QUOTA_MONTH. */
+async function depositCalc(env, month, ai, sales) {
+  const rate = Number(env.USD_DZD || 270), today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const listAll = async (prefix) => { const out = []; let cursor; do { const r = await env.LICENCES.list({ prefix, cursor }); out.push(...r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor && out.length < 2000); return out; };
+  const premiums = (await listAll("endp:")).filter((k) => String(k.metadata && k.metadata.e || "") >= today).length;
+  const sumVals = async (prefix) => { let t = 0; for (const k of (await listAll(prefix)).slice(0, 400)) t += Math.max(0, Number(await env.LICENCES.get(k.name) || 0)); return t; };
+  const vidLeft = await sumVals("vid:DG-"), srLeft = await sumVals("qx:DG-"), iaLeft = await sumVals("iax:DG-");
+  const srU = Number(env.FAL_SR_USD || 0.075), vidU = Number(env.FAL_VID_USD || 0.49);
+  const gemU = Number(env.GEM_ACTION_USD) || (ai && ai.perActionDA ? ai.perActionDA / rate : 7 / rate);
+  const aiQ = Number(env.AI_QUOTA_MONTH || 500), srQ = Number(env.SR_QUOTA_MONTH || 30);
+  const used = premiums ? Math.min(1, (ai && ai.actions || 0) / (premiums * aiQ)) : 0;
+  const newPrem = sales.filter((x) => x.at.startsWith(month) && /^p(m|3|y)$/.test(x.p || "")).length;
+  return { rate, premiums, newPrem, used: Math.round(used * 100), vidLeft, srLeft, iaLeft, unit: { sr: srU, vid: vidU, gem: Math.round(gemU * 10000) / 10000 }, quota: { ai: aiQ, sr: srQ },
+    links: { fal: "https://fal.ai/dashboard/billing", gemini: "https://aistudio.google.com/usage", geminiBilling: "https://console.cloud.google.com/billing" } };
+}
+__name(depositCalc, "depositCalc");
 /* Coût réel de DentaGest IA (compteurs « iau: » écrits par dentagest-ai-agent). Tarifs en $ par million de jetons,
    modifiables sans redéployer via les variables AI_PRICE_IN / AI_PRICE_AUDIO / AI_PRICE_CACHED / AI_PRICE_OUT / USD_DZD. */
 async function aiCost(env, month) {
@@ -316,6 +336,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 
 <section class="c" id="aic" hidden><div class="k"><h2>DentaGest IA \u2014 co\xFBt r\xE9el ce mois</h2></div><p class="m" id="aisum"></p><table><tbody id="airows"></tbody></table></section>
 
+<section class="c" id="dep" hidden><div class="k"><h2>D\xE9p\xF4ts IA \xE0 pr\xE9voir (30 jours)</h2></div><p class="m" id="depsum"></p><div class="row" style="gap:10px;flex-wrap:wrap"><label class="m">Taux d\u2019utilisation pr\xE9vu <input id="depu" type="number" min="5" max="100" step="5" style="width:70px"> %</label><label class="m">Nouveaux Premium \xE0 ajouter <input id="depn" type="number" min="0" value="0" style="width:70px"></label><label class="m">1 $ = <input id="depr" type="number" min="100" style="width:80px"> DA</label></div><table><tbody id="deprows"></tbody></table><p class="m" id="deplinks"></p></section>
 <section class="c" id="crs" hidden><div class="k"><h2>Cr\xE9ateurs (codes promo)</h2></div>
 <p class="m">Remise dentiste : \u221210 % Standard, \u22125 % Premium (1er abonnement, pas les packs). Commission : 400 / 1 100 / 4 000 DA (Standard mois / 3 mois / an), 1 200 / 3 000 / 10 000 DA (Premium ; annuel en 5 000 + 5 000 apr\xE8s 90 jours).</p>
 <div class="row" style="margin:10px 0"><input id="crcode" placeholder="CODE (ex. NOUR)" maxlength="16" style="flex:1;min-width:120px;text-transform:uppercase"><input id="crname" placeholder="Nom du cr\xE9ateur" maxlength="60" style="flex:2;min-width:160px"><input id="crcontact" placeholder="WhatsApp / RIP pour le versement" maxlength="120" style="flex:3;min-width:200px"><select id="crfreq" style="font:inherit;padding:12px;border-radius:12px;border:1px solid var(--l);background:#1E1E1E;color:#fff"><option value="m">Versement mensuel</option><option value="s">Versement hebdomadaire</option></select><button id="crsave">Cr\xE9er</button></div><p class="err" id="crerr" hidden></p>
@@ -333,7 +354,8 @@ function logout(){KEY='';try{sessionStorage.removeItem('dgk')}catch(e){}$('#logi
 async function enter(){const e=$('#lerr');e.hidden=true;try{await history();try{sessionStorage.setItem('dgk',KEY)}catch(x){}$('#login').hidden=true;$('#form').hidden=$('#hist').hidden=$('#crs').hidden=false;crs();$('#dev').focus()}catch(err){e.textContent=err.message;e.hidden=false}}
 async function history(){const j=await call('/admin/api/history');
  if(j.ai){const a=j.ai;$('#aic').hidden=false;$('#aisum').textContent=a.actions+' actions \xB7 '+a.calls+' appels Gemini \xB7 '+a.cabinets+' cabinet(s) \xB7 co\xFBt \u2248 '+fmt(a.costDA)+(a.perActionDA!=null?' \xB7 '+a.perActionDA+' DA par action':'')+' (1 $ = '+a.rate+' DA)';
-  $('#airows').innerHTML=a.top.map(t=>'<tr><td>'+t.d+'</td><td>'+t.a+' actions<br><small>'+t.n+' appels</small></td><td class="n">'+fmt(t.da)+'</td></tr>').join('')}$('#mlabel').textContent='Ce mois ('+j.month.slice(5)+'/'+j.month.slice(0,4)+') :';$('#mtotal').textContent=fmt(j.monthTotal);
+  if(j.dep){DEP=j.dep;$('#dep').hidden=false;if(!$('#depu').value)$('#depu').value=Math.max(30,DEP.used);if(!$('#depr').value)$('#depr').value=DEP.rate;depCalc()}
+ $('#airows').innerHTML=a.top.map(t=>'<tr><td>'+t.d+'</td><td>'+t.a+' actions<br><small>'+t.n+' appels</small></td><td class="n">'+fmt(t.da)+'</td></tr>').join('')}$('#mlabel').textContent='Ce mois ('+j.month.slice(5)+'/'+j.month.slice(0,4)+') :';$('#mtotal').textContent=fmt(j.monthTotal);
  $('#rows').innerHTML=j.sales.map(s=>'<tr><td>'+frd(s.at.slice(0,10))+'<br><small>'+s.d+'</small></td><td>'+(NAMES[s.p]||s.p)+(s.n?'<br><small>'+s.n.replace(/[<>&]/g,'')+'</small>':'')+'</td><td class="n">'+fmt(s.a)+'<br><small>'+(s.x?'+'+s.x+(/^ia/.test(s.p)?' actions':' aper\xE7us'):'\u2192 '+frd(s.pe||s.e))+'</small></td></tr>').join('')||'<tr><td><small>Aucune vente manuelle pour l\u2019instant.</small></td></tr>'}
 function canIssue(){const ok=/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test($('#dev').value.trim().toUpperCase())&&PLAN;$('#issue').disabled=!ok;const q=$('#quote');if(!ok){q.hidden=true;return}
  call('/admin/api/cr-quote',{device:$('#dev').value.trim(),plan:PLAN}).then(j=>{q.hidden=false;q.innerHTML=j.code?'Code cr\xE9ateur <b>'+j.code+'</b> : montant attendu <b>'+fmt(j.amount)+'</b> (au lieu de '+fmt(j.base)+'). La commission est enregistr\xE9e \xE0 la g\xE9n\xE9ration.':'Montant attendu : <b>'+fmt(j.amount)+'</b>'}).catch(()=>{q.hidden=true})}
@@ -350,9 +372,22 @@ $('#crrows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
 $('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY)enter()};$('#key').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#dev').oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.startsWith('DG'))v=v.slice(2);v=v.slice(0,8);e.target.value=v?'DG-'+v.slice(0,4)+(v.length>4?'-'+v.slice(4):''):'';canIssue()};
 $('#plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;PLAN=b.dataset.p;document.querySelectorAll('#plans button').forEach(x=>x.classList.toggle('on',x===b));canIssue()};
+let DEP=null;const usd=n=>'$'+(Math.ceil(n*100)/100).toFixed(2);
+/* par abonn\xE9 Premium et par mois : quota DentaGest IA (Gemini) et Sourire IA (fal) \xD7 taux d'utilisation */
+function depPer(u){const d=DEP;return {gem:d.quota.ai*d.unit.gem*u,fal:d.quota.sr*d.unit.sr*u}}
+function depCalc(){const d=DEP;if(!d)return;const u=Math.min(100,Math.max(5,+$('#depu').value||30))/100,n=Math.max(0,+$('#depn').value||0),rate=+$('#depr').value||d.rate,pp=depPer(u),P=d.premiums+n;
+ const gem=P*pp.gem+d.iaLeft*d.unit.gem,fal=P*pp.fal+d.srLeft*d.unit.sr+d.vidLeft*d.unit.vid,worstG=P*depPer(1).gem+d.iaLeft*d.unit.gem,worstF=P*depPer(1).fal+d.srLeft*d.unit.sr+d.vidLeft*d.unit.vid;
+ $('#depsum').textContent=d.premiums+' abonn\xE9(s) Premium actif(s) ('+d.newPrem+' nouveau(x) ce mois) \xB7 utilisation r\xE9elle de DentaGest IA ce mois : '+d.used+' % du quota \xB7 non consomm\xE9 : '+d.vidLeft+' vid\xE9os IA, '+d.srLeft+' aper\xE7us Sourire IA, '+d.iaLeft+' actions IA de packs.';
+ const row=(n,a,b,c)=>'<tr><td>'+n+'</td><td class="n"><b>'+a+'</b></td><td class="n">'+b+'</td><td class="n"><small>'+c+'</small></td></tr>';
+ $('#deprows').innerHTML=row('','\xC0 d\xE9poser','\u2248 DA','Pire cas (quota complet)')+row('fal.ai (Sourire IA + vid\xE9os IA)',usd(fal),fmt(Math.round(fal*rate)),usd(worstF))+row('Gemini (DentaGest IA)',usd(gem),fmt(Math.round(gem*rate)),usd(worstG))+row('Par nouvel abonn\xE9 Premium','fal '+usd(pp.fal)+' \xB7 Gemini '+usd(pp.gem),fmt(Math.round((pp.fal+pp.gem)*rate)),'fal '+usd(depPer(1).fal)+' \xB7 Gemini '+usd(depPer(1).gem));
+ $('#deplinks').innerHTML='<a href="'+d.links.fal+'" target="_blank" rel="noopener">Recharger fal.ai \u2197</a> \xB7 <a href="'+d.links.gemini+'" target="_blank" rel="noopener">Usage Gemini (AI Studio) \u2197</a> \xB7 <a href="'+d.links.geminiBilling+'" target="_blank" rel="noopener">Facturation Google Cloud \u2197</a><br><small>Co\xFBts : vid\xE9o IA $'+d.unit.vid+' \xB7 aper\xE7u Sourire IA $'+d.unit.sr+' \xB7 action DentaGest IA $'+d.unit.gem+' (mesur\xE9 ce mois).</small>'}
+['depu','depn','depr'].forEach(i=>document.addEventListener('input',e=>{if(e.target&&e.target.id===i)depCalc()}));
+/* apr\xE8s un Premium : rappel du d\xE9p\xF4t \xE0 faire pour cet abonn\xE9 */
+function depNote(j){if(!DEP||!j||j.kind!=='licence'||!/^p(m|3|y)$/.test(j.plan||''))return;const m={pm:1,p3:3,py:12}[j.plan],u=Math.min(100,Math.max(5,+$('#depu').value||30))/100,pp=depPer(u),rate=+$('#depr').value||DEP.rate;
+ const el=document.createElement('p');el.className='m';el.innerHTML='\uD83D\uDCB5 \xC0 d\xE9poser pour cet abonn\xE9 ('+m+' mois, '+Math.round(u*100)+' % d\u2019utilisation) : <b>fal.ai '+usd(pp.fal*m)+'</b> + <b>Gemini '+usd(pp.gem*m)+'</b> (\u2248 '+fmt(Math.round((pp.fal+pp.gem)*m*rate))+'). <a href="'+DEP.links.fal+'" target="_blank" rel="noopener">fal.ai \u2197</a> \xB7 <a href="'+DEP.links.geminiBilling+'" target="_blank" rel="noopener">Google Cloud \u2197</a>';$('#rinfo').after(el);setTimeout(()=>{DEP.premiums++;depCalc()},0)}
 let MSG='';
 $('#issue').onclick=async()=>{const e=$('#ierr');e.hidden=true;const btn=$('#issue');btn.disabled=true;btn.textContent='\u2026';
- try{const j=await call('/admin/api/issue',{device:$('#dev').value.trim(),plan:PLAN,note:$('#note').value.trim()});
+ try{const j=await call('/admin/api/issue',{device:$('#dev').value.trim(),plan:PLAN,note:$('#note').value.trim()});setTimeout(()=>depNote(j),50);
   if(j.kind==='pack'&&j.vid){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' vid\xE9os IA ajout\xE9es (solde : '+j.extra+'). Rien \xE0 envoyer : elles apparaissent dans le Studio.';$('#code').hidden=true;
    MSG='Bonjour, votre pack de '+j.n+' vid\xE9os IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Studio \u2192 Vid\xE9os de cas \u2192 Plan IA. Bonne cr\xE9ation !'}
   else if(j.kind==='pack'&&j.ai){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' actions DentaGest IA ajout\xE9es (solde des packs : '+j.extra+'). Rien \xE0 envoyer : elles sont disponibles tout de suite.';$('#code').hidden=true;
@@ -383,7 +418,7 @@ var PRICES = {
   ia300: { amount: 3e3, aiPack: 300, label: "Pack +300 actions DentaGest IA" },
   // one-time pack: +20 Sourire IA previews (no licence change). Cost ≈ 405 DA at fal prices.
   pk20: { amount: 700, pack: 20, label: "Pack +20 aper\xE7us Sourire IA" },
-  // packs Vidéos IA (Studio) : plans cinématiques image→vidéo via fal (compteur vid:<appareil>, sans expiration). Coût ≈ 150 DA le plan de 5 s.
+  // packs Vidéos IA (Studio) : plans cinématiques image→vidéo via fal (compteur vid:<appareil>, sans expiration). Coût fal : 0,49 $ le plan de 5 s (≈ 132 DA à 270 DA/$).
   vid5: { amount: 2500, vidPack: 5, label: "Pack 5 vid\xE9os IA" },
   vid15: { amount: 6500, vidPack: 15, label: "Pack 15 vid\xE9os IA" },
   vid40: { amount: 15e3, vidPack: 40, label: "Pack 40 vid\xE9os IA" }

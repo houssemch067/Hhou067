@@ -8,7 +8,52 @@ import AI_TOOLS from "./ai-tools.txt";
 import AI_ENGINE from "./ai-engine.txt";
 import AI_CSS from "./ai-css.txt";
 import MANIFEST from "./manifest.txt";
+// CAS-BEGIN
+import CAS_BF_0 from "./cas-bf-0.bin";
+import CAS_BF_1 from "./cas-bf-1.bin";
+import CAS_BF_2 from "./cas-bf-2.bin";
+import CAS_BF_3 from "./cas-bf-3.bin";
+import CAS_BF_4 from "./cas-bf-4.bin";
+import CAS_BLANCH_0 from "./cas-blanch-0.bin";
+import CAS_BLANCH_1 from "./cas-blanch-1.bin";
+import CAS_BLANCH_2 from "./cas-blanch-2.bin";
+import CAS_BRIDGE_0 from "./cas-bridge-0.bin";
+import CAS_BRIDGE_1 from "./cas-bridge-1.bin";
+import CAS_FACE_0 from "./cas-face-0.bin";
+import CAS_FACE_1 from "./cas-face-1.bin";
+import CAS_IMPLANT_0 from "./cas-implant-0.bin";
+import CAS_IMPLANT_1 from "./cas-implant-1.bin";
+import CAS_ODF_0 from "./cas-odf-0.bin";
+import CAS_ODF_1 from "./cas-odf-1.bin";
+import CAS_ODF_2 from "./cas-odf-2.bin";
+import CAS_ODF_3 from "./cas-odf-3.bin";
+import CAS_ODF_4 from "./cas-odf-4.bin";
+// CAS-END
 /* fichiers servis par le Worker (et non par les assets) : service worker + assistant DentaGest IA */
+// CASMAP-BEGIN
+/* photos d'exemple des « Vidéos de cas » (modules binaires : le dépôt des fichiers statiques est bloqué depuis la session cloud) */
+var CAS = {
+  "/demo/cas/bf-0.jpg": CAS_BF_0,
+  "/demo/cas/bf-1.jpg": CAS_BF_1,
+  "/demo/cas/bf-2.jpg": CAS_BF_2,
+  "/demo/cas/bf-3.jpg": CAS_BF_3,
+  "/demo/cas/bf-4.jpg": CAS_BF_4,
+  "/demo/cas/blanch-0.jpg": CAS_BLANCH_0,
+  "/demo/cas/blanch-1.jpg": CAS_BLANCH_1,
+  "/demo/cas/blanch-2.jpg": CAS_BLANCH_2,
+  "/demo/cas/bridge-0.jpg": CAS_BRIDGE_0,
+  "/demo/cas/bridge-1.jpg": CAS_BRIDGE_1,
+  "/demo/cas/face-0.jpg": CAS_FACE_0,
+  "/demo/cas/face-1.jpg": CAS_FACE_1,
+  "/demo/cas/implant-0.jpg": CAS_IMPLANT_0,
+  "/demo/cas/implant-1.jpg": CAS_IMPLANT_1,
+  "/demo/cas/odf-0.jpg": CAS_ODF_0,
+  "/demo/cas/odf-1.jpg": CAS_ODF_1,
+  "/demo/cas/odf-2.jpg": CAS_ODF_2,
+  "/demo/cas/odf-3.jpg": CAS_ODF_3,
+  "/demo/cas/odf-4.jpg": CAS_ODF_4
+};
+// CASMAP-END
 var FILES = {
   "/sw.js": [SW_JS, "application/javascript"],
   "/ai/dentagest-agent-widget.js": [AI_WIDGET, "application/javascript"],
@@ -452,6 +497,9 @@ var worker_default = {
     if (u.pathname === "/wa/webhook") return webhook(req, env, ctx);
     if (u.pathname === "/suivi") return suivi(env, u);
     if (u.pathname.startsWith("/downloads/")) return Response.redirect(u.origin + "/installer-android", 302);
+    const cas = CAS[u.pathname];
+    if (cas && (req.method === "GET" || req.method === "HEAD"))
+      return new Response(req.method === "HEAD" ? null : cas, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=604800" } });
     const file = FILES[u.pathname];
     if (file && (req.method === "GET" || req.method === "HEAD"))
       return new Response(req.method === "HEAD" ? null : file[0], { headers: { "content-type": file[1] + "; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });

@@ -28,6 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORKER_FILES = {"/sw.js": "sw.txt", "/ai/dentagest-agent-widget.js": "ai-widget.txt", "/ai/dentagest-agent-tools.js": "ai-tools.txt",
                 "/ai/dentagest-studio-engine.js": "ai-engine.txt", "/ai/dentagest-agent-widget.css": "ai-css.txt",
                 "/manifest.webmanifest": "manifest.txt"}
+# example photos of the « Vidéos de cas », embedded as binary modules (imports listed in server.js, CAS block)
+BIN_FILES = {"/demo/cas/" + f: "cas-" + f[:-4] + ".bin" for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "demo", "cas"))) if f.endswith(".jpg")}
 PUBLIC = os.path.join(HERE, "public")
 
 
@@ -54,7 +56,7 @@ def deploy():
         for f in fs:
             p = os.path.join(d, f)
             rel = "/" + os.path.relpath(p, PUBLIC).replace(os.sep, "/")
-            if rel in WORKER_FILES:  # servis par server.js (modules texte), pas par les assets
+            if rel in WORKER_FILES or rel in BIN_FILES:  # servis par server.js (modules texte), pas par les assets
                 continue
             data = open(p, "rb").read()
             b64 = base64.b64encode(data).decode()
@@ -97,7 +99,7 @@ def deploy():
                          {"type": "service", "name": "PAY", "service": "dentagest-paiement", "environment": "production"}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
-                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest"]}}}
+                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest", "/demo/cas/*"]}}}
     fd, metaf = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps(meta).encode()); os.close(fd)
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,
@@ -105,7 +107,8 @@ def deploy():
               "-F", "app-index.html=@%s;filename=app-index.html;type=text/plain" % os.path.join(HERE, "index.html"),
               "-F", "installer-android.html=@%s;filename=installer-android.html;type=text/plain" % os.path.join(HERE, "installer-android.html"),
               "-F", "decouvrir.html=@%s;filename=decouvrir.html;type=text/plain" % os.path.join(HERE, "decouvrir.html")]
-             + sum([["-F", "%s=@%s;filename=%s;type=text/plain" % (m, os.path.join(PUBLIC, *k.strip("/").split("/")), m)] for k, m in WORKER_FILES.items()], []))
+             + sum([["-F", "%s=@%s;filename=%s;type=text/plain" % (m, os.path.join(PUBLIC, *k.strip("/").split("/")), m)] for k, m in WORKER_FILES.items()], [])
+             + sum([["-F", "%s=@%s;filename=%s;type=application/octet-stream" % (m, os.path.join(PUBLIC, *k.strip("/").split("/")), m)] for k, m in BIN_FILES.items()], []))
     os.remove(metaf)
     print("deploy:", r.get("success"), r.get("errors"))
     if not r.get("success"):
@@ -114,7 +117,7 @@ def deploy():
     # 3) verify
     import time; time.sleep(8)
     check()
-    for p in ["demo/sourire-1.jpg", "fonts/fonts.css", "icons/icon-192.png", "installer-android"]:
+    for p in ["demo/cas/bf-0.jpg", "demo/sourire-1.jpg", "fonts/fonts.css", "icons/icon-192.png", "installer-android"]:
         code = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", LIVE + "/" + p], capture_output=True, text=True).stdout
         print(p, code)
     s = curl([API + "/settings"])

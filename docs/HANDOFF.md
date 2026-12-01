@@ -25,6 +25,15 @@ here on purpose: the owner knows them.
 - **iPhone stability**: `html.ios`; no pull-to-refresh; sheets + AI panel follow `visualViewport` (`--vvh`/`--vvt`); 100dvh; no View Transitions on iOS; Studio photos 1600 px. **Not tested in real Safari** (WebKit download is blocked in the cloud session) → ask the owner if reloads / keyboard / slowness are fixed.
 - **/decouvrir** updated (28 templates, labo/radios/dépenses, 5 AI actions in the trial).
 
+### Vidéos de cas + Vidéos IA par packs (LIVE 1 Dec evening, owner's « Deploy »)
+- **Studio → « Vidéos de cas »**: 29 templates (`CVM` in index.html) in 5 families (Timelapse, Cas clinique, Éducation, Visage, Plans IA). Edited on the phone (canvas 1080×1920 + `rlMusic`, MP4 via `rlRecorder`), length 15/20/30 s (`CV.len`, AI clip/title/end fixed), transitions (`CV_TRS`: auto, glissement, zoom, flash, balayage, fondu, flou).
+- **Previews = example cases** (`CV_CASES`, files `public/demo/cas/*.jpg`, AI-made, marked « EXEMPLE · photos IA »; export blocked until the dentist adds his own photos). ODF series (odf-0..4, GPT Image via Higgsfield), bridge caries→zircone, implant, whitening, and the owner's Google Flow face case `bf-0..4` (visage avant, bouche avant, préparations, bridge, visage après). Credits: `dentagest-dz/CREDITS-cas.txt`.
+- **Visage templates** (`vz-*`): slots `CV_ROLES` (fb, mb, prep, ma, fa; only the 2 faces required); zoom on the smile via `cvFocus` (phFocus, fallback `rlDet`).
+- **Example photos are served by `server.js` as binary modules** (`CAS` block, `BIN_FILES` in deploy.py) because static uploads fail from the cloud session. Adding a photo = add the jpg + an import line in server.js.
+- **AI shots (paid by packs)**: `/api/vid/*` relayed by the app Worker (binding `PAY`) to `dentagest-paiement` (`/vid/credits|start|status|file`), model `fal-ai/kling-video/v2.1/pro/image-to-video` (5 s, $0.49 ≈ 132 DA), credits in KV `vid:<device>`, refund on failure. Packs: 5 = 2 500 DA, 15 = 6 500 DA, 40 = 15 000 DA (owner OK 1 Dec), credited from `/admin`.
+- **/admin « Dépôts IA à prévoir »**: active Premium count, unused pack credits, real Gemini cost per action → $ to deposit on fal.ai and Gemini (adjustable usage %, new subscribers, $ rate) + a reminder after each Premium code, with links. Unit costs overridable by env vars `FAL_SR_USD`, `FAL_VID_USD`, `GEM_ACTION_USD`.
+- Rollback: `dentagest-paiement/worker.live-2026-12-01.js`. Test device for the real generation: `DG-TEST-VID1`.
+
 ### Sales situation (1 Dec)
 27 trials, **0 real sales** (the 3–4 « sales » are the owner's own devices), only 1 contact left before the fix. The owner **refused giving extra trial days** — don't propose it again. Next step: read `/suivi` (reasons + usage) after a few days and fix the top reason. Ideas not yet proposed in detail: Click-to-WhatsApp ads (needs budget OK), direct outreach to dentists, referral.
 
