@@ -14,7 +14,7 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','rv');fs.mkdi
  await p.evaluate(()=>{['onb','dgi','splash'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Amina Benali',cabinet:'Golden Smile',tel:'0550 12 34 56',onboarded:true,trialStart:new Date().toISOString()});Store.saveConfig();licRefresh()});
  const R={},W=ms=>p.waitForTimeout(ms);
  await p.evaluate(()=>{location.hash='#reel'});await W(2000);await p.tap('.vs-home [data-a="ia-hub"]');await W(2500);await p.screenshot({path:OUT+'/0_hub.png'});
- R.hubFree=await p.evaluate(()=>[...document.querySelectorAll('.va-tile i')].filter(e=>e.innerText==='Gratuit').length);
+ R.hubFree=await p.evaluate(()=>[...document.querySelectorAll('.va-tile i')].filter(e=>e.innerText==='Premium').length);
  await p.tap('[data-a="va-open"][data-k="maillage"]');await W(1500);R.title=await p.evaluate(()=>$('.sheet h2,.sheet-h b,.sheet header')?.innerText||document.querySelector('.sheet').innerText.slice(0,40));
  await p.evaluate(()=>{CV.busy=false});await p.setInputFiles('#cv_files',['bf-0','bf-1','bf-2','bf-3','bf-4'].map(n=>path.join(root,'public/demo/cas/'+n+'.jpg')));await W(2500);
  R.photos=await p.evaluate(()=>CV.ph.length);await p.screenshot({path:OUT+'/1_maillage_sheet.png'});
@@ -23,5 +23,6 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','rv');fs.mkdi
   for(const k of RV_IDS){CV.tpl='rv-'+k;CV.sc=0.5;const L=cvScenes(),s=L[0],seg=s.per;out[k]=[0.35,0.9,1.4].map(m=>{cvDraw(x,Math.min(s.d-0.01,seg*m));return c.toDataURL('image/jpeg',0.8)});out[k+'_end']=(cvDraw(x,cvTotal()-0.5),c.toDataURL('image/jpeg',0.8))}
   CV.tpl=save;CV.sc=1;CV.busy=false;return out});
  for(const [k,arr] of Object.entries(R.frames)){(Array.isArray(arr)?arr:[arr]).forEach((d,i)=>fs.writeFileSync(OUT+'/'+k+'_'+i+'.jpg',Buffer.from(d.split(',')[1],'base64')))}
- delete R.frames;R.total=await p.evaluate(()=>Math.round(cvTotal()));R.vidCalls=vid.filter(x=>x!=='/api/vid/credits');
+ delete R.frames;R.lockedNonPremium=await p.evaluate(async()=>{LIC.premium=false;CV.busy=false;document.querySelector('[data-a="vs-dl"]').click();await new Promise(r=>setTimeout(r,600));return !CV.busy&&!!document.querySelector('.sheet')&&!/rv-/.test(location.hash)});
+ R.premiumRecords=await p.evaluate(async()=>{LIC.status='active';LIC.premium=true;rvOpen('maillage');await new Promise(r=>setTimeout(r,400));document.querySelector('[data-a="vs-dl"]').click();await new Promise(r=>setTimeout(r,1500));return CV.busy&&CV.rec});R.total=await p.evaluate(()=>Math.round(cvTotal()));R.vidCalls=vid.filter(x=>x!=='/api/vid/credits');
  console.log(JSON.stringify(R,null,1));console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(0)})();
