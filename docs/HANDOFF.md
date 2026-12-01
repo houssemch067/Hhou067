@@ -4,6 +4,30 @@ Everything a new session needs to continue the work: the app, how to deploy it, 
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
 here on purpose: the owner knows them.
 
+## ACCESS — what Claude can reach and do (read this when the owner says « remember »)
+
+**Repository & branch**: `houssemch067/Hhou067`, work branch `ccr-e34aa358-lky015` (commit + push after every change). GitHub via `gh api` only.
+
+**Connected services (credentials injected by the session proxy, nothing to paste):**
+- **Cloudflare API** (`api.cloudflare.com`, account `e78b872a8a559dab72f13f4ad15100f5`): deploy Workers, KV, D1, Workers AI.
+  - Workers: `dentagest-dz` (app, bindings ASSETS, DB D1 `45d65d60-…`, AGENT, **PAY**, secrets LEADS_KEY/PEPPER), `dentagest-ai-agent` (Gemini), `dentagest-paiement` (licences, packs, `/admin`, AI videos; secrets FAL_KEY, LICENCE_PRIVATE_JWK, STATS_KEY; KV LICENCES `2ebeb173146c492a86a4bd390a57dfc0`).
+  - Deploy: `python3 dentagest-dz/deploy.py` (`--check`), `python3 dentagest-paiement/deploy.py` (`--check`), `python3 ai-agent/deploy_production.py`. Always tests first + owner's « go ».
+  - **Workers AI image models** (free 10 000 neurons/day, ~10 images): `@cf/black-forest-labs/flux-2-dev` (text-to-image + edit with `input_image_0`), flux-1-schnell, leonardo lucid-origin/phoenix. Script: scratch `gen.sh` pattern (multipart POST to `/ai/run/<model>`). Bad at dental pathology (crowding, gaps).
+  - R2 is **not enabled** on the account.
+- **fal.ai**: only through the payment Worker (its FAL_KEY); fal.ai itself is blocked from the sandbox. Models used: `fal-ai/kling-video/v2.1/pro/image-to-video` ($0.49 / 5 s, `tail_image_url` = end frame), `fal-ai/nano-banana/edit` ($0.039), `fal-ai/flux-general/inpainting` (Sourire IA). **Limit: 10 concurrent requests** on the account. Generate through the live app: `POST https://dentagest-dz.dentagestdz.workers.dev/api/vid/start` with test device `DG-TEST-VID1` (give credits with a KV PUT `vid:DG-TEST-VID1`; KV takes ~1 min to propagate). Spending fal credit needs the owner's OK.
+- **Higgsfield MCP** (balance ~0.5 credit left on 1 Dec): image/video generation (GPT Image 2.6 is the best for realistic dental pathology), **media hosting**: `media_upload` → curl PUT with `If-None-Match: *` → `media_confirm` = permanent CloudFront URL (used for reels and the 27 AI reel previews, list in `marketing/reels-ia-previews.json`).
+- **Windsor.ai MCP**: Instagram @dentagest_dz + Facebook page — publish posts/reels (`create_video_post`, `create_reel`, comments) and read stats. A publish can time out: check with `get_data` before retrying. Meta Ads read/write (never Advantage+, never raise spend without the owner's amount).
+- **Metricool MCP**: scheduling/analytics (IDs in section 3).
+- **Scheduled tasks** (claude-code-remote): `trig_01YEtEzuM4F1som1AbxV81ja` (10:05) and `trig_01KUtbLvUUBiFFq4SXURNYxG` (18:05) publish the slots of `marketing/windsor_calendar.json`.
+- **Web**: WebSearch works. Many sites are blocked for fetching (fal.ai, dentiphoto.ai/.com, apps.apple.com, wikimedia, pexels, unsplash, `dentagest-paiement.*.workers.dev`, CloudFront from curl). Ask the owner for screenshots/screen recordings instead.
+- **Playwright + Chromium** pre-installed (iPhone 13 emulation, tests in `dentagest-dz/tests/`); ffmpeg, Python/PIL available for video/image work.
+
+**The owner can make images for free**: Google Flow (unlimited Nano Banana) and some free Higgsfield generations → when realistic images are needed (dental cases, assets), **give him copy-paste prompts** (same character: make image 1 first, use it as reference for the others).
+
+**Cannot do from the cloud session**: upload new static files to Workers Assets (proxy) → serve them from `server.js` (text modules `WORKER_FILES`, binary modules `BIN_FILES`/`CAS` block), or host on Higgsfield CloudFront; reach the paiement Worker URL directly (use the app relay `/api/vid/*`); test real Safari/iPhone (WebKit download blocked).
+
+**Always ask the owner before**: any live deploy, spending fal/Higgsfield/ads money, publishing something new, deleting anything.
+
 ## 000. NEWEST — state at the end of 1 Dec 2026 (read this first)
 
 ### ▶ Start here (when the owner says « read »)

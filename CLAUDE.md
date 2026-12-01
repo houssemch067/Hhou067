@@ -3,7 +3,7 @@
 Dental practice app for Algerian dentists (French UI, usage guide in French and Arabic), plus its
 Instagram marketing (@dentagest_dz).
 
-**Read `docs/HANDOFF.md` first.** When the owner just says « read » (or « read docs/handoff »), read the whole of `docs/HANDOFF.md` — start with « ▶ Start here » in section 000 — then summarise the current state and the decisions waiting for him. It holds the full current state:
+**Read `docs/HANDOFF.md` first.** When the owner just says « read » (or « read docs/handoff »), read the whole of `docs/HANDOFF.md` — start with « ▶ Start here » in section 000 — then summarise the current state and the decisions waiting for him. When the owner says « remember », read the section « ACCESS — what Claude can reach and do » at the top of `docs/HANDOFF.md` (then the rest of the file), and summarise in a few lines what you can access and do (services, deploys, generation tools, limits) and what needs his OK. It holds the full current state:
 - the deploy procedure
 - Instagram and Metricool IDs
 - the content calendar
