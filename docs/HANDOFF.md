@@ -1,45 +1,43 @@
-# DentaGest DZ — hand-off (last updated 29 Nov 2026, ~20:30 Algiers)
+# DentaGest DZ — hand-off (last updated 1 Dec 2026, end of session)
 
 Everything a new session needs to continue the work: the app, how to deploy it, Instagram, ads,
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
 here on purpose: the owner knows them.
 
-## 000. NEWEST — 1 Dec 2026 (read this first)
+## 000. NEWEST — state at the end of 1 Dec 2026 (read this first)
 
-**Deployed live on 1 Dec 2026 (owner's « go »), verified `live page == index.html`:**
-- **Facture assurance**: « Facture » button on the patient page, the Create menu, the Caisse, the payment sheet and a Snina tile.
-  Tick acts → PDF with insurer (CNAS/CASNOS/mutuelle…), social-security N°, insured person, amount in words, « FACTURE ACQUITTÉE ».
-  No new collection (no Worker change): the invoice N° is stored on the acts (`paiements.fact`, `factDate`); insurer data on `patients.assur`.
-  Optional **NIF** field in Settings (`config.nif`).
-- **Simpler ordonnance editor** with live preview and 1-tap medicine buttons; **modern line icons** (app style) in the editor and Snina.
-- **Snina**: 13 one-tap tasks (« Je veux… ») incl. Facture, Patient sans RDV, Mes tarifs; « Fais-le pour moi » in every guide;
-  39 guides (new: changer/annuler un RDV, imprimer/envoyer une ordonnance, paiement en plusieurs fois, mes tarifs).
-  Tested on iPhone: every guide step's target exists, every task opens the right screen, no errors.
+### ▶ Start here (when the owner says « read »)
+1. Read this whole file (sections 000 → 10), then `CLAUDE.md` rules. Answer in the owner's language (English/French).
+2. Live app = `dentagest-dz/index.html` (+ `server.js`, `public/ai/*`); check with `python3 dentagest-dz/deploy.py --check`. **Ask the owner before any deploy.**
+3. Before any deploy, run the Playwright suite in `dentagest-dz/tests/` (at least `sntest.js`, `feattest.js`, `iostest.js`; `ERRORS []` expected). See its README.
+4. Open decisions waiting for the owner are listed under « Waiting for the owner » below — ask about them first.
 
-**12 Reels from 2 MAGI-2 generations** (Snina ×6, dentist character ×6): prompts `marketing/magi2-prompts.md`,
-captions `marketing/magi-reels-captions.md`, Snina reference `marketing/refs/snina-ref.png`.
-Built with the majed-video engine + a reusable template (session scratchpad `mg/build.py`, `mg/scenes.tpl.js`):
-0.7 s cold open (payoff first) → AI shot with hook text from frame 0 → real app screens in a phone with tap → end card, −14 LUFS.
-Virality Predictor on the 2 previous reels: hook 26/32 (weak), sustain 97–100 → hence the cold open. Scheduling still to agree with the owner
-(proposal: the 10:05 video slots 4–10 Dec, older generic videos pushed back a week). A Genjutsu « dentist pointing » ad is pending (owner generates on higgsfield.ai).
-The 12 rendered reels were sent to the owner on 1 Dec (files in the session scratchpad only; template copied to `marketing/magi-reels/`).
+### What is LIVE (all deployed on 1 Dec with the owner's « go », checked `live page == index.html`)
+- **Facture assurance** (CNAS/CASNOS/mutuelle): invoice N° stored on the acts (`paiements.fact`, `factDate`), insurer on `patients.assur`, optional `config.nif`; PDF with amount in words + « FACTURE ACQUITTÉE ».
+- **Ordonnance**: simpler editor with live preview and 1-tap medicine buttons; **28 templates** (10 added 1 Dec: alvéolite, implant, endo, grossesse, enfant, dentition, GUN, ortho, prothèse amovible, communication bucco-sinusienne — the owner should proof-read them as a dentist).
+- **Ordonnance personnalisée**: **20 designs** (`OS_STYLES`/`osEls`, rounded blocks `rr`), **Canva-like free editor** (undo/redo `ED.hist`, shapes & circles, colour picker, 3 fonts serif/sans/mono incl. PDF, layers, magnetic centre guide), **logo generator** (12 « Idées pour vous » per clinic name `lgIdeas`, free colours `cc/cc1/cc2`, 16 palettes, 11 symbols).
+- **Studio**: 30 colour themes (`RG_TH`), **24 photo layouts** (`PH_LAY`; 10 added: cercles, story, galerie, split, couverture, ticket, bulles, fleche, etapes, neon).
+- **Prothèses & labo** (page `#labo`, collection `labo`) + 4 alerts: Snina message, « Relancer le labo » WhatsApp (lab phone remembered), received → « Prévenir le patient » + « RDV de pose », agenda warning ⚠️ when a fitting RDV's prosthesis is not back.
+- **Radios** in the patient file (collection `radios`, JPEG 1280 px + thumb), **Dépenses** in the Caisse (collection `depenses`, perm `f`) and real **bénéfice** (encaissé − dépenses − labo) in Caisse + Statistiques. `server.js` `COLS` syncs labo/depenses/radios.
+- **Snina**: 16 one-tap tasks, 42 guides (all tested), modern line icons.
+- **DentaGest IA**: 5 actions during the free trial (agent accepts `X-DG-Device` if `trial:<device>` < 7 days, cap `TRIAL_AI_ACTIONS`=5, key `ia:<device>:tr`); « Historique » tab (localStorage `dg_ai_log`); counter « renouvelées le JJ/MM ». Premium = 500 actions **per month, reset on the 1st** (the owner thought it was a bug on 1 Dec: it is not; he used 12 in Nov).
+- **Trial insights**: end-of-trial question → `/api/feedback` (table `feedback`), daily counts only → `/api/usage` (table `usage`), both on the owner's `/suivi?k=<LEADS_KEY>`; WhatsApp at sign-up pre-filled (« Aide gratuite au démarrage »); « Une question ? WhatsApp » on the payment screen.
+- **iPhone stability**: `html.ios`; no pull-to-refresh; sheets + AI panel follow `visualViewport` (`--vvh`/`--vvt`); 100dvh; no View Transitions on iOS; Studio photos 1600 px. **Not tested in real Safari** (WebKit download is blocked in the cloud session) → ask the owner if reloads / keyboard / slowness are fixed.
+- **/decouvrir** updated (28 templates, labo/radios/dépenses, 5 AI actions in the trial).
 
-**Trial insights (LIVE 1 Dec, owner's « go »):** 27 trials, 0 real sales, only 1 contact left. The owner refused giving extra trial days.
-- At trial end the payment screen asks « Qu’est-ce qui vous a empêché de vous abonner ? » (1 tap: prix, paiement, temps, compliqué, fonction, papier, autre + optional text) → `/api/feedback`, D1 table `feedback`.
-- Once a day during the trial the app sends counts only (patients, rdv, ordonnances, actes, devis/certificats/factures, app opens) → `/api/usage`, D1 table `usage`. Never patient content.
-- Both are shown on the owner's private `/suivi?k=<LEADS_KEY>` page under the contacts (reasons ranked; « vraiment actifs » = ≥3 patients or ≥3 RDV or ≥2 ordonnances).
-- Sign-up WhatsApp field is now « Aide gratuite au démarrage » and pre-fills with the clinic phone (visible, can be cleared). Payment screen has « Une question ? WhatsApp ».
-- Next: read `/suivi` after a few days and act on the top reason.
+### Sales situation (1 Dec)
+27 trials, **0 real sales** (the 3–4 « sales » are the owner's own devices), only 1 contact left before the fix. The owner **refused giving extra trial days** — don't propose it again. Next step: read `/suivi` (reasons + usage) after a few days and fix the top reason. Ideas not yet proposed in detail: Click-to-WhatsApp ads (needs budget OK), direct outreach to dentists, referral.
 
-**Also LIVE on 1 Dec (owner's « go »), checked `live page == index.html`:**
-- Prothèses & labo (page `#labo`, collection `labo`) with 4 alerts: Snina message, « Relancer le labo » on WhatsApp (lab phone remembered per lab), received → « Prévenir le patient » + « RDV de pose », agenda warning on fitting appointments whose prosthesis is not back.
-- Radios in the patient file (collection `radios`, JPEG 1280 px + thumbnail), Dépenses in the Caisse (collection `depenses`, perm `f`) and real profit (encaissé − dépenses − labo) in Caisse and Statistiques. Server `COLS` syncs the 3 new collections.
-- 5 DentaGest IA actions in the free trial: the agent accepts `X-DG-Device` when `trial:<device>` is < 7 days old, fixed cap `TRIAL_AI_ACTIONS` (5), key `ia:<device>:tr`. Premium quota resets on the 1st of each month (owner asked on 1 Dec; not a bug).
-- DentaGest IA « Historique » tab (requests, actions done, replies; localStorage `dg_ai_log`) and counter « renouvelées le JJ/MM ».
-- 28 prescription templates, 30 Studio colour themes, 24 Studio photo layouts, 20 ordonnance designs, Canva-like editor (undo/redo, shapes, colour picker, 3 fonts, layers, centre guide), logo generator with 12 ideas + free colours.
-- iPhone stability: `html.ios` class; no pull-to-refresh; sheets and AI panel follow `visualViewport` (CSS `--vvh`/`--vvt`); 100dvh; no View Transitions on iOS; Studio working copy 1600 px. Not tested in real Safari (WebKit download blocked here): ask the owner for feedback.
-- Trial insights: `/api/feedback` + `/api/usage` (tables `feedback`, `usage`), shown on `/suivi`.
-- News reel (labo/radios/dépenses) made from captures of the live app: `marketing/news-reel/`.
+### Reels ready (not yet published)
+- **12 MAGI-2 reels** (R01–R12: Snina ×6, dentist character ×6) + **news reel** N01 (labo/radios/dépenses, filmed on the live app). Links: `marketing/reels-dec.json` (Higgsfield CloudFront, usable as `video_url` for Windsor). Captions: `marketing/magi-reels-captions.md`. Engine and how to rebuild: `marketing/magi-reels/README.md`.
+- Hook rules learned (Virality Predictor on the allergy/impayés reels: hook 26–32/100, sustain 97–100): **0.7 s cold open with the payoff, text from frame 0, zoom punch, cut slow starts.** Apply to every new reel.
+- MAGI-2 / Genjutsu: the owner's free generations only work on higgsfield.ai or via the ChatGPT connector (from here: 75 credits per 30 s, 120 for Genjutsu; balance 2.5). The dentist character photo is the owner's; prompts in `marketing/magi2-prompts.md`.
+
+### Waiting for the owner
+1. **Schedule the 13 reels**: proposal = 10:05 video slots from 4 Dec (start with R07 facture), older generic videos (calendar `marketing/windsor_calendar.json`, ids `mc-…`) pushed back a week; the other reels on 18:05 instead of some carousels or the week after. Needs his OK on dates.
+2. **Genjutsu « dentist pointing » ad**: the owner generates it on higgsfield.ai (driving clip = Flow clip C `drive-C.mp4`, photo = his dentist character); then edit with text bubbles + end card. Never launch or raise ad spend without his OK on the amount.
+3. Feedback on the iPhone fix (real device).
+4. Proof-read the 10 new prescription templates and the Darija/Arabic lines.
 
 ## 00. 29 Nov 2026 session summary (then section 0)
 
