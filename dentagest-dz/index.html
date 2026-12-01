@@ -524,7 +524,31 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-share{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.mp-share i{display:block;height:100%;background:var(--accent,#0B7A6A);border-radius:3px}
 .mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
-</head>
+<style id="ed-css">
+/* Éditeur d'ordonnance simplifié : boutons 1 touche + aperçu en direct */
+.sheet.ed-wide{max-width:640px}
+.ed-a .edhid{display:none!important}
+.edgrid{display:grid;gap:14px;grid-template-areas:"a" "p" "b"}
+.ed-a{grid-area:a;display:grid;gap:12px}.ed-p{grid-area:p}.ed-b{grid-area:b;display:grid;gap:12px}
+.edlbl{display:block;font-size:16px;font-weight:800;margin:4px 0 8px}.edlbl small{font-weight:600;color:var(--muted)}
+.edchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.edchips button{min-height:58px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;font:inherit}
+.edchips button span{font-size:16px;font-weight:800;line-height:1.2}.edchips button small{font-size:12.5px;color:var(--muted);line-height:1.2}
+.edchips button:active{transform:scale(.97);background:var(--accent-soft,#eef)}
+.edchips.tpl button span{font-size:14.5px;font-weight:700}
+input.edsearch{font-size:17px!important;min-height:52px;margin-top:10px}
+.edp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edlive{max-height:52vh;overflow:auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
+.edlive .paper{font-size:12.5px;border:0}
+.edlive li.edflash,#ed_fullv li.edflash{animation:edfl 1.4s ease-out}
+@keyframes edfl{0%{background:#FFE14D}100%{background:transparent}}
+details.edlines summary{cursor:pointer;list-style:revert}
+#ed_fullv{position:fixed;inset:0;z-index:60;background:rgba(10,14,13,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#ed_fullv .edfv-in{width:min(640px,100%);max-height:80vh;overflow:auto;border-radius:10px;background:#fff}
+@media (min-width:900px){.sheet.ed-wide{max-width:1120px;width:min(1120px,96vw)}
+ .edgrid{grid-template-columns:1fr 1fr;grid-template-areas:"a p" "b p";align-items:start}
+ .ed-p{position:sticky;top:0}.edlive{max-height:70vh}}
+</style></head>
 <body>
 <!-- Écran « Installer DentaGest DZ » : affiché avant l'inscription, uniquement dans le navigateur (jamais dans l'app installée) -->
 <style>
@@ -1178,19 +1202,46 @@ function ordoEdit(o){
 }
 function drawEditor(){
  const M=!!D.isModel,lines=D.lignes.map((l,i)=>'<div class="line"><div class="lh"><span>'+(i+1)+'</span><textarea id="l_med_'+i+'" data-li="'+i+'" data-k="med" placeholder="Médicament, dosage, forme" aria-label="Médicament '+(i+1)+'" style="min-height:44px;font-weight:700" rows="2">'+esc(l.med)+'</textarea><button class="iconbtn" data-a="line-del" data-i="'+i+'" aria-label="Retirer la ligne">'+ic('trash')+'</button></div><label class="f">Posologie<textarea id="l_poso_'+i+'" data-li="'+i+'" data-k="poso" placeholder="1 comprimé matin et soir" style="min-height:52px">'+esc(l.poso)+'</textarea></label><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px"><label class="f">Durée du traitement<input type="text" id="l_duree_'+i+'" data-li="'+i+'" data-k="duree" list="durees" placeholder="7 jours" value="'+esc(l.duree||'')+'"></label><label class="f">Quantité<input type="text" id="l_qte_'+i+'" data-li="'+i+'" data-k="qte" list="qtes" placeholder="1 boîte" value="'+esc(l.qte||'')+'"></label></div></div>').join('');
- sheet(M?(D.id?'Modifier le modèle':D.base?'Personnaliser le modèle':'Nouveau modèle'):D.id?'Modifier l’ordonnance':'Nouvelle ordonnance',
-  (M?'<div class="form"><label class="f">Nom du modèle *<input type="text" id="md_nom" placeholder="Ex. : Après pose d’implant" value="'+esc(D.nom||'')+'"></label>'+(D.base?'<div class="note">Votre version remplacera le modèle prêt « '+esc((TEMPLATES.find(t=>t.id===D.base)||{}).nom||'')+' » partout dans l’application.</div>':'')+'</div>':
+ const chips=edQuick();
+ const body=M?((M?'<div class="form"><label class="f">Nom du modèle *<input type="text" id="md_nom" placeholder="Ex. : Après pose d’implant" value="'+esc(D.nom||'')+'"></label>'+(D.base?'<div class="note">Votre version remplacera le modèle prêt « '+esc((TEMPLATES.find(t=>t.id===D.base)||{}).nom||'')+' » partout dans l’application.</div>':'')+'</div>':
   '<div class="form two"><label class="f">Patient *<select id="ed_pat">'+patOptions().map(o=>'<option value="'+o[0]+'"'+(o[0]===D.patientId?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label><label class="f">Date<input type="date" id="ed_date" value="'+D.date+'"></label>'+
   '<label class="f full">Partir d’un modèle prêt<select id="ed_tpl"><option value="">— Choisir un modèle —</option>'+allTemplates().map(t=>'<option value="'+t.id+'">'+esc(t.nom)+'</option>').join('')+'</select></label></div>')+
   '<datalist id="qtes"><option value="1 boîte"><option value="2 boîtes"><option value="3 boîtes"><option value="1 flacon"><option value="2 flacons"><option value="1 tube"><option value="QSP"></datalist><datalist id="durees">'+DUREES.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><div id="ed_alerts"></div>'+
   '<div style="display:grid;gap:10px">'+(lines||'<div class="empty">Aucun médicament. Choisissez un modèle ou ajoutez une ligne.</div>')+'</div>'+
   '<label class="f">Ajouter un médicament<input type="search" id="ed_search" placeholder="Rechercher : amoxicilline, bain de bouche…" autocomplete="off"></label><div id="ed_res"></div>'+
   '<button class="btn sm" data-a="line-add" style="align-self:flex-start">'+ic('plus')+'Ligne libre</button>'+
-  '<label class="f">Conseils au patient<textarea id="ed_conseils">'+esc(D.conseils)+'</textarea></label>',
+  '<label class="f">Conseils au patient<textarea id="ed_conseils">'+esc(D.conseils)+'</textarea></label>'):
+  '<div class="edgrid"><div class="ed-a">'+(M?'<div class="form"><label class="f">Nom du modèle *<input type="text" id="md_nom" placeholder="Ex. : Après pose d’implant" value="'+esc(D.nom||'')+'"></label>'+(D.base?'<div class="note">Votre version remplacera le modèle prêt « '+esc((TEMPLATES.find(t=>t.id===D.base)||{}).nom||'')+' » partout dans l’application.</div>':'')+'</div>':
+  '<div class="form two"><label class="f">Patient *<select id="ed_pat">'+patOptions().map(o=>'<option value="'+o[0]+'"'+(o[0]===D.patientId?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label><label class="f">Date<input type="date" id="ed_date" value="'+D.date+'"></label>'+
+  '<label class="f full">Partir d’un modèle prêt<select id="ed_tpl"><option value="">— Choisir un modèle —</option>'+allTemplates().map(t=>'<option value="'+t.id+'">'+esc(t.nom)+'</option>').join('')+'</select></label></div>')+'<datalist id="qtes"><option value="1 boîte"><option value="2 boîtes"><option value="3 boîtes"><option value="1 flacon"><option value="2 flacons"><option value="1 tube"><option value="QSP"></datalist><datalist id="durees">'+DUREES.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'+'<div id="ed_alerts"></div>'+
+  '<div class="edadd"><b class="edlbl">1 · Ajouter un médicament <small>(1 touche)</small></b><div class="edchips">'+chips.meds+'</div>'+
+  '<input type="search" id="ed_search" class="edsearch" placeholder="🔎 Chercher : amoxicilline, bain de bouche…" autocomplete="off"><div id="ed_res"></div>'+
+  (chips.tpls?'<b class="edlbl">ou un modèle prêt</b><div class="edchips tpl">'+chips.tpls+'</div>':'')+'</div></div>'+
+  '<div class="ed-p"><div class="edp-h"><b class="edlbl">2 · Votre ordonnance</b><button class="btn sm" data-a="ed-full">Voir en grand</button></div><div id="ed_live" class="edlive" data-a="ed-full"></div></div>'+
+  '<div class="ed-b"><details class="edlines"'+(D.lignes.length?'':' open')+'><summary class="edlbl">3 · Modifier les lignes ('+D.lignes.length+')</summary><div style="display:grid;gap:10px;margin-top:10px">'+(lines||'<div class="empty">Aucun médicament pour l’instant.</div>')+'</div>'+
+  '<button class="btn sm" data-a="line-add" style="margin-top:10px">'+ic('plus')+'Ligne libre</button></details>'+'<label class="f">Conseils au patient<textarea id="ed_conseils">'+esc(D.conseils)+'</textarea></label>'+'</div></div>';
+ sheet(M?(D.id?'Modifier le modèle':D.base?'Personnaliser le modèle':'Nouveau modèle'):D.id?'Modifier l’ordonnance':'Nouvelle ordonnance',body,
+  
   M?(D.id?'<button class="btn danger" data-a="tpl-del" data-id="'+D.id+'" style="margin-right:auto">'+(D.base?'Rétablir l’original':'Supprimer')+'</button>':'')+'<button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="md-save">Enregistrer le modèle</button>'
   :'<button class="btn" data-a="tpl-save" style="margin-right:auto">Enregistrer comme modèle</button><button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="ordo-save">Enregistrer</button>');
- if(!M)drawAlerts();
+ if(!M){drawAlerts();const sh=$('.sheet');if(sh)sh.classList.add('ed-wide');const tl=$('#ed_tpl');if(tl&&tl.closest('label'))tl.closest('label').classList.add('edhid');drawLive()}
 }
+/* Boutons « 1 touche » : médicaments les plus prescrits + modèles prêts */
+function edQuick(){
+ const all=allMeds(),pick=(re,lbl)=>{const m=all.find(x=>re.test(norm(x.n)));return m?'<button data-a="med-pick" data-n="'+esc(m.n)+'"><span>'+lbl+'</span><small>'+esc(splitMed(m.n)[0])+'</small></button>':''};
+ const meds=[pick(/^amoxicilline 1 ?g/,'💊 Antibiotique'),pick(/^paracetamol 1 ?g/,'🌡️ Douleur / fièvre'),pick(/^ibuprofene 400/,'🔥 Anti-inflammatoire'),pick(/chlorhexidine/,'🫧 Bain de bouche'),pick(/^metronidazole 500/,'💊 Métronidazole'),pick(/^spiramycine( \+ metronidazole)? /,'💊 Spiramycine')].join('');
+ const tpls=allTemplates().slice(0,5).map(t=>'<button data-a="ed-tpl" data-id="'+esc(t.id)+'"><span>📋 '+esc(t.nom)+'</span></button>').join('')+'<button data-a="ed-moretpl"><span>📚 Autres modèles…</span><small>'+allTemplates().length+' modèles</small></button>';
+ return {meds,tpls};
+}
+/* Aperçu en direct de l'ordonnance (se met à jour à chaque saisie) */
+function drawLive(){const el=$('#ed_live');if(!el||!D||D.isModel)return;
+ const L=D.lignes.filter(l=>(l.med||'').trim());
+ el.innerHTML=paperHTML({...D,lignes:L.length?L:[{med:'… ajoutez un médicament',poso:'Touchez un bouton ci-dessus',duree:'',qte:''}]});
+ if(D._flash!=null){const li=el.querySelectorAll('ol>li')[D._flash];if(li){li.classList.add('edflash');setTimeout(()=>li.classList.remove('edflash'),1400)}D._flash=null;if(innerWidth<900)setTimeout(()=>{const p=$('.ed-p');if(p)p.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'})},60)}
+}
+let edLiveT=0;const drawLiveSoon=()=>{clearTimeout(edLiveT);edLiveT=setTimeout(drawLive,120)};
+function edFull(){if(!D)return;const L=D.lignes.filter(l=>(l.med||'').trim());const o=document.createElement('div');o.id='ed_fullv';o.innerHTML='<div class="edfv-in">'+paperHTML({...D,lignes:L})+'</div><button class="btn pri" id="ed_fullc">Fermer l’aperçu</button>';document.body.appendChild(o);
+ o.addEventListener('click',e=>{if(e.target===o||e.target.id==='ed_fullc')o.remove()})}
 function drawAlerts(){const el=$('#ed_alerts');if(!el||!D)return;const h=allergyHits(pat(D.patientId),D.lignes).concat(medHits(pat(D.patientId),D.lignes));el.innerHTML=h.map(x=>'<div class="alertbox" style="margin-bottom:6px">'+esc(x)+'</div>').join('')}
 function drawMedResults(q){
  const el=$('#ed_res');if(!el)return;const n=norm(q);
@@ -3892,10 +3943,10 @@ const SN={x:0,y:0,lang:'fr',busy:false,tour:null,open:false,sleep:false,idleT:0,
 const SN_T={
  fr:{hi:'Salam ! Je suis Snina 🦷',ask:'Qu’est-ce que vous cherchez ?',search:'Ex. : ordonnance, rappel, impayé…',none:'Je n’ai pas trouvé. Écrivez-nous, on vous répond sur WhatsApp.',
   next:'Suivant',done:'Terminé',quit:'Quitter',show:'Montre-moi',later:'Plus tard',team:'Écrire à l’équipe (WhatsApp)',hide:'Masquer Snina',back:'Retour',
-  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
+  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',want:'Je veux…',doit:'👉 Fais-le pour moi',other:'❓ Où trouver… ? (toutes les questions)',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
  ar:{hi:'السلام عليكم! أنا سنينة 🦷',ask:'عن ماذا تبحث؟',search:'مثال: وصفة، تذكير، دفع…',none:'لم أجد الجواب. راسلنا وسنرد عليك عبر واتساب.',
   next:'التالي',done:'تمّ',quit:'خروج',show:'أرِني',later:'لاحقًا',team:'راسل الفريق (واتساب)',hide:'إخفاء سنينة',back:'رجوع',
-  bye:'ها هو! المسني إذا احتجت مساعدة 👍',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
+  bye:'ها هو! المسني إذا احتجت مساعدة 👍',want:'أريد…',doit:'👉 افعلها عني',other:'❓ أين أجد… ؟ (كل الأسئلة)',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
 /* Rubriques et questions. Étape : h = écran, pre = préparation, sel = élément à montrer, fr/ar = ce que dit Snina.
    k = mots-clés de recherche (français, darija, arabe). */
 const SN_CAT=[['patients','Patients','المرضى'],['agenda','Agenda','المواعيد'],['ordonnances','Ordonnances','الوصفات'],['caisse','Caisse & devis','الصندوق'],['reel','Studio','الاستوديو'],['cabinet','Cabinet','العيادة'],['parametres','Données & réglages','البيانات'],['abonnement','Abonnement','الاشتراك']];
@@ -3974,6 +4025,22 @@ const SN_HELP=[
  {id:'create',c:'abonnement',fr:'Où trouver tout le reste ?',ar:'أين أجد باقي الأشياء؟',k:'creer plus menu tout bouton ajouter caisse statistiques',
   s:[{sel:'#nav [data-a="create"]',fr:'Le bouton « Créer » au milieu ouvre tout : rendez-vous, patient, ordonnance, paiement, devis, certificat, caisse, statistiques, paramètres.',ar:'زر «Créer» في الوسط يفتح كل شيء: موعد، مريض، وصفة، دفع، تقدير، شهادة، صندوق، إحصائيات، إعدادات.'}]}
 ];
+/* Tâches « 1 touche » (pour ceux qui trouvent l'appli compliquée) : Snina ouvre directement le bon écran */
+const SN_DO=[
+ {ic:'📅',fr:'Rendez-vous',ar:'موعد جديد',a:'rdv-new'},
+ {ic:'👤',fr:'Nouveau patient',ar:'مريض جديد',a:'pat-new'},
+ {ic:'📝',fr:'Ordonnance',ar:'وصفة',a:'ordo-new'},
+ {ic:'💵',fr:'Encaisser',ar:'تسجيل دفع',a:'pay-new'},
+ {ic:'💬',fr:'Rappels de demain',ar:'تذكير مرضى الغد',fn:()=>{location.hash='#agenda';setTimeout(()=>rappels(addDays(today(),1)),380)}},
+ {ic:'🪑',fr:'Salle d’attente',ar:'قاعة الانتظار',fn:()=>{location.hash='#attente'}},
+ {ic:'🔴',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
+ {ic:'📄',fr:'Certificat',ar:'شهادة',a:'cert-new'},
+ {ic:'🧾',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
+ {ic:'💾',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
+];
+function snDo(i){const d=SN_DO[i];if(!d)return;snCloseBub();snReflow();
+ try{ if(d.a){ if(typeof licLocked==='function'&&licLocked()&&LIC_WRITE.has(d.a)){payOpen(true);return} A[d.a]({},null,{}) } else d.fn() }catch(e){console.warn(e)}
+ snMood('happy',1500);}
 /* Messages automatiques : conditions locales, au plus un toutes les 4 heures, chacun à sa période (jours). */
 const snReal=()=>S.patients.filter(p=>!p.ex);
 const snTomorrow=()=>{try{return aRappeler(addDays(today(),1)).filter(r=>!r.rappel)}catch(e){return []}};
@@ -4038,7 +4105,7 @@ const SN_CSS=`
 .sn-trail{position:fixed;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff,#9FD3FF 60%,transparent 70%);pointer-events:none;z-index:31;animation:snTrail .7s ease-out forwards}
 #sn-spot{position:fixed;z-index:30;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px var(--accent,#0B7A6A),0 0 0 9999px rgba(6,14,20,.5);transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1)}
 #sn-spot::after{content:'';position:absolute;inset:-4px;border-radius:17px;border:3px solid var(--accent,#0B7A6A);animation:snRing 1.4s ease-in-out infinite;will-change:transform,opacity}
-#sn-bub{position:fixed;z-index:33;display:flex;flex-direction:column;max-width:min(320px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#111);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.45;border:1px solid var(--line,#e5e5e5);animation:snPop .28s cubic-bezier(.2,1.4,.4,1)}
+#sn-bub{position:fixed;z-index:33;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;max-width:min(320px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#111);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);font-size:15px;line-height:1.45;border:1px solid var(--line,#e5e5e5);animation:snPop .28s cubic-bezier(.2,1.4,.4,1)}
 #sn-bub[dir=rtl]{font-family:Cairo,var(--f-body,system-ui),sans-serif}
 #sn-bub .sn-h{font:800 15px var(--f-display,system-ui);margin:0 0 6px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 #sn-bub .sn-x{border:0;background:var(--surface2,#f3f3f3);width:30px;height:30px;border-radius:50%;font-size:16px;line-height:1;flex:none;color:inherit}
@@ -4046,6 +4113,13 @@ const SN_CSS=`
 #sn-bub .sn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 #sn-bub .sn-row small{margin-inline-end:auto;color:var(--muted,#777)}
 #sn-bub input{width:100%;margin:4px 0 10px;font-size:16px}
+#sn-bub .sn-sec{display:block;font:800 16px var(--f-display,system-ui);margin:2px 0 8px}
+#sn-bub .sn-do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#sn-bub .sn-do button{min-height:64px;border:1.5px solid var(--line,#ddd);background:var(--surface2,#f4f4f4);color:inherit;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:start;font:700 15.5px/1.2 var(--f-body,system-ui)}
+#sn-bub .sn-do button i{font-style:normal;font-size:26px;flex:none}
+#sn-bub .sn-do button:active{transform:scale(.97)}
+#sn-bub details.sn-more{margin-bottom:8px}#sn-bub details.sn-more summary{cursor:pointer;font-weight:700;padding:8px 2px;color:var(--accent,#0B7A6A)}
+#sn-bub .sn-doit{font-size:15.5px}
 #sn-bub .sn-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 #sn-bub .sn-cats button{border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:5px 10px;font-size:13px;font-weight:700}
 #sn-bub .sn-cats button.on{background:var(--accent,#0B7A6A);border-color:var(--accent,#0B7A6A);color:var(--accent-ink,#fff)}
@@ -4121,9 +4195,11 @@ function snPanel(fromMsg,cat,q){
  const list=snItems(cat,q);
  const wa='https://wa.me/'+PAY.whatsapp+'?text='+encodeURIComponent('Bonjour DentaGest, j’ai une question : '+(q||''));
  snBubble('<div class="sn-h"><span>'+esc(T.hi)+'</span><span class="sn-lang"><button data-sn="lang" data-k="fr" class="'+(L==='fr'?'on':'')+'">FR</button><button data-sn="lang" data-k="ar" class="'+(L==='ar'?'on':'')+'">ع</button></span><button class="sn-x" data-sn="close" aria-label="'+esc(T.quit)+'">×</button></div>'+
-  '<p>'+esc(T.ask)+'</p><input type="search" id="sn-q" placeholder="'+esc(T.search)+'" value="'+esc(q)+'" aria-label="'+esc(T.ask)+'">'+
+  '<b class="sn-sec">'+esc(T.want)+'</b><div class="sn-do">'+SN_DO.map((d,i)=>'<button data-sn="do" data-k="'+i+'"><i>'+d.ic+'</i><span>'+esc(d[L])+'</span></button>').join('')+'</div>'+
+  '<details class="sn-more"'+(q||cat?' open':'')+'><summary>'+esc(T.other)+'</summary>'+
+  '<input type="search" id="sn-q" placeholder="'+esc(T.search)+'" value="'+esc(q)+'" aria-label="'+esc(T.ask)+'">'+
   '<div class="sn-cats"><button data-sn="cat" data-k="" class="'+(cat?'':'on')+'">'+esc(T.all)+'</button>'+SN_CAT.map(c=>'<button data-sn="cat" data-k="'+c[0]+'" class="'+(cat===c[0]?'on':'')+'">'+esc(L==='ar'?c[2]:c[1])+'</button>').join('')+'</div>'+
-  '<div class="sn-list">'+list+'</div><div class="sn-foot"><a href="'+wa+'" target="_blank" rel="noopener">'+esc(T.team)+'</a><button data-sn="hide">'+esc(T.hide)+'</button></div>');
+  '<div class="sn-list">'+list+'</div></details><div class="sn-foot"><a href="'+wa+'" target="_blank" rel="noopener">'+esc(T.team)+'</a><button data-sn="hide">'+esc(T.hide)+'</button></div>');
  SN.cat=cat;const i=$('#sn-q');if(i){i.addEventListener('input',()=>{const l=$('#sn-bub .sn-list');if(l)l.innerHTML=snItems(SN.cat,i.value)});if(q)i.focus()}
 }
 /* ---------- Visite guidée : Snina vole jusqu'au bouton ---------- */
@@ -4149,7 +4225,7 @@ async function snTour(id){
   }
   const last=run.i===h.s.length-1;
   snBubble('<div class="sn-h"><span>'+esc(h[L])+'</span><button class="sn-x" data-sn="quit" aria-label="'+esc(T.quit)+'">×</button></div><p>'+(el?'':esc(T.miss))+snFill(st[L])+'</p>'+
-   '<div class="sn-row">'+(h.s.length>1?'<small>'+esc(T.step)+' '+(run.i+1)+' / '+h.s.length+'</small>':'')+'<button class="btn pri" data-sn="'+(last?'quit':'next')+'">'+esc(last?T.done:T.next)+'</button></div>',{near:1,avoid:r});
+   '<div class="sn-row">'+(h.s.length>1?'<small>'+esc(T.step)+' '+(run.i+1)+' / '+h.s.length+'</small>':'')+(el?'<button class="btn pri sn-doit" data-sn="doit">'+esc(T.doit)+'</button>':'')+'<button class="btn" data-sn="'+(last?'quit':'next')+'">'+esc(last?T.done:T.next)+'</button></div>',{near:1,avoid:r});
   if(r)run.off={dx:SN.x-r.left,dy:SN.y-r.top};else run.off=null;
   await new Promise(res=>{run.res=res});
   if(run.el&&run.once)run.el.removeEventListener('click',run.once);
@@ -4200,7 +4276,7 @@ function snReflow(){if(SN.hidden){const h=snHome();snPlace(-6,h.y);return}if(SN.
 function snSetHidden(v){SN.hidden=v;lsSet('dg_sn_hide',v?'1':'');document.body.classList.toggle('sn-on',!v);const e=snEl();e.classList.toggle('peek',v);snCloseBub();snReflow()}
 function snClick(ev){
  const t=ev.target.closest('[data-sn]');if(!t)return;ev.preventDefault();ev.stopPropagation();const a=t.dataset.sn,k=t.dataset.k;
- if(a==='go'){snTour(k)}else if(a==='cat'){snPanel(0,k,($('#sn-q')||{}).value||'')}else if(a==='lang'){SN.lang=k;lsSet('dg_sn_lang',k);snPanel(0,SN.cat||'',($('#sn-q')||{}).value||'')}
+ if(a==='do'){snDo(+k)}else if(a==='doit'){const t=SN.tour;if(t&&t.el){const el=t.el;snEnd();setTimeout(()=>el.click(),60)}}else if(a==='go'){snTour(k)}else if(a==='cat'){snPanel(0,k,($('#sn-q')||{}).value||'')}else if(a==='lang'){SN.lang=k;lsSet('dg_sn_lang',k);snPanel(0,SN.cat||'',($('#sn-q')||{}).value||'')}
  else if(a==='close'){snCloseBub();snReflow()}else if(a==='hide'){snSetHidden(true)}else if(a==='next'){snNext()}else if(a==='quit'){snEnd()}
  else if(a==='msg-close'){snMsgClose()}else if(a==='msg-go'){const m=SN_MSG.find(x=>x.id===k);snMsgClose(true).then(()=>{snEl().classList.remove('msg');if(m)m.go();if(!SN.tour){const hm=snHome();snFly(hm.x,hm.y)}})}
 }
@@ -4840,7 +4916,10 @@ const A={
  },
  'line-add'(){D.lignes.push({med:'',poso:'',duree:''});drawEditor();const i=D.lignes.length-1;$('#l_med_'+i).focus()},
  'line-del'(d){D.lignes.splice(Number(d.i),1);drawEditor()},
- 'med-pick'(d){const m=allMeds().find(x=>x.n===d.n);D.lignes.push({med:m.n,poso:m.p,duree:m.d||''});drawEditor()},
+ 'med-pick'(d){const m=allMeds().find(x=>x.n===d.n);D.lignes.push({med:m.n,poso:m.p,duree:m.d||''});D._flash=D.lignes.filter(l=>(l.med||'').trim()).length-1;drawEditor();toast('Ajouté à l’ordonnance ✅')},
+ 'ed-tpl'(d){const tp=allTemplates().find(x=>x.id===d.id);if(!tp||!D)return;D.lignes=D.lignes.filter(l=>l.med.trim()).concat(clone(tp.lignes));if(tp.conseils&&!D.conseils)D.conseils=tp.conseils;D._flash=0;drawEditor();toast('Modèle ajouté ✅')},
+ 'ed-full'(){edFull()},
+ 'ed-moretpl'(){const sel0=$('#ed_tpl'),l=sel0&&sel0.closest('label');if(l){l.classList.remove('edhid');const sel=$('#ed_tpl');l.scrollIntoView({block:'center'});if(sel){sel.focus();try{sel.showPicker()}catch(e){}}}},
  'med-new'(){medForm()},
  'med-edit'(d){medForm(allMeds().find(m=>m.n===d.n))},
  'med-del'(d){Store.del('meds',d.id);closeSheet();render();toast('Fiche mise à jour')},
@@ -4995,8 +5074,8 @@ document.addEventListener('input',e=>{
  if(t.id==='pq'){ui.q=t.value;ui.patN=PAGE;$('#plist').innerHTML=patListHTML()}
  else if(t.id==='mq'){ui.mq=t.value;$('#mlist').innerHTML=medListHTML()}
  else if(t.id==='ed_search')drawMedResults(t.value);
- else if(D&&t.dataset.li!==undefined){D.lignes[Number(t.dataset.li)][t.dataset.k]=t.value}
- else if(D&&t.id==='ed_conseils')D.conseils=t.value;
+ else if(D&&t.dataset.li!==undefined){D.lignes[Number(t.dataset.li)][t.dataset.k]=t.value;drawLiveSoon()}
+ else if(D&&t.id==='ed_conseils'){D.conseils=t.value;drawLiveSoon()}
  else if(D&&t.id==='md_nom')D.nom=t.value;
  else if(t.id==='mdq'){ui.mdq=t.value;const el=$('#mdlist');if(el){const h=document.createElement('div');h.innerHTML=vModeles();el.innerHTML=h.querySelector('#mdlist').innerHTML}}
 });
@@ -5026,8 +5105,8 @@ document.addEventListener('change',e=>{
  }
  if(t.id==='mcat'){ui.mc=t.value;$('#mlist').innerHTML=medListHTML();return}
  if(!D)return;
- if(t.id==='ed_pat'){D.patientId=t.value;drawAlerts()}
- else if(t.id==='ed_date')D.date=t.value||today();
+ if(t.id==='ed_pat'){D.patientId=t.value;drawAlerts();drawLive()}
+ else if(t.id==='ed_date'){D.date=t.value||today();drawLive()}
  else if(t.id==='ed_tpl'&&t.value){const tp=allTemplates().find(x=>x.id===t.value);D.lignes=D.lignes.filter(l=>l.med.trim()).concat(clone(tp.lignes));if(tp.conseils&&!D.conseils)D.conseils=tp.conseils;drawEditor()}
  else if(t.dataset.li!==undefined)drawAlerts();
 });
