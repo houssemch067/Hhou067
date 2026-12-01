@@ -20,3 +20,4 @@ bridge-0..1 : caries multiples → couronnes/bridge céramique-zircone
 implant-0..1 : édentement de 11 → couronne sur implant
 blanch-0..2 : teinte A3.5 → mi-parcours → fin
 face-0..1 : visage-1.jpg (Pexels 7561436) ; face-0 = mêmes dents teintées en jaune par retouche (avant fictif), face-1 = photo d'origine.
+bf-0..4 : cas « bridge zircone » (visage avant, bouche avant, préparations, bridge posé, visage après) générés par le propriétaire avec Google Flow (Nano Banana) le 2026-12-01. Personne fictive.

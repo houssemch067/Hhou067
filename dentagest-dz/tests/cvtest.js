@@ -27,7 +27,7 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','cv');fs.mkdi
  await p.tap('[data-a="cv-open"][data-k="tl-ortho"]');await W(1800);
  R.demo=await p.evaluate(()=>({demo:cvIsDemo(),n:cvP().length,busy:CV.busy,total:Math.round(cvTotal())}));
  await p.screenshot({path:OUT+'/editor_odf.png'});
- for(const [id,t] of [['tl-ortho',3.2],['tl-ortho',6.5],['cs-annote',4],['tl-implant',4],['tl-blanch',3],['cs-ecran',4],['ia-cine',2],['ed-etapes',4],['vz-zoom',1.4],['vz-zoom',3.8],['vz-zoom',6.6],['vz-ia',7]]){
+ for(const [id,t] of [['tl-ortho',3.2],['tl-ortho',6.5],['cs-annote',4],['tl-implant',4],['tl-blanch',3],['cs-ecran',4],['ia-cine',2],['ed-etapes',4],['vz-bridge',2],['vz-bridge',6],['vz-bridge',9],['vz-bridge',12],['vz-bridge',15],['vz-ia',11],['cs-annote',4.25]]){
   await p.evaluate(([id,t])=>{CV.busy=false;CV.tpl=id;cvDrawUI();CV.busy=false;cvPreview(t)},[id,t]);await W(500);
   const png=await p.evaluate(()=>$('#cv_cv').toDataURL('image/jpeg',0.8));fs.writeFileSync(OUT+'/frame_'+id+'_'+t+'.jpg',Buffer.from(png.split(',')[1],'base64'))}
  // export refused on the demo
@@ -35,6 +35,16 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','cv');fs.mkdi
  await p.tap('[data-a="cv-rec"]');await W(600);R.demoExportToast=await p.evaluate(()=>($('#toast')||{}).textContent||document.body.innerText.match(/cas d’exemple ne s’exporte pas/)?.[0]||'');
  // add the dentist's own photos
  const files=['odf-0','odf-2','odf-4'].map(n=>path.join(root,'public/demo/cas/'+n+'.jpg'));
+ await p.setInputFiles('#cv_files',files);await W(2500);
+ R.totals=await p.evaluate(()=>{const o={};for(const L of [15,20,30,0]){CV.len=L;o[L]=CVM.map(m=>{CV.tpl=m.id;return Math.round(cvTotal())})}CV.len=20;CV.tpl='tl-ortho';return o});
+ // face slots: face before + preps only
+ await p.evaluate(()=>{CV.busy=false;CV.tpl='vz-bridge';cvDrawUI();CV.busy=false});
+ await p.setInputFiles('#cv_slot_fb',path.join(root,'public/demo/cas/bf-0.jpg'));await W(1500);
+ await p.setInputFiles('#cv_slot_prep',path.join(root,'public/demo/cas/bf-2.jpg'));await W(1500);
+ await p.setInputFiles('#cv_slot_fa',path.join(root,'public/demo/cas/bf-4.jpg'));await W(1500);
+ R.slots=await p.evaluate(()=>({roles:cvP().map(o=>o.role),filled:document.querySelectorAll('.cvslot.has').length,total:Math.round(cvTotal())}));
+ await p.screenshot({path:OUT+'/slots.png'});
+ await p.evaluate(()=>{CV.busy=false;CV.ph=[];CV.tpl='tl-ortho';cvDrawUI();CV.busy=false});await W(500);
  await p.setInputFiles('#cv_files',files);await W(2500);
  R.own=await p.evaluate(()=>({demo:cvIsDemo(),n:CV.ph.length,thumbs:document.querySelectorAll('.cvph img').length}));
  // AI shot without credits → pack sheet
