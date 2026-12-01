@@ -14,7 +14,7 @@ function pill(lines,y,t0,t1,t,opt){ if(t<t0||t>t1) return; opt=opt||{}; const k=
 const _pb=preloadBroll; preloadBroll=function(){ return Promise.all([_pb(),...['600','700','800','900'].map(w=>document.fonts.load(w+' 60px Outfit','POV ÉÀ’ 123'))]); };
 
 /* 1) HOOK sur le plan IA */
-function hook(t){ if(t>D) return; pill(CFG.hook,260,-1,D-0.05,t);
+function hook(t){ if(t>D) return; if(CFG.hook.length) pill(CFG.hook,260,-1,D-0.05,t);
   if(TZ&&t>=TZ&&t<TZ+0.14){ X.save(); X.globalAlpha=0.85*(1-pr(t,TZ,TZ+0.14)); X.fillStyle='#FFFFFF'; X.fillRect(0,0,1080,1920); X.restore(); } }
 
 

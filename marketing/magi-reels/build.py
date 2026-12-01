@@ -57,6 +57,8 @@ R = {
  "R12": dict(tz=[27.0, .5], name="fin-heureuse", v=G2, t0=25.1, t1=30.0, wide=True, hook=["Le cabinet après", "DentaGest 😌"],
    screens=[scr("accueil", 2.6, "Agenda, patients, caisse…"), scr("facture_pdf", 2.6, "…ordonnances & factures ✅")],
    tag="Tout votre cabinet, 1 seule appli", share=["📲 Envoyez-la à votre équipe", "😌"], mood="lofi", seed=22),
+ "N01": dict(tz=[11.0, .5], name="nouveautes-labo-radios-depenses", v=S + "/news/demo_a.mp4", t0=0.0, t1=20.9, full=True, hook=[],
+   screens=[], tag="Nouveau : labo, radios, dépenses", share=["📲 Envoyez-la au confrère", "qui attend encore son labo 😅"], mood="lofi", seed=31),
 }
 
 def sh(cmd, **kw):
@@ -86,7 +88,9 @@ def prep(k):
     A = round(sum(s["dur"] for s in c["screens"]), 3); TOT = round(D + A, 3)
     def frame(t0, t1, cx, punch, out):
         n = round((t1 - t0) * 30)
-        if c.get("wide"):
+        if c.get("full"):
+            vf = "[0:v]trim=%f:%f,setpts=PTS-STARTPTS,fps=30,scale=1080:1920:flags=lanczos,format=yuv420p[v]" % (t0, t1)
+        elif c.get("wide"):
             vf = ("[0:v]trim=%f:%f,setpts=PTS-STARTPTS,fps=30,split[a][b];"
                   "[a]scale=-2:1920,crop=1080:1920,boxblur=30:3,eq=brightness=-0.18[bg];"
                   "[b]scale=1080:-2:flags=lanczos,unsharp=5:5:0.6[fg];[bg][fg]overlay=0:(H-h)/2-40,format=yuv420p[v]") % (t0, t1)
@@ -102,13 +106,16 @@ def prep(k):
         frame(tz[0], tz[0] + TZ, [[0, tz[1]]], False, W + "/v_tz.mov")
         atz = "[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=%f:%f,asetpts=N/SR/TB,afade=t=out:st=%f:d=0.08[z]" % (tz[0], tz[0] + TZ, TZ - 0.08)
     frame(c["t0"], c["t1"], c.get("cx", [[0, .5]]), True, W + "/v_shot.mov")
-    sh("ffmpeg -v error -y -f lavfi -i color=c=black:s=1080x1920:r=30 -t %f -c:v libx264 -crf 14 -pix_fmt yuv420p %s/v_app.mov" % (A, W))
-    sh("ffmpeg -v error -y -i %s/v_tz.mov -i %s/v_shot.mov -i %s/v_app.mov -filter_complex '[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]' -map '[v]' -c:v libx264 -crf 14 %s/vid.mov" % (W, W, W, W))
+    if A > 0:
+        sh("ffmpeg -v error -y -f lavfi -i color=c=black:s=1080x1920:r=30 -t %f -c:v libx264 -crf 14 -pix_fmt yuv420p %s/v_app.mov" % (A, W))
+        sh("ffmpeg -v error -y -i %s/v_tz.mov -i %s/v_shot.mov -i %s/v_app.mov -filter_complex '[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]' -map '[v]' -c:v libx264 -crf 14 %s/vid.mov" % (W, W, W, W))
+    else:
+        sh("ffmpeg -v error -y -i %s/v_tz.mov -i %s/v_shot.mov -filter_complex '[0:v][1:v]concat=n=2:v=1:a=0[v]' -map '[v]' -c:v libx264 -crf 14 %s/vid.mov" % (W, W, W))
     vol = "1"
     for a_, b_ in c.get("mute", []): vol = "if(between(t,%f,%f),0.0,%s)" % (a_, b_, vol)
     sh(("ffmpeg -v error -y -i %s -filter_complex \"%s;[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=%f:%f,asetpts=N/SR/TB,"
         "volume='%s':eval=frame,afade=t=out:st=%f:d=0.25[a1];anullsrc=r=48000:cl=stereo,atrim=0:%f[s];[z][a1][s]concat=n=3:v=0:a=1[a]\" "
-        "-map '[a]' -c:a pcm_s16le %s/aud.wav") % (c["v"], atz, c["t0"], c["t1"], vol, Sh - 0.25, A, W))
+        "-map '[a]' -c:a pcm_s16le %s/aud.wav") % (c["v"], atz, c["t0"], c["t1"], vol, Sh - 0.25, max(A, 0.001), W))
     sh("ffmpeg -v error -y -i %s/vid.mov -i %s/aud.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest %s/src.mov" % (W, W, W))
     # --- screens
     for s in c["screens"]:
@@ -160,7 +167,7 @@ def render(k):
     print(k, "rendered", out, "|", " ".join(lu.split("Integrated loudness:")[-1].split()[:3]))
 
 if __name__ == "__main__":
-    ks = [a for a in sys.argv[1:] if a.startswith("R")] or sorted(R)
+    ks = [a for a in sys.argv[1:] if a in R] or sorted(R)
     st = sys.argv[sys.argv.index("--stage") + 1] if "--stage" in sys.argv else "all"
     for k in ks:
         if st in ("prep", "all"): prep(k)

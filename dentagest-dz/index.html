@@ -941,7 +941,17 @@ const TEMPLATES=[
  {id:'t-sensibilite',nom:'Hypersensibilité dentinaire',lignes:[L('Dentifrice désensibilisant'),L('Brosse à dents souple')],conseils:'Éviter les boissons acides et le brossage trop appuyé.'},
  {id:'t-anticoag',nom:'Extraction sous anticoagulant',lignes:[L('Acide tranexamique 1 g'),L('Paracétamol 1 g',0,J3)],conseils:'Ne pas prendre d’aspirine ni d’anti-inflammatoire. Consulter si le saignement persiste.'},
  {id:'t-paro',nom:'Parodontite : traitement d’appoint',lignes:[L('Amoxicilline 500 mg, gélule'),L('Métronidazole 500'),L('Chlorhexidine 0,12',0,'14 jours'),L('Brossettes interdentaires')],conseils:'En complément du détartrage et du surfaçage. Contrôle à 6 semaines.'},
- {id:'t-xerostomie',nom:'Bouche sèche',lignes:[L('Salive artificielle'),L('Dentifrice fluoré 5 000')],conseils:'Boire de petites gorgées d’eau régulièrement, éviter le tabac et l’alcool.'}
+ {id:'t-xerostomie',nom:'Bouche sèche',lignes:[L('Salive artificielle'),L('Dentifrice fluoré 5 000')],conseils:'Boire de petites gorgées d’eau régulièrement, éviter le tabac et l’alcool.'},
+ {id:'t-alveolite',nom:'Alvéolite (après extraction)',lignes:[L('Paracétamol + codéine 500 mg/30 mg, comprimé (Codoliprane)','1 comprimé toutes les 6 heures si douleur, sans dépasser 4 par jour','5 jours'),L('Chlorhexidine 0,12')],conseils:'Pansement alvéolaire posé au cabinet. Contrôle à 48–72 heures. Ne pas fumer, ne pas cracher fort.'},
+ {id:'t-implant',nom:'Après pose d’implant',lignes:[L('Amoxicilline 1 g'),L('Paracétamol 1 g',0,J3),L('Chlorhexidine 0,12','1 bain de bouche pur 3 fois par jour, à commencer 24 heures après la chirurgie','10 jours'),L('Brosse à dents chirurgicale')],conseils:'Glace sur la joue les premières heures, alimentation tiède et molle, pas de tabac. Contrôle et retrait des fils à 10 jours.'},
+ {id:'t-endo-postop',nom:'Après traitement de canal (douleur)',lignes:[L('Ibuprofène 400',0,J3),L('Paracétamol 1 g','1 comprimé toutes les 6 heures en alternance si la douleur persiste',J3)],conseils:'Une sensibilité à la mastication pendant quelques jours est normale. Éviter de mâcher du côté traité jusqu’à la restauration définitive.'},
+ {id:'t-grossesse',nom:'Femme enceinte : infection dentaire',lignes:[L('Amoxicilline 1 g'),L('Paracétamol 1 g'),L('Chlorhexidine 0,12')],conseils:'Pas d’ibuprofène, d’aspirine ni d’autre anti-inflammatoire pendant la grossesse. Prévenir le gynécologue. Reconsulter si pas d’amélioration à 48 heures.'},
+ {id:'t-enfant-douleur',nom:'Enfant : douleur ou après extraction',lignes:[L('Paracétamol 2,4','1 dose-poids toutes les 6 heures si douleur',J3),L('Ibuprofène 100 mg/5 ml','1 dose-poids toutes les 8 heures, au cours du repas, si la douleur persiste',J3)],conseils:'Doses à adapter au poids de l’enfant : ……… kg. Alimentation froide et molle le jour de l’extraction.'},
+ {id:'t-dentition',nom:'Bébé : poussée dentaire',lignes:[L('Gel gingival de dentition'),L('Paracétamol 2,4','1 dose-poids si fièvre ou douleur, toutes les 6 heures au maximum',J3)],conseils:'Anneau de dentition réfrigéré (pas congelé). Consulter si fièvre au-delà de 38,5 °C ou si elle dure plus de 48 heures.'},
+ {id:'t-gun',nom:'Gingivite ulcéro-nécrotique (GUN)',lignes:[L('Métronidazole 500'),L('Paracétamol 1 g',0,J3),L('Chlorhexidine 0,12'),L('Brosse à dents chirurgicale')],conseils:'Arrêt du tabac, hydratation, détartrage doux au cabinet. Contrôle à 5 jours.'},
+ {id:'t-ortho',nom:'Appareil orthodontique : début / blessures',lignes:[L('Cire orthodontique'),L('Brosse à dents orthodontique'),L('Bain de bouche fluoré'),L('Paracétamol 1 g','1 comprimé si douleur, toutes les 6 heures au maximum',J3)],conseils:'Les douleurs des premiers jours sont normales. Éviter les aliments durs et collants. Brossage après chaque repas.'},
+ {id:'t-prothese-amov',nom:'Nouvelle prothèse amovible (blessures)',lignes:[L('Acide hyaluronique'),L('Comprimés nettoyants'),L('Chlorhexidine 0,12',0,'7 jours')],conseils:'Retirer la prothèse la nuit et la nettoyer chaque jour. Revenir pour retouche si une zone reste douloureuse.'},
+ {id:'t-sinus',nom:'Communication bucco-sinusienne',lignes:[L('Amoxicilline + acide clavulanique 1 g/125 mg, comprimé'),L('Paracétamol 1 g'),L('Chlorhexidine 0,12')],conseils:'Ne pas se moucher fort, éternuer bouche ouverte, ne pas boire à la paille ni fumer pendant 2 semaines. Contrôle à 7 jours.'}
 ];
 
 /* ---------- État et stockage ---------- */
@@ -2309,7 +2319,27 @@ const RG_TH={
  sable:{nom:'Sable',c1:'#EFE6D6',c2:'#D6C29F',ink:'#2B2418',acc:'#8A6A3A'},
  neon:{nom:'Néon',c1:'#120424',c2:'#2F0C55',ink:'#FFFFFF',acc:'#FF4FD8',bd:1},
  taupe:{nom:'Taupe',c1:'#A69C91',c2:'#867B70',ink:'#FFFFFF',acc:'#F4EEE6',bd:1},
- ivoire:{nom:'Ivoire',c1:'#FBF8F3',c2:'#EDE4D5',ink:'#2A2620',acc:'#A8844E'}
+ ivoire:{nom:'Ivoire',c1:'#FBF8F3',c2:'#EDE4D5',ink:'#2A2620',acc:'#A8844E'},
+ lin:{nom:'Lin',c1:'#F3EFE8',c2:'#E3DACB',ink:'#2D2A26',acc:'#7A6A55'},
+ sauge:{nom:'Sauge',c1:'#E7ECE3',c2:'#C9D4C0',ink:'#23301F',acc:'#5E7A52'},
+ nacre:{nom:'Nacre',c1:'#FDFBF8',c2:'#EAE6F0',ink:'#2A2633',acc:'#8C7AB0'},
+ peche:{nom:'Pêche',c1:'#FCE9DF',c2:'#F4C9B3',ink:'#3B2219',acc:'#D9704A'},
+ lavande:{nom:'Lavande',c1:'#EEEAF7',c2:'#CFC6EA',ink:'#241D3B',acc:'#6A55B5'},
+ ciel:{nom:'Ciel',c1:'#EAF4FB',c2:'#C7E1F2',ink:'#10283B',acc:'#2F7FC1'},
+ porcelaine:{nom:'Porcelaine',c1:'#FFFFFF',c2:'#EEF1F4',ink:'#111418',acc:'#1E6FFF'},
+ terracotta:{nom:'Terracotta',c1:'#F2E2D6',c2:'#D9A88A',ink:'#3A1E12',acc:'#B0522B'},
+ champagne:{nom:'Champagne',c1:'#F7EEDD',c2:'#E8D6B3',ink:'#3A2E1A',acc:'#B8925A'},
+ glacee:{nom:'Menthe glacée',c1:'#E8F7F2',c2:'#C5EBDD',ink:'#0E3329',acc:'#18A07A'},
+ graphite:{nom:'Graphite',c1:'#16181B',c2:'#2A2E33',ink:'#F2F4F6',acc:'#9FB3C8',bd:1},
+ emeraude:{nom:'Émeraude',c1:'#04231C',c2:'#0A4A3B',ink:'#F1FBF7',acc:'#36D6A0',bd:1},
+ bordeaux:{nom:'Bordeaux',c1:'#22060C',c2:'#4A1220',ink:'#FBEFEF',acc:'#E8A0A8',bd:1},
+ minuit:{nom:'Minuit doré',c1:'#070B16',c2:'#18213B',ink:'#F5E9C8',acc:'#E2B65B',bd:1},
+ aubergine:{nom:'Aubergine',c1:'#1A0B22',c2:'#3B1A4A',ink:'#F7EEFB',acc:'#C28CE6',bd:1},
+ ocean:{nom:'Océan',c1:'#021A2B',c2:'#06425E',ink:'#EAF8FF',acc:'#3FD0F5',bd:1},
+ moka:{nom:'Moka',c1:'#1E1410',c2:'#3E2A20',ink:'#F5E8DC',acc:'#D4A373',bd:1},
+ aurore:{nom:'Aurore',c1:'#2B1055',c2:'#B0245E',ink:'#FFFFFF',acc:'#FFC371',bd:1},
+ glacier:{nom:'Glacier',c1:'#0E1A24',c2:'#2C4A5E',ink:'#FFFFFF',acc:'#BFE6FF',bd:1},
+ olive:{nom:'Olive',c1:'#23261A',c2:'#4A5233',ink:'#F4F1E4',acc:'#C9D27A',bd:1}
 };
 const RG_LAY={
  plein:{nom:'Plein écran',g:{x:0,y:0,w:1080,h:1920,r:0},lab:[540,1600]},

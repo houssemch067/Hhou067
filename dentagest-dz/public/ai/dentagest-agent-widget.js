@@ -26,6 +26,24 @@ const TOOL_LABELS = {
   studio_create_before_after_video: "Rendu vidéo Avant/Après…",
 };
 
+const TOOL_DONE = {
+  create_or_update_patient: "Fiche patient mise à jour",
+  book_appointment: "Rendez-vous créé",
+  cancel_or_reschedule_appointment: "Rendez-vous modifié",
+  prepare_whatsapp_reminder: "Rappel WhatsApp préparé",
+  generate_ordonnance: "Ordonnance préparée",
+  record_payment: "Paiement enregistré en Caisse",
+  studio_autocrop_photo: "Photo recadrée (Studio)",
+  studio_create_before_after_video: "Vidéo avant/après créée",
+};
+
+/* Historique DentaGest IA : gardé sur cet appareil uniquement (300 dernières entrées). */
+const LOG_KEY = "dg_ai_log";
+const logRead = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch { return []; } };
+const logAdd = (k, x) => {
+  try { const l = logRead(); l.push({ t: Date.now(), k, x: String(x || "").slice(0, 600) }); localStorage.setItem(LOG_KEY, JSON.stringify(l.slice(-300))); } catch {}
+};
+
 const QUICK_PROMPTS = [
   "Résumé de ma journée",
   "Quels créneaux sont libres demain ?",
@@ -145,6 +163,7 @@ export function mountDentaGestAgent({
       </div>
       <div class="dg-header-actions">
         <button type="button" class="dg-icon-btn dg-voice-toggle ${speakReplies ? "is-active" : ""}" title="Lecture vocale des réponses" aria-label="Lecture vocale"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dg-wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
+        <button type="button" class="dg-icon-btn dg-hist-btn" title="Historique" aria-label="Historique"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4"/><path d="M12 7.5V12l3 2"/></svg></button>
         <button type="button" class="dg-icon-btn dg-agent-close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </header>
@@ -160,6 +179,7 @@ export function mountDentaGestAgent({
       </label>
     </div>
     <div class="dg-agent-messages"></div>
+    <div class="dg-hist" hidden><div class="dg-hist-head"><strong>Historique</strong><button type="button" class="dg-btn-link dg-hist-clear">Effacer</button></div><div class="dg-hist-list"></div></div>
     <div class="dg-quick-chips"></div>
     <form class="dg-agent-form">
       <div class="dg-composer">
@@ -224,12 +244,39 @@ export function mountDentaGestAgent({
     }
   }
   const subEl = panel.querySelector(".dg-sub");
+  const histEl = panel.querySelector(".dg-hist"), histList = panel.querySelector(".dg-hist-list");
+  const histIcon = { u: "🗣️", r: "🤖", a: "✅", e: "⚠️" };
+  function renderHist() {
+    const l = logRead().slice().reverse();
+    histList.textContent = "";
+    if (!l.length) { const e = document.createElement("div"); e.className = "dg-hist-empty"; e.textContent = "Rien pour l’instant. Vos demandes et tout ce que DentaGest IA a fait apparaîtront ici."; histList.appendChild(e); return; }
+    let day = "";
+    l.forEach((it) => {
+      const d = new Date(it.t), dk = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      if (dk !== day) { day = dk; const h = document.createElement("div"); h.className = "dg-hist-day"; h.textContent = dk; histList.appendChild(h); }
+      const row = document.createElement("div"); row.className = "dg-hist-row dg-hist-" + it.k;
+      const tm = document.createElement("time"); tm.textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const tx = document.createElement("span"); tx.textContent = (histIcon[it.k] || "") + " " + it.x;
+      row.append(tm, tx); histList.appendChild(row);
+    });
+  }
+  panel.querySelector(".dg-hist-btn").addEventListener("click", () => {
+    const show = histEl.hidden; histEl.hidden = !show; panel.classList.toggle("is-hist", show);
+    if (show) renderHist();
+  });
+  panel.querySelector(".dg-hist-clear").addEventListener("click", () => {
+    if (!confirm("Effacer l’historique de DentaGest IA sur cet appareil ?")) return;
+    try { localStorage.removeItem(LOG_KEY); } catch {}
+    renderHist();
+  });
 
   // Actions restantes (quota mensuel + packs), affichées sous le titre
   async function refreshQuota() {
     const q = await runner.adapter.getQuota?.();
     if (!q || q.unlimited || typeof q.remaining !== "number") return null;
-    subEl.textContent = `${q.remaining} action${q.remaining > 1 ? "s" : ""} restante${q.remaining > 1 ? "s" : ""} ce mois`;
+    const pl = q.remaining > 1 ? "s" : "";
+    if (!q.resetsOn) subEl.textContent = `Essai : ${q.remaining} action${pl} offerte${pl} restante${pl}`;
+    else { const [y, m, d] = String(q.resetsOn).split("-"); subEl.textContent = `${q.remaining} action${pl} restante${pl} ce mois · renouvelées le ${d}/${m}`; }
     subEl.classList.toggle("is-low", q.remaining <= 20);
     return q;
   }
@@ -551,8 +598,9 @@ export function mountDentaGestAgent({
       userParts.push({
         text: "Écoute cette commande vocale du praticien et exécute directement les actions demandées dans DentaGest DZ.",
       });
+      if (!retrying) logAdd("u", "Note vocale");
     } else {
-      if (!retrying) appendMessage("user", userText);
+      if (!retrying) { appendMessage("user", userText); logAdd("u", userText); }
       userParts.push({ text: userText });
     }
 
@@ -613,6 +661,11 @@ export function mountDentaGestAgent({
               const output = await runner.executeTool(call.name, call.args, {
                 onArtifact: renderArtifact,
               });
+              if (TOOL_DONE[call.name]) {
+                const a = call.args || {}, who = a.patient_name || a.name || a.patient || "";
+                const ok = !(output && (output.error || output.saved === false || output.booked === false));
+                logAdd(ok ? "a" : "e", (ok ? TOOL_DONE[call.name] : "Non fait : " + TOOL_DONE[call.name].toLowerCase()) + (who ? " · " + who : "") + (a.date ? " · " + a.date : "") + (a.time || a.heure ? " " + (a.time || a.heure) : "") + (!ok && output && output.error ? " (" + output.error + ")" : ""));
+              }
               responseParts.push({
                 functionResponse: {
                   ...(call.id ? { id: call.id } : {}),
@@ -639,6 +692,7 @@ export function mountDentaGestAgent({
 
         const reply = data.text || "Terminé.";
         appendMessage("assistant", reply);
+        logAdd("r", plain(reply));
         if (speakReplies) speak(plain(reply));
         break;
       }
@@ -756,6 +810,7 @@ export function mountDentaGestAgent({
     open: () => {
       panel.classList.add("is-open");
       fab.classList.add("is-hidden");
+      refreshQuota();
     },
     close: () => {
       panel.classList.remove("is-open");
