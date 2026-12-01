@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone / iPad : réglages de stabilité (voir « Stabilité iPhone ») */try{if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios")}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -525,6 +526,14 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <style id="ed-css">
+/* ---------- Stabilité iPhone ---------- */
+html,body{overscroll-behavior:none}
+@supports (height:100dvh){body{height:100dvh}}
+main{overscroll-behavior-y:contain}
+.ios .overlay{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+.ios .sheet{max-height:calc(100% - 10px)}
+@media (max-width:560px){.ios .dg-agent-panel{top:calc(var(--vvt,0px) + 24px)!important;bottom:auto!important;height:calc(var(--vvh,100dvh) - 24px)!important}}
+.ios *{-webkit-tap-highlight-color:transparent}
 .rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.rdg button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:6px;text-align:left;color:var(--ink);font:inherit}.rdg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#000;display:block}.rdg small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.25}
 .rd-pick{display:flex;align-items:center;justify-content:center;min-height:170px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;background:var(--surface2)}.rd-pick span{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);text-align:center;padding:12px}.rd-pick .i{width:34px;height:34px}.rd-pick img{max-width:100%;max-height:260px;border-radius:10px}
 .rd-big img{width:100%;border-radius:12px;background:#000;display:block}
@@ -3342,7 +3351,7 @@ const PH_OWN=new Set(['magazine','fiche','polaroid','arche','minimal','film','de
 const PH_POS={hg:'Haut gauche',hd:'Haut droite',bg:'Bas gauche',bd:'Bas droite',bc:'Bas centre'};
 const PH_CROP={orig:'Original','11':'1:1','45':'4:5','916':'9:16'};
 /* copie de travail (2400 px max) : plus rapide, et même repère pour le cadrage et les couleurs */
-function phPrep(img){const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;return c}
+function phPrep(img){const k=Math.min(1,(document.documentElement.classList.contains('ios')?1600:2400)/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;return c}
 /* centre et largeur des dents (pour cadrer et aligner), sinon centre de l'image */
 function phFocus(img){
  const k=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
@@ -3635,7 +3644,7 @@ let lastRoute=null;const reduceMotion=()=>window.matchMedia&&matchMedia('(prefer
 function go(update,dir){
  const v=$('#view'),run=()=>{update();$('main').scrollTop=0;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(go.t);go.t=setTimeout(()=>v.classList.remove('enter'),700)};
  document.documentElement.dataset.dir=dir||'fwd';
- if(document.startViewTransition&&!reduceMotion()&&!document.hidden){try{const vt=document.startViewTransition(run);/* une transition interrompue par une autre n'est pas une erreur */[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));return}catch(e){}}
+ if(document.startViewTransition&&!reduceMotion()&&!document.hidden&&!document.documentElement.classList.contains('ios')){try{const vt=document.startViewTransition(run);/* une transition interrompue par une autre n'est pas une erreur */[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));return}catch(e){}}
  run();
 }
 const navDir=(a,b)=>{const i=NAV.findIndex(n=>n[0]===a),j=NAV.findIndex(n=>n[0]===b);return i<0||j<0?'fwd':j<i?'back':'fwd'};
@@ -4413,6 +4422,11 @@ function fbSend(k){const d=(($('#fb_d')||{}).value||'').trim().slice(0,300);let 
 function usagePing(){try{if(!S.config.onboarded||LIC.status==='active')return;const day=today();lsSet('dg_opens',String((Number(lsGet('dg_opens'))||0)+1));if(lsGet('dg_up')===day)return;
  const real=c=>(S[c]||[]).filter(x=>x&&!x.ex).length,n={opens:Number(lsGet('dg_opens'))||0,patients:real('patients'),rdv:real('rdv'),ordos:real('ordos'),paiements:real('paiements'),devis:real('devis'),certifs:real('certifs'),factures:new Set((S.paiements||[]).filter(x=>x&&!x.ex&&x.fact).map(x=>x.fact)).size};
  fetch('/api/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),src:lsGet('dg_src')||'',status:LIC.status,days:trialDays(),n})}).then(r=>{if(r.ok)lsSet('dg_up',day)}).catch(()=>{})}catch(e){}}
+/* ---------- Stabilité iPhone : le clavier ne cache plus les panneaux ni le champ en cours ---------- */
+(function(){if(!document.documentElement.classList.contains('ios'))return;const vv=window.visualViewport,R=document.documentElement.style;
+ if(vv){let raf=0;const f=()=>{raf=0;R.setProperty('--vvh',Math.round(vv.height)+'px');R.setProperty('--vvt',Math.round(vv.offsetTop)+'px')};const q=()=>{if(!raf)raf=requestAnimationFrame(f)};vv.addEventListener('resize',q);vv.addEventListener('scroll',q);f()}
+ document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select'))return;setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
+})();
 /* ---------- Abonnement : carte (Chargily) ou virement BaridiMob ---------- */
 function payOpen(why){
  const dev=licDevice(),st=LIC.status,p=PLANS[PAYSEL],price=promoPrice(PAYSEL);
