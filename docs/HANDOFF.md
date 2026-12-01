@@ -34,6 +34,13 @@ here on purpose: the owner knows them.
 - **/admin « Dépôts IA à prévoir »**: active Premium count, unused pack credits, real Gemini cost per action → $ to deposit on fal.ai and Gemini (adjustable usage %, new subscribers, $ rate) + a reminder after each Premium code, with links. Unit costs overridable by env vars `FAL_SR_USD`, `FAL_VID_USD`, `GEM_ACTION_USD`.
 - Rollback: `dentagest-paiement/worker.live-2026-12-01.js`. Test device for the real generation: `DG-TEST-VID1`.
 
+### Studio IA façon Dentiphoto + vidéo de cas en 3 gestes (1 Dec, afternoon)
+- Owner's feedback: dentists are not tech people → **no settings**. Studio home now has 2 big cards: **🎬 Vidéo de cas** (choose the treatment → add photos → the « Cinéma » video plays, 1 button Télécharger; 6 styles to switch; old 29-template editor behind « Mode avancé ») and **✨ Studio IA**.
+- **« Cinéma » style** (`CVX` scenes in index.html: `phin` phone rising, `cine` rotated close-ups on black + orange embers + hand-drawn arrows/vertical serif captions + per-treatment effect (turbine/implant/ODF arrows/whitening sweep) + crown outlines, `count` film countdown, `monend` logo + monitor slider). Treatments `VS_TRT`, captions `VS_CAP`.
+- **Studio IA** (inspired by Dentiphoto's « AI Reels », studied from the owner's screen recordings): tools (Nouveau sourire = Sourire IA, Animer une photo, Avant → Après IA, Portrait studio) + **25 reels** (`VA_REELS` in the app, `REELS` in `dentagest-paiement/worker.js`). Each reel = Nano Banana edit builds the scene from the dentist's photo (`fal-ai/nano-banana/edit`, $0.039) → Kling 2.1 Pro animates 5 s ($0.49), before→after reels pass the after photo as `tail_image_url` (end frame). 1 pack credit per reel. Brands/film characters deliberately left out (copyright).
+- **Portrait studio**: `/vid/photo`, Premium only, 20/month (KV `php:<device>:<YYYY-MM>`), returns a data URL.
+- Payment server with reels deployed 1 Dec (owner: « Payment server only »). **App with the new Studio not deployed yet** (needs the owner's « go »). 27 preview videos were generated with the owner's OK (~$14, test device `DG-TEST-VID1`), to be hosted on Higgsfield CloudFront (R2 is not enabled on the account) and shown on the tiles (`vaPrev()` → URL map).
+
 ### Sales situation (1 Dec)
 27 trials, **0 real sales** (the 3–4 « sales » are the owner's own devices), only 1 contact left before the fix. The owner **refused giving extra trial days** — don't propose it again. Next step: read `/suivi` (reasons + usage) after a few days and fix the top reason. Ideas not yet proposed in detail: Click-to-WhatsApp ads (needs budget OK), direct outreach to dentists, referral.
 

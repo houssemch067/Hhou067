@@ -713,7 +713,7 @@ var REELS = {
   heros: { in: "dentist", scene: "The same dentist in a heroic pose in a modern clinic, opening the scrub top to reveal a superhero suit with a large white tooth emblem on the chest, keep the face identical.", move: "Heroic slow motion: the dentist opens the scrub top revealing the tooth emblem, a cape flows behind, dramatic light." },
   trophee: { in: "dentist", scene: "The same dentist on the stage of an elegant awards ceremony, holding a golden tooth-shaped trophy, spotlights, audience in the background, keep the face identical.", move: "Golden confetti falls, the audience applauds, the dentist raises the golden tooth trophy and smiles, slow push-in." },
   rue: { in: "dentist", scene: "The same dentist in scrubs walking on a sunny modern city street toward the camera, a modern dental clinic with glass doors behind, keep the face identical.", move: "The dentist walks confidently toward the camera, then turns and enters the dental clinic through the glass doors." },
-  dentgeante: { in: "dentist", scene: "The same dentist in a bright studio cleaning a giant white tooth twice his height with a giant toothbrush, keep the face identical.", move: "The dentist scrubs the giant tooth with the giant toothbrush, foam bubbles fly, sparkles appear on the clean enamel." },
+  dentgeante: { in: "dentist", scene: "The same dentist in a bright studio cleaning a giant white tooth twice their height with a giant toothbrush, keep the face identical.", move: "The dentist scrubs the giant tooth with the giant toothbrush, foam bubbles fly, sparkles appear on the clean enamel." },
   orbite: { in: "dentist", scene: null, move: "Dental instruments (mirror, probe, handpiece) float and slowly orbit around the dentist in slow motion, soft light, the dentist smiles." },
   vol: { in: "clinic", scene: null, move: "Smooth FPV drone flight through this dental clinic, gliding past the dental chair and equipment, cinematic, steady." },
   drones: { in: "logo", scene: "A night sky above a modern city where hundreds of glowing drones form this exact logo, high quality.", move: "The glowing drones move into formation and the logo lights up brightly in the night sky, the camera tilts up slowly." },
@@ -778,7 +778,7 @@ async function vidStart(req, env, json) {
     } catch (e) {
       console.error("reel edit", tpl, String(e).slice(0, 300));
       await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1));
-      return json({ error: "La pr\xE9paration de la sc\xE8ne a \xE9chou\xE9. Votre cr\xE9dit est rendu.", credits: n }, 502);
+      return json({ error: "La pr\xE9paration de la sc\xE8ne a \xE9chou\xE9. Votre cr\xE9dit est rendu.", credits: n, detail: String(e).slice(0, 240) }, 502);
     }
     body = { prompt: T.move + " " + (T.in === "logo" ? "Keep the logo exactly identical." : "Keep the face and teeth natural and identical."), image_url: first, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
     if (tail) body.tail_image_url = tail;
