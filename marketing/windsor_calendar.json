@@ -121,7 +121,15 @@
     "instagram",
     "facebook"
    ],
-   "status": "todo"
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18134464315834406",
+    "instagram_permalink": "https://www.instagram.com/reel/DgZvTnGA5Eu/",
+    "instagram_first_comment_id": "17924281209242371",
+    "facebook_video_id": "1683793823394219",
+    "facebook_post_id": "1434772993054182_122111639955550829",
+    "note": "IG create_video_post timed out but published (checked with get_data before any retry)"
+   }
   },
   {
    "date": "2026-12-01",
