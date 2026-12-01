@@ -4,7 +4,26 @@ Everything a new session needs to continue the work: the app, how to deploy it, 
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
 here on purpose: the owner knows them.
 
-## 00. NEWEST — 29 Nov 2026 session summary (read this first, then section 0)
+## 000. NEWEST — 1 Dec 2026 (read this first)
+
+**Deployed live on 1 Dec 2026 (owner's « go »), verified `live page == index.html`:**
+- **Facture assurance**: « Facture » button on the patient page, the Create menu, the Caisse, the payment sheet and a Snina tile.
+  Tick acts → PDF with insurer (CNAS/CASNOS/mutuelle…), social-security N°, insured person, amount in words, « FACTURE ACQUITTÉE ».
+  No new collection (no Worker change): the invoice N° is stored on the acts (`paiements.fact`, `factDate`); insurer data on `patients.assur`.
+  Optional **NIF** field in Settings (`config.nif`).
+- **Simpler ordonnance editor** with live preview and 1-tap medicine buttons; **modern line icons** (app style) in the editor and Snina.
+- **Snina**: 13 one-tap tasks (« Je veux… ») incl. Facture, Patient sans RDV, Mes tarifs; « Fais-le pour moi » in every guide;
+  39 guides (new: changer/annuler un RDV, imprimer/envoyer une ordonnance, paiement en plusieurs fois, mes tarifs).
+  Tested on iPhone: every guide step's target exists, every task opens the right screen, no errors.
+
+**12 Reels from 2 MAGI-2 generations** (Snina ×6, dentist character ×6): prompts `marketing/magi2-prompts.md`,
+captions `marketing/magi-reels-captions.md`, Snina reference `marketing/refs/snina-ref.png`.
+Built with the majed-video engine + a reusable template (session scratchpad `mg/build.py`, `mg/scenes.tpl.js`):
+0.7 s cold open (payoff first) → AI shot with hook text from frame 0 → real app screens in a phone with tap → end card, −14 LUFS.
+Virality Predictor on the 2 previous reels: hook 26/32 (weak), sustain 97–100 → hence the cold open. Scheduling still to agree with the owner
+(proposal: the 10:05 video slots 4–10 Dec, older generic videos pushed back a week). A Genjutsu « dentist pointing » ad is pending (owner generates on higgsfield.ai).
+
+## 00. 29 Nov 2026 session summary (then section 0)
 
 **Live since 29 Nov (all with the owner's OK):**
 - **dentagestdz.com** (+ www → bare domain). `/` sends first-time visitors to `/decouvrir` (cookie `dg_app` skips it). New cinematic `/decouvrir` page. Details: section 0, « 29 Nov — custom domain ».
