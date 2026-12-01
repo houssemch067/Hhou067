@@ -8,7 +8,7 @@ ACC = "e78b872a8a559dab72f13f4ad15100f5"
 API = "https://api.cloudflare.com/client/v4/accounts/%s/workers/scripts/dentagest-ai-agent" % ACC
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VARS = {"GEMINI_MODEL": "gemini-3.6-flash", "GEMINI_TTS_MODEL": "gemini-3.8-flash-tts", "GEMINI_TTS_VOICE": "Sulafat",
-        "ALLOWED_ORIGINS": "https://dentagest-dz.dentagestdz.workers.dev", "REQUIRE_LICENSE": "1", "AI_MONTHLY_ACTIONS": "500"}
+        "ALLOWED_ORIGINS": "https://dentagest-dz.dentagestdz.workers.dev", "REQUIRE_LICENSE": "1", "AI_MONTHLY_ACTIONS": "500", "TRIAL_AI_ACTIONS": "5"}
 KV_ID = "2ebeb173146c492a86a4bd390a57dfc0"
 
 

@@ -23,7 +23,7 @@ var WaError = class extends Error {};
 var webhook = async () => new Response("Bientôt disponible", { status: 404 });
 var TYPES = { woff2: "font/woff2", png: "image/png", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", webmanifest: "application/manifest+json" };
 var PAGES = { "/": APP, "/index.html": APP, "/installer-android": GUIDE, "/installer-android.html": GUIDE, "/decouvrir": LANDING, "/decouvrir.html": LANDING };
-var COLS = { patients: "", rdv: "", ordos: "o", certifs: "o", modeles: "o", meds: "o", paiements: "f", devis: "f", config: "" };
+var COLS = { patients: "", rdv: "", ordos: "o", certifs: "o", modeles: "o", meds: "o", paiements: "f", devis: "f", labo: "", depenses: "f", radios: "", config: "" };
 var PERMS = /^[fopd]*$/;
 var SCOPED = ["rdv", "paiements", "devis"];
 var own = (u) => u.role !== "owner" && String(u.perms || "").includes("d");

@@ -525,6 +525,10 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <style id="ed-css">
+.rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.rdg button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:6px;text-align:left;color:var(--ink);font:inherit}.rdg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#000;display:block}.rdg small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.25}
+.rd-pick{display:flex;align-items:center;justify-content:center;min-height:170px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;background:var(--surface2)}.rd-pick span{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);text-align:center;padding:12px}.rd-pick .i{width:34px;height:34px}.rd-pick img{max-width:100%;max-height:260px;border-radius:10px}
+.rd-big img{width:100%;border-radius:12px;background:#000;display:block}
+.lb-home{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border:2px solid var(--accent)}.lb-home span{flex:1}
 .pay-ask{display:flex;justify-content:center;margin:14px 0 4px}
 .pay-fb{border:2px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:14px;margin:0 0 14px}.pay-fb b{display:block;font-size:17px}.pay-fb p{margin:4px 0 10px;color:var(--muted)}.pay-fb.done{font-weight:700}
 .pay-fbr{display:grid;gap:8px;margin-top:10px}.pay-fbr button{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700}
@@ -727,7 +731,10 @@ Object.assign(ICON,{
  thermo:'<path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
  flame:'<path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2.500 1.500-4 2.500-5 .3 1.600 1 2.500 2 3 0-3 .5-5.500.5-8z"/>',
  drop:'<path d="M12 3.500c3 4 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 3-6.500 6-10.500z"/>',
- facture:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 11h5M9.300 16.200l1.900 1.900 3.800-3.800"/>'
+ facture:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 11h5M9.300 16.200l1.900 1.900 3.800-3.800"/>',
+ labo:'<path d="M7.500 3.500c-2.500 0-4 1.800-4 4.300 0 2.400 1 3.600 1.500 6 .5 2.500.7 6.700 2.500 6.700s1.500-4.500 4.500-4.500 2.700 4.500 4.500 4.500 2-4.200 2.500-6.700c.5-2.400 1.500-3.600 1.500-6 0-2.500-1.500-4.300-4-4.300-1.800 0-2.800 1-4.500 1s-2.700-1-4.500-1z"/><path d="M8 9.500h8"/>',
+ depense:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 3.500h10"/>',
+ radio:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.500 8.500c-1.500 0-2.300 1-2.300 2.400 0 1.300.6 2 .9 3.300.3 1.400.4 2.300 1.300 2.300s.8-1.800 2.600-1.800 1.700 1.800 2.600 1.800 1-.9 1.300-2.300c.3-1.300.9-2 .9-3.300 0-1.400-.8-2.400-2.300-2.400-1 0-1.600.5-2.500.5s-1.500-.5-2.500-.5z"/>'
 });
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>';
 const LOOKS=[['noir','Noir & blanc','#0A0A0A','#FFFFFF'],['menthe','Menthe','#0B7A6A','#3DBFA8'],['ocean','Océan','#1F5FBF','#6EA8FF'],['lavande','Lavande','#6E4BD8','#A98BFF'],['corail','Corail','#D9472F','#FF8A73'],['or','Or','#A97A12','#E0B454'],['foret','Forêt','#2E7D32','#6CCB71'],['rose','Rose','#C2185B','#FF7AAE']];
@@ -936,10 +943,10 @@ const TEMPLATES=[
 ];
 
 /* ---------- État et stockage ---------- */
-const COLS=['patients','rdv','ordos','paiements','modeles','meds','devis','certifs'];
+const COLS=['patients','rdv','ordos','paiements','modeles','meds','devis','certifs','labo','depenses','radios'];
 const DEF_CONFIG={cabinet:'',praticien:'',specialite:'Chirurgien-dentiste',mentions:'',ordre:'',nif:'',adresse:'',tel:'',ville:'',modele:'entete',logo:'',logoR:2};
 const CFG_TXT=['cabinet','praticien','specialite','mentions','ordre','nif','tel','adresse','ville'];
-const S={patients:[],rdv:[],ordos:[],paiements:[],modeles:[],meds:[],devis:[],certifs:[],config:{...DEF_CONFIG}};
+const S={patients:[],rdv:[],ordos:[],paiements:[],modeles:[],meds:[],devis:[],certifs:[],labo:[],depenses:[],radios:[],config:{...DEF_CONFIG}};
 const ui={fmt:'a5',patient:null,day:today(),week:null,q:'',mq:'',mc:'',caisse:'tous',ready:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* Base IndexedDB : bien plus de place que le stockage local (limité à ~5 Mo) */
@@ -3143,6 +3150,8 @@ async function srPackCard(){
 }
 const SR_SH={BL1:'#fbfbf7',BL2:'#f6f4ec',BL3:'#f1ede0',A1:'#efe6cf',A2:'#e9dbbb',A3:'#e2cfa6'};
 const isPremium=()=>LIC.status==='active'&&!!LIC.premium;
+/* DentaGest IA : Premium, ou 5 actions offertes pendant l'essai gratuit (compteur côté serveur) */
+const aiOk=()=>isPremium()||LIC.status==='trial';
 function vSourire(){
  let h='<div class="head"><div><h1>Sourire IA <span class="sr-prem">PREMIUM</span></h1><p>Montrez au patient son futur sourire, en quelques secondes</p></div></div>';
  if(!isPremium())return h+'<div class="card"><h2>Réservé à l’abonnement Premium</h2><p style="margin:0 0 12px;color:var(--muted)">À partir d’une photo du patient, Sourire IA crée un aperçu réaliste de son nouveau sourire (teinte au choix, de BL1 à A3). Idéal en consultation pour présenter un blanchiment, des facettes ou un traitement d’orthodontie. '+SR_QUOTA+' aperçus par mois inclus, packs de '+SR_PACK.n+' en plus si besoin.</p><button class="btn pri" data-a="sr-upsell">Passer à Premium · '+fmtDA(PAY.prix.pm)+' / mois</button></div>';
@@ -3587,7 +3596,7 @@ async function saveFile(filename,make){
 }
 
 /* ---------- Vues ---------- */
-const NAV=[['accueil','Accueil'],['agenda','Agenda'],['reel','Studio'],['patients','Patients'],['ordonnances','Ordonnances'],['modeles','Modèles',1],['medicaments','Médicaments',1],['caisse','Caisse',1],['stats','Statistiques',1],['attente','Salle d’attente',1],['photo','Studio photo',1],['parametres','Paramètres',1]];
+const NAV=[['accueil','Accueil'],['agenda','Agenda'],['reel','Studio'],['patients','Patients'],['ordonnances','Ordonnances'],['modeles','Modèles',1],['medicaments','Médicaments',1],['caisse','Caisse',1],['labo','Prothèses & labo',1],['stats','Statistiques',1],['attente','Salle d’attente',1],['photo','Studio photo',1],['parametres','Paramètres',1]];
 const route=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'accueil'};
 /* Change de page avec une transition : glisse vers la gauche ou la droite selon l'ordre des onglets */
 let lastRoute=null;const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3602,7 +3611,7 @@ function drawNav(r){const a=NAV.map(n=>'<a href="#'+n[0]+'" class="'+(n[2]?'extr
 function createSheet(){
  const t=(a,ico,l,sub,ex)=>'<button class="item" '+a+'><span class="av" style="border-radius:12px;background:var(--surface2);color:var(--ink)">'+ic(ico)+'</span><span class="grow"><b>'+l+'</b><small>'+sub+'</small></span>'+ic('next')+'</button>';
  sheet('Créer','<button class="promo-one" data-a="rl-open" data-k="'+rlTpl().id+'" style="display:flex;align-items:center;gap:14px;background:#000;color:#fff;border-radius:18px;padding:16px;text-align:left"><span class="playc" style="position:static;margin:0;width:56px;height:56px;flex:none"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span><b style="font:700 18px var(--f-display);display:block">Studio · vidéo avant/après</b><small style="color:#BDBDBD">'+RL_TPL.length+' modèles de reels verticaux</small></span></button>'+
- '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="fac-new"','facture','Facture','Pour le remboursement : CNAS, mutuelle, assurance')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
+ '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="fac-new"','facture','Facture','Pour le remboursement : CNAS, mutuelle, assurance')+t('data-a="lb-new"','labo','Travail labo','Prothèse envoyée au laboratoire')+t('data-a="go" data-h="labo"','labo','Prothèses & labo','Ce qui est chez le prothésiste, ce qui revient')+t('data-a="rd-new"','radio','Radio','Photo de la radio, dans le dossier du patient')+t('data-a="dp-new"','depense','Dépense','Loyer, salaires, fournitures…')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
 }
 const pill=s=>'<span class="pill s-'+s+'">'+esc(STATUTS[s]||s)+'</span>';
 function rdvRow(r,withDate){const p=pat(r.patientId);return '<div class="item"><span class="time num">'+esc(r.heure)+'</span><button class="grow" data-a="rdv-edit" data-id="'+r.id+'" style="text-align:left"><b>'+esc(pname(p))+'</b><small>'+(withDate?fr(r.date)+' · ':'')+esc(r.motif||'')+(r.duree?' · '+r.duree+' min':'')+(r.note?' · '+esc(r.note):'')+'</small></button><button data-a="rdv-cycle" data-id="'+r.id+'" aria-label="Changer le statut">'+pill(r.statut)+'</button></div>'}
@@ -3624,6 +3633,7 @@ function vAccueil(){
  if(rp.length)h+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Demain : '+rp.length+' rendez-vous</b><br><small style="color:var(--muted)">'+(rest?rest+' patient'+(rest>1?'s':'')+' à rappeler':'Tous les patients ont été rappelés')+'</small></div><button class="btn'+(rest?' pri':'')+'" data-a="rappels" data-d="'+dm+'">Rappels</button></div>';
  h+='<a class="shead" href="#reel" data-a="rl-back"><h2>Modèles vidéo</h2>'+ic('next')+'</a><div class="tgrid">'+RL_TPL.slice(0,4).map(rlCard).join('')+'</div>';
  h+='<div class="cols"><div class="card"><h2>Aujourd’hui <a class="btn sm" href="#agenda">Agenda</a></h2><div class="list">'+(rd.map(r=>rdvRow(r)).join('')||'<div class="empty">Aucun rendez-vous aujourd’hui.</div>')+'</div></div>';
+ {const lt=S.labo.filter(lbLate).length,tp=S.labo.filter(x=>x.statut==='recu').length;if(lt||tp)h+='<a class="card lb-home" href="#labo">'+ic('labo')+'<span><b>Labo</b> · '+(lt?lt+' travail'+(lt>1?'x':'')+' en retard':'')+(lt&&tp?' · ':'')+(tp?tp+' prothèse'+(tp>1?'s':'')+' reçue'+(tp>1?'s':'')+', à poser':'')+'</span>'+ic('next')+'</a>'}
  h+='<div style="display:grid;gap:16px;align-content:start"><div class="card"><h2>Prochains rendez-vous</h2><div class="list">'+(next.map(r=>rdvRow(r,1)).join('')||'<div class="empty">Rien de planifié.</div>')+'</div></div>';
  h+='<div class="card"><h2>Impayés <a class="btn sm" href="#caisse">Caisse</a></h2><div class="list">'+(impayes.map(x=>'<button class="item" data-a="pay-edit" data-id="'+x.id+'"><span class="grow"><b>'+esc(pname(pat(x.patientId)))+'</b><small>'+esc(x.acte)+' · '+fr(x.date)+'</small></span><span class="pill crit num">'+da(reste(x))+'</span></button>').join('')||'<div class="empty">Aucun impayé.</div>')+'</div></div></div></div>';
  return h;
@@ -3652,10 +3662,10 @@ function vPatients(){
 function vPatient(p){
  const rd=S.rdv.filter(r=>r.patientId===p.id).sort(byTime).reverse(),or=S.ordos.filter(o=>o.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)),pa=S.paiements.filter(x=>x.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
  const solde=pa.reduce((s,x)=>s+reste(x),0),al=(p.allergies||[]).map(a=>ALLERGIES[a]).concat(p.allergiesAutres?[p.allergiesAutres]:[]);
- return '<div class="head"><div class="row"><button class="iconbtn" data-a="pat-back" aria-label="Retour à la liste">'+ic('back')+'</button><div><h1>'+esc(pname(p))+'</h1><p>'+[p.sexe==='M'?'Homme':p.sexe==='F'?'Femme':'',age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</p></div></div><div class="row"><button class="btn sm" data-a="pat-edit">Modifier</button><button class="btn sm pri" data-a="ordo-new">'+ic('plus')+'Ordonnance</button><button class="btn sm" data-a="rdv-new">'+ic('plus')+'RDV</button><button class="btn sm" data-a="pay-new">'+ic('plus')+'Paiement</button><button class="btn sm" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn sm" data-a="fac-new">'+ic('plus')+'Facture</button><button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button></div></div>'+
+ return '<div class="head"><div class="row"><button class="iconbtn" data-a="pat-back" aria-label="Retour à la liste">'+ic('back')+'</button><div><h1>'+esc(pname(p))+'</h1><p>'+[p.sexe==='M'?'Homme':p.sexe==='F'?'Femme':'',age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</p></div></div><div class="row"><button class="btn sm" data-a="pat-edit">Modifier</button><button class="btn sm pri" data-a="ordo-new">'+ic('plus')+'Ordonnance</button><button class="btn sm" data-a="rdv-new">'+ic('plus')+'RDV</button><button class="btn sm" data-a="pay-new">'+ic('plus')+'Paiement</button><button class="btn sm" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn sm" data-a="fac-new">'+ic('plus')+'Facture</button><button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button><button class="btn sm" data-a="lb-new">'+ic('plus')+'Labo</button><button class="btn sm" data-a="rd-new">'+ic('plus')+'Radio</button></div></div>'+
  (al.length?'<div class="alertbox">Allergies : '+esc(al.join(', '))+'</div>':'')+medBanner(p)+
  '<div class="grid2"><div class="card"><h2>Dossier</h2><dl class="kv"><dt>Naissance</dt><dd>'+(fr(p.naissance)||'—')+'</dd><dt>Adresse</dt><dd>'+(esc(p.adresse)||'—')+'</dd><dt>Antécédents</dt><dd>'+(esc(p.antecedents)||'Aucun signalé')+'</dd><dt>Solde</dt><dd>'+(solde>0?'<span class="pill crit num">'+da(solde)+' à payer</span>':'<span class="pill ok">À jour</span>')+'</dd></dl></div>'+
- '</div>'+chartCard(p)+
+ '</div>'+chartCard(p)+rdCard(p)+(()=>{const l=S.labo.filter(x=>x.patientId===p.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return '<div class="card"><h2>Prothèses & labo <button class="btn sm" data-a="lb-new">'+ic('plus')+'Travail labo</button></h2><div class="list">'+(l.map(lbRow).join('')||'<div class="empty">Aucun travail de laboratoire.</div>')+'</div></div>'})()+
  '<div class="grid2"><div class="card"><h2>Devis <button class="btn sm" data-a="dv-new">'+ic('plus')+'Devis</button></h2><div class="list">'+(S.devis.filter(v=>v.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)).map(devisRow).join('')||'<div class="empty">Aucun devis. Marquez les soins « à faire » sur le schéma : le devis se remplit tout seul.</div>')+'</div></div>'+
  '<div class="card"><h2>Certificats <button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button></h2><div class="list">'+(S.certifs.filter(c=>c.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)).map(certRow).join('')||'<div class="empty">Aucun certificat.</div>')+'</div></div></div>'+
  '<div class="grid2"><div class="card"><h2>Ordonnances</h2><div class="list">'+(or.map(ordoRow).join('')||'<div class="empty">Aucune ordonnance.</div>')+'</div></div>'+
@@ -3715,7 +3725,7 @@ function vCaisse(){
  return '<div class="head"><div><h1>Caisse</h1><p>Actes, versements et reçus</p></div><div class="row"><a class="btn" href="#stats">Statistiques</a><button class="btn" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn" data-a="fac-new">'+ic('plus')+'Facture</button><button class="btn pri" data-a="pay-new">'+ic('plus')+'Acte</button></div></div>'+
  '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="kpi"><span>Facturé ce mois</span><b class="num">'+da(fact)+'</b></div><div class="kpi"><span>Encaissé ce mois</span><b class="num">'+da(enc)+'</b></div><div class="kpi'+(du>0?' alert':'')+'"><span>Reste à encaisser</span><b class="num">'+da(du)+'</b></div></div>'+
  (()=>{const w=S.devis.filter(v=>(v.statut||'attente')==='attente').sort((a,b)=>b.date.localeCompare(a.date));return w.length?'<div class="card"><h2>Devis en attente <span class="pill warn num">'+da(w.reduce((s,v)=>s+dvNet(v),0))+'</span></h2><div class="list">'+w.slice(0,6).map(devisRow).join('')+'</div></div>':''})()+
- '<div class="seg" style="align-self:flex-start"><button data-a="caisse" data-f="tous" class="'+(ui.caisse==='tous'?'on':'')+'">Tous</button><button data-a="caisse" data-f="impayes" class="'+(ui.caisse==='impayes'?'on':'')+'">Impayés</button></div>'+
+ dpCard()+'<div class="seg" style="align-self:flex-start"><button data-a="caisse" data-f="tous" class="'+(ui.caisse==='tous'?'on':'')+'">Tous</button><button data-a="caisse" data-f="impayes" class="'+(ui.caisse==='impayes'?'on':'')+'">Impayés</button></div>'+
  '<div class="card"><div class="list">'+(l.slice(0,ui.payN||PAGE).map(payRow).join('')||'<div class="empty">Aucun acte à afficher.</div>')+'</div>'+moreBtn('payN',ui.payN||PAGE,l.length)+'</div>';
 }
 function vParams(){
@@ -3744,7 +3754,7 @@ function render(){
  const s=$('#sync');s.textContent={cloud:'Synchronisé',local:'Sur cet appareil',memoire:'Non enregistré'}[Store.mode];s.className='sync'+(Store.mode==='cloud'?' ok':'');
  if(!ui.ready){$('#view').innerHTML='<div class="empty">Chargement de vos données…</div>';return}
  if(RL.raf||RL.rec)rlStop();
- $('#view').innerHTML={accueil:vAccueil,agenda:vAgenda,patients:vPatients,ordonnances:vOrdos,modeles:vModeles,medicaments:vMeds,caisse:vCaisse,stats:vStats,attente:vAttente,reel:vReel,photo:vPhoto,sourire:vSourire,parametres:vParams,cabinet:vCabinet}[r]();
+ $('#view').innerHTML={accueil:vAccueil,agenda:vAgenda,patients:vPatients,ordonnances:vOrdos,modeles:vModeles,medicaments:vMeds,caisse:vCaisse,labo:vLabo,stats:vStats,attente:vAttente,reel:vReel,photo:vPhoto,sourire:vSourire,parametres:vParams,cabinet:vCabinet}[r]();
  if(r==='photo'){phDraw();phThumbs()}
  if(r==='reel'&&RL.view==='editor')rlAnalyse();
  else if(document.querySelector('canvas[data-th]'))rlThumbs();
@@ -3774,7 +3784,7 @@ function demoLoad(){
  render();toast('Fiches d’exemple chargées');
 }
 function demoClear(){
- ['rdv','ordos','paiements','devis','certifs','patients'].forEach(c=>S[c].filter(x=>x.ex).map(x=>x.id).forEach(id=>Store.del(c,id)));
+ ['rdv','ordos','paiements','devis','certifs','labo','depenses','radios','patients'].forEach(c=>S[c].filter(x=>x.ex).map(x=>x.id).forEach(id=>Store.del(c,id)));
  ui.patient=null;render();toast('Exemples supprimés');
 }
 
@@ -3995,6 +4005,12 @@ const SN_HELP=[
   s:[{h:'agenda',sel:'[data-a="rappels"]',fr:'Touchez « Rappels ». Pour chaque patient, « Envoyer sur WhatsApp » ouvre la conversation avec le message déjà écrit : il reste à appuyer sur Envoyer.',ar:'المس «Rappels». لكل مريض، «Envoyer sur WhatsApp» يفتح المحادثة والرسالة مكتوبة: اضغط فقط على إرسال.'}]},
  {id:'rdv-edit',c:'agenda',fr:'Changer ou annuler un rendez-vous',ar:'تغيير أو إلغاء موعد',k:'modifier deplacer annuler supprimer rendez-vous rdv heure date تغيير إلغاء موعد',
   s:[{h:'agenda',sel:'[data-a="rdv-edit"]',fr:'Touchez le rendez-vous : changez la date, l’heure ou le motif, puis « Enregistrer ». « Supprimer » pour l’annuler.',ar:'المس الموعد: غيّر التاريخ أو الساعة أو السبب ثم «Enregistrer». «Supprimer» لإلغائه.'}]},
+ {id:'labo',c:'patients',fr:'Suivre une prothèse chez le labo',ar:'متابعة تركيبة عند المخبر',k:'labo laboratoire prothese couronne bridge empreinte prothesiste retour مخبر تركيبة تاج',
+  s:[{h:'labo',sel:'[data-a="lb-new"]',fr:'« Travail labo » : le patient, la prothèse, le laboratoire et la date de retour. Ensuite, touchez le travail pour passer à l’étape suivante : envoyé, reçu, posé. Les retards s’affichent en rouge.',ar:'«Travail labo»: المريض، التركيبة، المخبر وتاريخ العودة. ثم المس العمل للانتقال للمرحلة التالية: أُرسل، استُلم، رُكِّب. التأخير يظهر بالأحمر.'}]},
+ {id:'radios',c:'patients',fr:'Garder une radio dans le dossier',ar:'حفظ صورة أشعة في الملف',k:'radio radiographie panoramique retro photo image capteur أشعة راديو صورة',
+  s:[{h:'patients',pre:()=>{if(!ui.patient&&S.patients.length){ui.patient=S.patients[0].id;render()}},sel:'[data-a="rd-new"]',fr:'Dans le dossier du patient, « Radio » : prenez en photo la radio ou l’écran du capteur. Elle reste avec le patient (type, dent, date).',ar:'في ملف المريض، «Radio»: صوّر الأشعة أو شاشة الجهاز. تبقى مع المريض (النوع، السن، التاريخ).'}]},
+ {id:'depenses',c:'caisse',fr:'Noter mes dépenses et voir mon bénéfice',ar:'تسجيل المصاريف ومعرفة الربح',k:'depense charge loyer salaire fourniture benefice frais مصاريف كراء أجور ربح',
+  s:[{h:'caisse',sel:'[data-a="dp-new"]',fr:'« Dépense » : loyer, salaires, fournitures… La Caisse et les Statistiques affichent alors votre vrai bénéfice (le labo est compté automatiquement).',ar:'«Dépense»: الكراء، الأجور، المستلزمات… فيظهر ربحك الحقيقي في الصندوق والإحصائيات (المخبر يُحسب تلقائيًا).'}]},
  {id:'attente',c:'agenda',fr:'Gérer la salle d’attente',ar:'تسيير قاعة الانتظار',k:'salle attente arrive file ecran tv قاعة انتظار',
   s:[{h:'attente',sel:'[data-a="att-walkin"]',fr:'Ajoutez un patient sans rendez-vous ici. Les arrivées du jour s’affichent dans l’ordre.',ar:'أضف مريضًا بدون موعد من هنا. الوافدون اليوم يظهرون بالترتيب.'},
      {h:'attente',sel:'[data-a="att-tv"]',fr:'« Grand écran » affiche la file sur une télé dans la salle d’attente.',ar:'«Grand écran» يعرض الدور على تلفاز في قاعة الانتظار.'}]},
@@ -4067,6 +4083,9 @@ const SN_DO=[
  {ic:'cert',fr:'Certificat',ar:'شهادة',a:'cert-new'},
  {ic:'devis',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
  {ic:'facture',fr:'Facture (assurance)',ar:'فاتورة للتأمين',a:'fac-new'},
+ {ic:'labo',fr:'Travail labo',ar:'عمل للمخبر',a:'lb-new'},
+ {ic:'radio',fr:'Ajouter une radio',ar:'إضافة أشعة',a:'rd-new'},
+ {ic:'depense',fr:'Dépense',ar:'مصروف',a:'dp-new'},
  {ic:'plus',fr:'Patient sans RDV',ar:'مريض بدون موعد',a:'att-walkin'},
  {ic:'parametres',fr:'Mes tarifs',ar:'أسعاري',a:'tarif-open'},
  {ic:'dl',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
@@ -4079,7 +4098,7 @@ const snReal=()=>S.patients.filter(p=>!p.ex);
 const snTomorrow=()=>{try{return aRappeler(addDays(today(),1)).filter(r=>!r.rappel)}catch(e){return []}};
 const snUnpaid=()=>{try{return S.paiements.filter(x=>!x.ex&&reste(x)>0)}catch(e){return []}};
 const SN_MSG=[
- {id:'expired',every:1,when:()=>LIC.status==='expired'&&!LIC.tamper,fr:()=>(typeof extOk==='function'&&extOk()?'🎁 Besoin de plus de temps ? Je peux vous offrir 7 jours de plus, touchez « S’abonner ». ':'')+'Votre '+(LIC.was==='licence'?'abonnement':'essai')+' est terminé. Vos patients restent consultables ; abonnez-vous pour continuer à travailler.',ar:()=>'انتهت '+(LIC.was==='licence'?'مدة اشتراكك':'الفترة التجريبية')+'. مرضاك يبقون ظاهرين؛ اشترك لتواصل العمل.',btn:['S’abonner','اشترك'],go:()=>payOpen()},
+ {id:'expired',every:1,when:()=>LIC.status==='expired'&&!LIC.tamper,fr:()=>'Votre '+(LIC.was==='licence'?'abonnement':'essai')+' est terminé. Vos patients restent consultables ; abonnez-vous pour continuer à travailler.',ar:()=>'انتهت '+(LIC.was==='licence'?'مدة اشتراكك':'الفترة التجريبية')+'. مرضاك يبقون ظاهرين؛ اشترك لتواصل العمل.',btn:['S’abonner','اشترك'],go:()=>payOpen()},
  {id:'trial-end',every:1,when:()=>LIC.status==='trial'&&LIC.daysLeft<=2,fr:()=>'Plus que '+LIC.daysLeft+' jour'+(LIC.daysLeft>1?'s':'')+' d’essai. Pour ne rien perdre, choisissez votre offre : BaridiMob, activé en moins d’une heure.',ar:()=>'بقي '+LIC.daysLeft+' يوم من الفترة التجريبية. اختر عرضك: BaridiMob، التفعيل في أقل من ساعة.',btn:['Voir les offres','العروض'],go:()=>payOpen()},
  {id:'renew',every:1,when:()=>LIC.status==='active'&&LIC.daysLeft<=5,fr:()=>'Votre abonnement se termine le '+fr(LIC.until)+'. Pensez à le renouveler pour continuer sans interruption.',ar:()=>'ينتهي اشتراكك يوم '+fr(LIC.until)+'. جدّده لتواصل دون انقطاع.',btn:['Renouveler','تجديد'],go:()=>payOpen()},
  {id:'hello',every:9999,when:()=>true,fr:()=>'Salam ! Moi c’est Snina 🦷. Je connais DentaGest par cœur : touchez-moi et je vous emmène là où il faut.',ar:()=>'السلام عليكم! أنا سنينة 🦷. أعرف DentaGest جيدًا: المسني وسآخذك إلى المكان المناسب.',btn:['Voir ce que je sais','ماذا أعرف؟'],go:()=>snPanel(true)},
@@ -4542,7 +4561,7 @@ async function impJson(f){
  if(!o||!Array.isArray(o.patients)){toast('Ce fichier n’est pas une sauvegarde DentaGest.');return}
  const batch='imp-'+newId(),add={};let n=0;
  COLS.forEach(c=>{const have=new Set(S[c].map(x=>x.id));add[c]=(Array.isArray(o[c])?o[c]:[]).filter(x=>x&&x.id&&!x.ex&&!have.has(x.id));n+=add[c].length});
- const np=add.patients.length,lab={patients:'patient',rdv:'rendez-vous',ordos:'ordonnance',paiements:'acte',modeles:'modèle',meds:'médicament',devis:'devis',certifs:'certificat'};
+ const np=add.patients.length,lab={patients:'patient',rdv:'rendez-vous',ordos:'ordonnance',paiements:'acte',modeles:'modèle',meds:'médicament',devis:'devis',certifs:'certificat',labo:'travail labo',depenses:'dépense',radios:'radio'};
  if(!n){toast('Tout le contenu de cette sauvegarde est déjà dans DentaGest.');return}
  const det=COLS.filter(c=>add[c].length).map(c=>add[c].length+' '+lab[c]+(add[c].length>1&&c!=='rdv'&&c!=='devis'?'s':'')).join(', ');
  ask('Sauvegarde du '+(o.date?fr(o.date):'?')+' : ajouter '+det+' ? Rien de ce qui est déjà dans DentaGest ne sera modifié.','Importer',()=>{
@@ -4596,7 +4615,7 @@ function impRun(){
 }
 function impUndo(){
  const L=S.config.lastImp;if(!L)return;const ids=new Set(S.patients.filter(p=>p.imp===L.id).map(p=>p.id));
- ['rdv','ordos','paiements','devis','certifs'].forEach(c=>S[c].filter(x=>ids.has(x.patientId)).map(x=>x.id).forEach(i=>Store.del(c,i)));
+ ['rdv','ordos','paiements','devis','certifs','labo','radios'].forEach(c=>S[c].filter(x=>ids.has(x.patientId)).map(x=>x.id).forEach(i=>Store.del(c,i)));
  ids.forEach(id=>Store.del('patients',id));delete S.config.lastImp;Store.saveConfig();ui.patient=null;render();toast('Import annulé');
 }
 function impModel(){
@@ -4859,6 +4878,83 @@ function facPDF(num,pid){
  });
 }
 
+
+/* =====================================================================
+   Prothèses & laboratoire : suivi des travaux envoyés au labo
+   ===================================================================== */
+const LB_TYPES=['Couronne céramo-métallique','Couronne zircone','Couronne céramique (e.max)','Couronne sur implant','Bridge','Inlay / onlay','Facette','Prothèse amovible partielle','Prothèse complète','Stellite','Gouttière','Provisoire','Réparation','Autre'];
+const LB_ST=[['empreinte','Empreinte prise','plain'],['envoye','Envoyé au labo','warn'],['essayage','Essayage','warn'],['recu','Reçu, à poser','ok'],['pose','Posé','ok'],['refaire','À refaire','crit']];
+const lbSt=k=>LB_ST.find(s=>s[0]===k)||LB_ST[0];
+const lbOpen=x=>['empreinte','envoye','essayage','refaire'].includes(x.statut||'empreinte');
+const lbLate=x=>lbOpen(x)&&!!x.retour&&x.retour<today();
+const lbLabs=()=>[...new Set(S.labo.map(x=>x.labo).filter(Boolean))];
+const lbRow=x=>'<button class="item" data-a="lb-edit" data-id="'+x.id+'"><span class="av" style="border-radius:12px;background:var(--accent-soft);color:var(--accent)">'+ic('labo')+'</span><span class="grow"><b>'+esc(x.type)+(x.dents?' · dent '+esc(x.dents):'')+'</b><small>'+(route()==='patients'?'':esc(pname(pat(x.patientId)))+' · ')+(x.labo?esc(x.labo)+' · ':'')+(lbOpen(x)&&x.retour?'retour prévu le '+fr(x.retour):x.statut==='pose'?'posé le '+fr(x.poseLe||x.date):fr(x.date))+'</small></span><span class="pill '+(lbLate(x)?'crit':lbSt(x.statut)[2])+'">'+(lbLate(x)?'En retard':lbSt(x.statut)[1])+'</span></button>';
+function vLabo(){
+ const f=ui.lbf||'cours',all=[...S.labo].sort((a,b)=>(a.retour||a.date||'').localeCompare(b.retour||b.date||''));
+ const late=all.filter(lbLate),toPose=all.filter(x=>x.statut==='recu'),open=all.filter(x=>lbOpen(x)||x.statut==='recu'),mois=today().slice(0,7),cout=S.labo.filter(x=>(x.date||'').slice(0,7)===mois).reduce((s,x)=>s+(Number(x.prix)||0),0);
+ const l=f==='retard'?late:f==='poser'?toPose:f==='tous'?[...all].reverse():open;
+ return '<div class="head"><div><h1>Prothèses & labo</h1><p>Suivi des travaux envoyés au laboratoire</p></div><div class="row"><button class="btn pri" data-a="lb-new">'+ic('plus')+'Travail labo</button></div></div>'+
+  '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="kpi"><span>En cours</span><b class="num">'+open.length+'</b></div><div class="kpi'+(late.length?' alert':'')+'"><span>En retard</span><b class="num">'+late.length+'</b></div><div class="kpi"><span>Reçus, à poser</span><b class="num">'+toPose.length+'</b></div><div class="kpi"><span>Coût labo ce mois</span><b class="num">'+da(cout)+'</b></div></div>'+
+  '<div class="seg" style="align-self:flex-start">'+[['cours','En cours'],['retard','En retard'],['poser','À poser'],['tous','Tous']].map(([k,t])=>'<button data-a="lb-f" data-k="'+k+'" class="'+(f===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
+  '<div class="card"><div class="list">'+(l.map(lbRow).join('')||'<div class="empty">'+(S.labo.length?'Rien dans cette liste.':'Aucun travail de labo. Touchez « Travail labo » après une empreinte : vous saurez toujours ce qui est chez le prothésiste et quand il revient.')+'</div>')+'</div></div>';
+}
+function lbForm(x){
+ x=x||{};if(!S.patients.length){toast('Ajoutez d’abord un patient');return patientForm()}
+ openForm(x.id?'Travail de laboratoire':'Nouveau travail de laboratoire',[
+  {k:'patientId',l:'Patient',t:'select',v:x.patientId||'',o:patOptions(),req:1,full:1},
+  {k:'type',l:'Prothèse',v:x.type||'',list:LB_TYPES,req:1},{k:'dents',l:'Dent(s)',v:x.dents||''},
+  {k:'labo',l:'Laboratoire',v:x.labo||'',list:lbLabs()},{k:'teinte',l:'Teinte',v:x.teinte||'',list:['A1','A2','A3','A3.5','B1','B2','C2','D2','BL2']},
+  {k:'statut',l:'Étape',t:'select',v:x.statut||'empreinte',o:LB_ST.map(s=>[s[0],s[1]])},{k:'prix',l:'Prix du labo (DA)',t:'number',v:x.prix??''},
+  {k:'date',l:'Date de l’empreinte',t:'date',v:x.date||today(),req:1},{k:'retour',l:'Retour prévu du labo',t:'date',v:x.retour||addDays(today(),7)},
+  {k:'note',l:'Note (facultatif)',t:'textarea',v:x.note||'',full:1}
+ ],o=>{const y={...x,...o,id:x.id||newId()};if(y.statut==='recu'&&!y.recuLe)y.recuLe=today();if(y.statut==='pose'&&!y.poseLe)y.poseLe=today();if(y.statut==='envoye'&&!y.envoyeLe)y.envoyeLe=today();
+  Store.save('labo',y);closeSheet();render();toast('Travail labo enregistré')});
+ if(x.id){const i=LB_ST.findIndex(s=>s[0]===(x.statut||'empreinte')),nx=x.statut==='refaire'?LB_ST[1]:LB_ST[i+1];
+  $('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="lb-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button>'+(nx&&x.statut!=='pose'?'<button class="btn" data-a="lb-next" data-id="'+x.id+'">'+ic('next')+esc(nx[1])+'</button>':''))}
+}
+function lbNext(id){const x=S.labo.find(y=>y.id===id);if(!x)return;const i=LB_ST.findIndex(s=>s[0]===(x.statut||'empreinte')),nx=x.statut==='refaire'?'envoye':(LB_ST[i+1]||[])[0];if(!nx)return;
+ const y={...x,statut:nx};if(nx==='envoye')y.envoyeLe=today();if(nx==='recu')y.recuLe=today();if(nx==='pose')y.poseLe=today();Store.save('labo',y);closeSheet();render();toast(lbSt(nx)[1]+' ✅')}
+
+/* =====================================================================
+   Dépenses du cabinet (le prix des travaux labo est compté à part, automatiquement)
+   ===================================================================== */
+const DP_CAT=['Loyer','Salaires','Fournitures & consommables','Matériel & entretien','Électricité, eau, internet','Impôts, CNAS, CASNOS','Laboratoire (autre)','Autre'];
+const dpSum=(a,b)=>S.depenses.filter(x=>x.date>=a&&x.date<=b).reduce((s,x)=>s+(Number(x.montant)||0),0);
+const lbSum=(a,b)=>S.labo.filter(x=>x.date>=a&&x.date<=b).reduce((s,x)=>s+(Number(x.prix)||0),0);
+const dpRow=x=>'<button class="item" data-a="dp-edit" data-id="'+x.id+'"><span class="av" style="border-radius:12px;background:var(--surface2);color:var(--ink)">'+ic('depense')+'</span><span class="grow"><b>'+esc(x.cat||'Dépense')+'</b><small>'+fr(x.date)+(x.note?' · '+esc(x.note):'')+'</small></span><b class="num">'+da(x.montant)+'</b></button>';
+function dpForm(x){x=x||{};
+ openForm(x.id?'Dépense':'Nouvelle dépense',[{k:'cat',l:'Catégorie',t:'select',v:x.cat||DP_CAT[2],o:DP_CAT.map(c=>[c,c]),req:1},{k:'montant',l:'Montant (DA)',t:'number',v:x.montant??'',req:1},
+  {k:'date',l:'Date',t:'date',v:x.date||today(),req:1},{k:'note',l:'Fournisseur / détail (facultatif)',v:x.note||''}],
+  o=>{if(!(Number(o.montant)>0)){$('#form-err').innerHTML='<div class="alertbox">Indiquez le montant.</div>';return}Store.save('depenses',{...x,...o,id:x.id||newId()});closeSheet();render();toast('Dépense enregistrée')});
+ if(x.id)$('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="dp-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button>');
+}
+function dpCard(){const t=today(),a=t.slice(0,8)+'01',dep=dpSum(a,t),lab=lbSum(a,t),enc=encMois(t.slice(0,7)),ben=enc-dep-lab,l=[...S.depenses].sort((p,q)=>q.date.localeCompare(p.date));
+ return '<div class="card"><h2>Dépenses ce mois <button class="btn sm" data-a="dp-new">'+ic('plus')+'Dépense</button></h2>'+
+  '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px"><div class="kpi"><span>Dépenses</span><b class="num">'+da(dep)+'</b></div><div class="kpi"><span>Travaux labo</span><b class="num">'+da(lab)+'</b></div><div class="kpi'+(ben<0?' alert':'')+'"><span>Bénéfice (encaissé − dépenses)</span><b class="num">'+da(ben)+'</b></div></div>'+
+  '<div class="list">'+(l.slice(0,ui.dpN||6).map(dpRow).join('')||'<div class="empty">Notez loyer, salaires, fournitures… pour voir votre vrai bénéfice. Le prix des travaux labo est compté automatiquement.</div>')+'</div>'+(l.length>(ui.dpN||6)?'<button class="btn sm" data-a="dp-more" style="margin-top:8px">Voir plus</button>':'')+'</div>'}
+
+/* =====================================================================
+   Radios et photos du patient (image compressée, gardée avec le dossier)
+   ===================================================================== */
+const RD_TYPES=['Rétro-alvéolaire','Panoramique','Bite-wing','Cone beam (capture)','Photo intrabuccale','Autre'];
+let RD=null;
+function rdCard(p){const l=S.radios.filter(x=>x.patientId===p.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return '<div class="card"><h2>Radios et photos <button class="btn sm" data-a="rd-new">'+ic('plus')+'Radio</button></h2>'+(l.length?'<div class="rdg">'+l.map(x=>'<button data-a="rd-open" data-id="'+x.id+'"><img src="'+esc(x.th||x.img)+'" alt="'+esc(x.type||'Radio')+'" loading="lazy"><small>'+esc(x.type||'Radio')+(x.dent?' · '+esc(x.dent):'')+'<br>'+fr(x.date)+'</small></button>').join('')+'</div>':'<div class="empty">Aucune radio. Prenez en photo la radio (ou l’écran du capteur) : elle reste dans le dossier du patient.</div>')+'</div>'}
+function rdForm(pid){RD={patientId:pid,img:'',th:''};
+ sheet('Nouvelle radio · '+pname(pat(pid)),'<label class="rd-pick" for="rd_file"><input type="file" id="rd_file" accept="image/*" hidden><span id="rd_prev">'+ic('radio')+'<b>Prendre une photo ou choisir une image</b></span></label>'+
+  '<div class="form two" style="margin-top:12px">'+field({k:'rd_type',l:'Type',t:'select',v:RD_TYPES[0],o:RD_TYPES.map(t=>[t,t])})+field({k:'rd_dent',l:'Dent(s)',v:''})+field({k:'rd_date',l:'Date',t:'date',v:today()})+field({k:'rd_note',l:'Note (facultatif)',v:''})+'</div><div id="form-err"></div>',
+  '<button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="rd-save">Enregistrer</button>')}
+function rdShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+ const out={img:mk(1280,0.78),th:mk(320,0.7)};URL.revokeObjectURL(u);res(out)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
+async function rdFile(f){if(!f||!RD)return;try{const o=await rdShrink(f);RD.img=o.img;RD.th=o.th;const p=$('#rd_prev');if(p)p.innerHTML='<img src="'+o.th+'" alt="">'}catch(e){toast('Image illisible, essayez une autre photo')}}
+function rdSave(){if(!RD)return;if(!RD.img){$('#form-err').innerHTML='<div class="alertbox">Ajoutez la photo de la radio.</div>';return}
+ Store.save('radios',{id:newId(),patientId:RD.patientId,type:$('#f_rd_type').value,dent:$('#f_rd_dent').value.trim(),date:$('#f_rd_date').value||today(),note:$('#f_rd_note').value.trim(),img:RD.img,th:RD.th});RD=null;closeSheet();render();toast('Radio ajoutée au dossier')}
+function rdOpen(id){const x=S.radios.find(y=>y.id===id);if(!x)return;
+ sheet((x.type||'Radio')+' · '+pname(pat(x.patientId)),'<a href="'+x.img+'" target="_blank" rel="noopener" class="rd-big"><img src="'+x.img+'" alt=""></a><p class="pay-note">'+fr(x.date)+(x.dent?' · dent '+esc(x.dent):'')+(x.note?' · '+esc(x.note):'')+'</p>',
+  '<button class="btn danger" data-a="rd-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button><button class="btn" data-a="rd-dl" data-id="'+x.id+'">'+ic('dl')+'Télécharger</button><button class="btn pri" data-a="close">Fermer</button>')}
+const dataBlob=u=>{const [h,b]=u.split(','),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'})};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rd_file')rdFile(e.target.files&&e.target.files[0])});
+
 /* =====================================================================
    Certificats
    ===================================================================== */
@@ -4931,7 +5027,7 @@ function vStats(){
  const K=(l,v,s,alert)=>'<div class="kpi'+(alert?' alert':'')+'"><span>'+l+'</span><b class="num">'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>';
  const per=[['mois','Ce mois'],['12m','12 mois'],['annee',String(y)],['anneeP',String(y-1)]];
  return '<div class="head"><div><h1>Statistiques</h1><p>Du '+fr(a)+' au '+fr(b)+'</p></div><div class="seg">'+per.map(p=>'<button data-a="stp" data-k="'+p[0]+'" class="'+((ui.stp||'12m')===p[0]?'on':'')+'">'+p[1]+'</button>').join('')+'</div></div>'+
- '<div class="kpis stk">'+K('Encaissé',da(enc),'versements reçus sur la période')+K('Facturé',da(fact),acts.length+' acte'+(acts.length>1?'s':'')+(acts.length?' · moyenne '+da(fact/acts.length):''))+K('Reste à encaisser',da(du),'toutes périodes',du>0)+K('Nouveaux patients',np,S.patients.length+' au total')+
+ '<div class="kpis stk">'+K('Encaissé',da(enc),'versements reçus sur la période')+K('Facturé',da(fact),acts.length+' acte'+(acts.length>1?'s':'')+(acts.length?' · moyenne '+da(fact/acts.length):''))+K('Reste à encaisser',da(du),'toutes périodes',du>0)+(()=>{const dp=dpSum(a,b),lb=lbSum(a,b),bn=enc-dp-lb;return K('Dépenses',da(dp+lb),'dont labo '+da(lb))+K('Bénéfice',da(bn),'encaissé − dépenses',bn<0)})()+K('Nouveaux patients',np,S.patients.length+' au total')+
  K('Rendez-vous',rv.length,rv.length?abs+' absent'+(abs>1?'s':'')+' ('+Math.round(abs*100/rv.length)+' %)':'')+K('Devis acceptés',dvA.length+' / '+dv.length,dvA.length?da(dvA.reduce((s,v)=>s+dvNet(v),0)):'')+K('Devis en attente',dvW.length,dvW.length?da(dvW.reduce((s,v)=>s+dvNet(v),0)):'')+'</div>'+
  '<div class="card"><h2>Encaissé par mois</h2><div class="stc">'+barSVG(rows)+'</div><p class="sttip" id="st_tip">Touchez une barre pour voir le montant.</p>'+
  '<details class="stt"><summary>Voir le tableau</summary><table><thead><tr><th>Mois</th><th>Encaissé</th><th>Facturé</th></tr></thead><tbody>'+months.slice().reverse().map(m=>'<tr><td>'+MOIS[+m.slice(5)-1]+' '+m.slice(0,4)+'</td><td class="num">'+da(encMois(m))+'</td><td class="num">'+da(S.paiements.filter(x=>x.date.slice(0,7)===m).reduce((s,x)=>s+(Number(x.montant)||0),0))+'</td></tr>').join('')+'</tbody></table></details></div>'+
@@ -4994,7 +5090,7 @@ const A={
  'pat-new'(){patientForm()},'pat-edit'(){patientForm(pat(ui.patient))},
  'pat-open'(d){ui.patient=d.id;render();$('main').scrollTop=0},
  'pat-back'(){ui.patient=null;render()},
- 'pat-del'(){const id=ui.patient;ask('Supprimer ce dossier, avec ses rendez-vous, ordonnances et paiements ? Cette action est définitive.','Supprimer',()=>{['rdv','ordos','paiements','devis','certifs'].forEach(c=>S[c].filter(x=>x.patientId===id).map(x=>x.id).forEach(i=>Store.del(c,i)));Store.del('patients',id);ui.patient=null;render();toast('Dossier supprimé')})},
+ 'pat-del'(){const id=ui.patient;ask('Supprimer ce dossier, avec ses rendez-vous, ordonnances, paiements, travaux labo et radios ? Cette action est définitive.','Supprimer',()=>{['rdv','ordos','paiements','devis','certifs','labo','radios'].forEach(c=>S[c].filter(x=>x.patientId===id).map(x=>x.id).forEach(i=>Store.del(c,i)));Store.del('patients',id);ui.patient=null;render();toast('Dossier supprimé')})},
  tooth(d){TS={dent:Number(d.n),kind:'carie',faces:[],statut:'existant',mat:''};toothSheet()},
  't-kind'(d){TS.kind=d.k;TS.mat=MATS[d.k]?MATS[d.k][0]:'';toothSheet()},
  't-face'(d){const i=TS.faces.indexOf(d.k);if(i<0)TS.faces.push(d.k);else TS.faces.splice(i,1);toothSheet()},
@@ -5147,6 +5243,20 @@ const A={
  'dv-del'(){const id=DV.id;ask('Supprimer ce devis ?','Supprimer',()=>{Store.del('devis',id);DV=null;render();toast('Devis supprimé')})},
  'cert-new'(){pickPatient('Nouveau certificat',id=>certOpen(id))},
  'fac-new'(){pickPatient('Nouvelle facture',id=>facOpen(id))},
+ 'lb-new'(){lbForm(route()==='patients'&&ui.patient?{patientId:ui.patient}:null)},
+ 'lb-edit'(d){lbForm(S.labo.find(x=>x.id===d.id))},
+ 'lb-next'(d){lbNext(d.id)},
+ 'lb-del'(d){ask('Supprimer ce travail de laboratoire ?','Supprimer',()=>{Store.del('labo',d.id);render();toast('Supprimé')})},
+ 'lb-f'(d){ui.lbf=d.k;render()},
+ 'dp-new'(){dpForm()},
+ 'dp-edit'(d){dpForm(S.depenses.find(x=>x.id===d.id))},
+ 'dp-del'(d){ask('Supprimer cette dépense ?','Supprimer',()=>{Store.del('depenses',d.id);render();toast('Dépense supprimée')})},
+ 'dp-more'(){ui.dpN=(ui.dpN||6)+20;render()},
+ 'rd-new'(){pickPatient('Nouvelle radio',id=>rdForm(id))},
+ 'rd-save'(){rdSave()},
+ 'rd-open'(d){rdOpen(d.id)},
+ 'rd-dl'(d){const x=S.radios.find(y=>y.id===d.id);if(x)saveFile('radio-'+fileName(pname(pat(x.patientId)))+'-'+x.date+'.jpg',()=>dataBlob(x.img))},
+ 'rd-del'(d){ask('Supprimer cette radio ?','Supprimer',()=>{Store.del('radios',d.id);render();toast('Radio supprimée')})},
  'fac-pay'(d){const x=S.paiements.find(y=>y.id===d.id);if(x)facOpen(x.patientId,x.id)},
  'fac-make'(){facMake()},
  'fac-pdf'(d){saveFile(facFile(d.n,d.p),()=>facPDF(+d.n,d.p))},
@@ -5176,7 +5286,7 @@ const A={
  'sr-run'(){srRun()},'sr-pack'(){srPackSheet()},'sr-pack-card'(){srPackCard()},
  'sr-save'(d){const u=SR.res[+d.i],p=SR.pid?pat(SR.pid):null;if(u)saveFile('sourire-'+(p?fileName(pname(p)):'patient')+'-'+today()+'-'+(+d.i+1)+'.jpg',()=>srDataBlob(u))}
 };
-const LIC_WRITE=new Set(['submit','fac-new','fac-pay','fac-make','dv-new','dv-save','dv-accept','dv-refuse','dv-del','cert-new','cert-type','att','att-walkin','tarif-save','imp-open','imp-run','imp-undo','pat-new','pat-del','t-add','ch-del','rdv-new','rdv-del','rdv-cycle','pay-new','pay-del','ordo-new','ordo-save','ordo-del','ordo-edit','med-new','med-del','tpl-use','tpl-save','tpl-del','md-new','md-save','md-dup','md-custom','rl-rec','rap-done','demo-load','demo-clear','dictee-send','sr-run','sr-consent-ok','ph-save','ph-carousel']);
+const LIC_WRITE=new Set(['submit','lb-new','lb-next','dp-new','rd-new','rd-save','fac-new','fac-pay','fac-make','dv-new','dv-save','dv-accept','dv-refuse','dv-del','cert-new','cert-type','att','att-walkin','tarif-save','imp-open','imp-run','imp-undo','pat-new','pat-del','t-add','ch-del','rdv-new','rdv-del','rdv-cycle','pay-new','pay-del','ordo-new','ordo-save','ordo-del','ordo-edit','med-new','med-del','tpl-use','tpl-save','tpl-del','md-new','md-save','md-dup','md-custom','rl-rec','rap-done','demo-load','demo-clear','dictee-send','sr-run','sr-consent-ok','ph-save','ph-carousel']);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(licLocked()&&LIC_WRITE.has(a)){e.preventDefault();payOpen(true);return}const fn=A[a];if(fn)fn(el.dataset,el,e)});
 document.addEventListener('input',e=>{
  const t=e.target;
@@ -5247,7 +5357,7 @@ render();initDictation();
    ===================================================================== */
 const Cloud=(()=>{
  const ITER=310000,SEP='\u0001',te=new TextEncoder(),td=new TextDecoder();
- const NEED={ordos:'o',certifs:'o',modeles:'o',meds:'o',paiements:'f',devis:'f'};
+ const NEED={ordos:'o',certifs:'o',modeles:'o',meds:'o',paiements:'f',devis:'f',depenses:'f'};
  const NAVNEED={caisse:'f',stats:'f',ordonnances:'o',modeles:'o',medicaments:'o'};
  const PERM_TXT={d:'Dentiste : son propre agenda, sa caisse et ses devis (séparés des autres praticiens)',f:'Caisse, devis et statistiques',o:'Ordonnances, certificats, modèles et médicaments',p:'Modifier les paramètres du cabinet'};
  const SCOPED=['rdv','paiements','devis'];
@@ -5959,7 +6069,7 @@ window.__androidBack=function(){
    (S, Store, modèles d'ordonnance, Caisse, Studio photo). Aucun stockage de démo.
    Le widget ne s'affiche que si /api/agent/health répond (sinon l'app reste inchangée).
    ===================================================================== */
-A['ai-open']=()=>{if(!window.dgAgent)return toast('DentaGest IA a besoin d’une connexion internet');if(!isPremium())return dgAgentAdapter.upsell();dgAgent.open()};
+A['ai-open']=()=>{if(!window.dgAgent)return toast('DentaGest IA a besoin d’une connexion internet');if(!aiOk())return dgAgentAdapter.upsell();if(!isPremium()&&!lsGet('dg_ai_tr')){lsSet('dg_ai_tr','1');toast('Essai : 5 actions DentaGest IA offertes 🎁')}dgAgent.open()};
 window.dgAgentAdapter=(function(){
  const MOD={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',studio:'photo',caisse:'caisse'};
  const BACK={accueil:'accueil',patients:'patients',agenda:'agenda',ordonnances:'ordonnances',photo:'studio',reel:'studio',caisse:'caisse'};
@@ -5986,12 +6096,12 @@ window.dgAgentAdapter=(function(){
  const shots={before:null,after:null};
  return {
   get clinicName(){return S.config.cabinet||'votre cabinet dentaire'},
-  canUse(){return isPremium()},
+  canUse(){return aiOk()},
   buyPack(){window.dgAgent&&dgAgent.close();aiPackSheet()},
   async getQuota(){try{const r=await fetch('/api/agent/quota',{method:'POST',headers:{'Content-Type':'application/json',...this.requestHeaders()},body:'{}'});return r.ok?await r.json():null}catch(e){return null}},
   upsell(){PAYSEL='pm';payOpen();toast('DentaGest IA fait partie de l’abonnement Premium')},
   workHours:{start:'08:00',end:'18:00',slotMinutes:30},
-  requestHeaders(){return S.config.licence?{'X-DG-Licence':S.config.licence}:{}},
+  requestHeaders(){const h=S.config.licence?{'X-DG-Licence':S.config.licence}:{};if(!isPremium()&&LIC.status==='trial')h['X-DG-Device']=licDevice();return h},
   getContext(){return {clinicName:S.config.cabinet||'Cabinet dentaire',workHours:'08:00 à 18:00, créneaux de 30 min',templates:allTemplates().map(t=>({id:t.id,nom:t.nom}))}},
   getActiveModule(){return BACK[route()]||route()},
   navigateModule(m){const h=MOD[m]||m;if(!NAV.some(n=>n[0]===h))return {navigated:false,error:'Module inconnu : '+m};closeSheet();location.hash=h;return {navigated:true,module:m}},

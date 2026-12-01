@@ -321,7 +321,7 @@ function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const h = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-DG-Licence",
+    "Access-Control-Allow-Headers": "Content-Type, X-DG-Licence, X-DG-Device",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -360,7 +360,12 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024; // note vocale de 60 s + photo compress�
    x (actions du mois + packs) pour que le coût reste borné même si une action enchaîne beaucoup d'outils. */
 const CALLS_PER_ACTION = 3.5;
 const monthKey = () => new Date().toISOString().slice(0, 7);
-async function quotaState(env, device) {
+async function quotaState(env, device, trial) {
+  if (trial) {
+    const cap = Math.max(0, Number(env.TRIAL_AI_ACTIONS || 5)), usedKey = `ia:${device}:tr`, callsKey = `iac:${device}:tr`;
+    const [used, calls] = await Promise.all([env.LICENCES.get(usedKey), env.LICENCES.get(callsKey)]);
+    return { used: Number(used || 0), quota: cap, extra: 0, calls: Number(calls || 0), callCap: Math.ceil(CALLS_PER_ACTION * cap), usedKey, callsKey, resetsOn: "", trial: true };
+  }
   // iaq:<appareil> = quota propre à l'appareil (licence créateur : 10 actions au total, compteur sans remise à zéro mensuelle), posé par dentagest-paiement
   const cap = await env.LICENCES.get("iaq:" + device), fixed = cap != null && cap !== "";
   const m = fixed ? "cr" : monthKey(), usedKey = `ia:${device}:${m}`, callsKey = `iac:${device}:${m}`;
@@ -785,7 +790,15 @@ export default {
     let usageDevice = null, usageNewAction = false;
     const tracked = [];
     if (request.method === "POST" && env.REQUIRE_LICENSE === "1") {
-      const lic = await licenceOk(request.headers.get("X-DG-Licence"));
+      let lic = await licenceOk(request.headers.get("X-DG-Licence"));
+      // Essai gratuit : 5 actions DentaGest IA au total, si l'essai de cet appareil (trial:<appareil>, posé par dentagest-paiement) a moins de 7 jours
+      if (!lic && env.LICENCES) {
+        const dev = String(request.headers.get("X-DG-Device") || "");
+        if (/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(dev)) {
+          const t0 = await env.LICENCES.get("trial:" + dev), ms = t0 ? new Date(String(t0).slice(0, 10) + "T00:00:00Z").getTime() : 0;
+          if (ms && Date.now() - ms < 8 * 864e5) lic = { d: dev, trial: true };
+        }
+      }
       if (!lic) {
         return jsonResponse({ error: "DentaGest IA fait partie de l'abonnement Premium.", code: "premium_required" }, 402, corsHeaders);
       }
@@ -793,20 +806,23 @@ export default {
       if (env.LICENCES) {
         const path = new URL(request.url).pathname;
         if (path === "/api/agent/quota") {
-          return jsonResponse(publicQuota(await quotaState(env, lic.d)), 200, corsHeaders);
+          return jsonResponse(publicQuota(await quotaState(env, lic.d, lic.trial)), 200, corsHeaders);
         }
         if (path === "/api/agent/tts") {
           // la voix ne consomme pas d'action ; plafond séparé : 2 lectures par action disponible
-          const q = await quotaState(env, lic.d), k = `iat:${lic.d}:${monthKey()}`, n = Number((await env.LICENCES.get(k)) || 0);
+          const q = await quotaState(env, lic.d, lic.trial), k = `iat:${lic.d}:${monthKey()}`, n = Number((await env.LICENCES.get(k)) || 0);
           if (n >= 2 * (q.quota + q.extra)) return jsonResponse({ error: "Limite de lecture vocale atteinte ce mois." }, 429, corsHeaders);
           await env.LICENCES.put(k, String(n + 1), { expirationTtl: 60 * 60 * 24 * 40 });
           usageDevice = lic.d;
         } else if (path !== "/api/agent/reminders/send") {
-          const q = await quotaState(env, lic.d);
+          const q = await quotaState(env, lic.d, lic.trial);
           const body = path === "/api/agent/chat" ? await request.clone().json().catch(() => ({})) : {};
           const last = Array.isArray(body.contents) ? body.contents[body.contents.length - 1] : null;
           // nouvelle action = message du praticien (texte ou voix), pas une réponse d'outil
           const isNewAction = Boolean(last && last.role === "user" && (last.parts || []).some((pt) => pt && (pt.text || pt.inlineData)) && !(last.parts || []).some((pt) => pt && pt.functionResponse));
+          if (isNewAction && q.used >= q.quota && q.extra <= 0 && q.trial) {
+            return jsonResponse({ error: "Vos " + q.quota + " actions DentaGest IA offertes pendant l'essai sont utilisées. Passez à Premium pour continuer avec DentaGest IA.", code: "premium_required", ...publicQuota(q) }, 402, corsHeaders);
+          }
           if (isNewAction && q.used >= q.quota && q.extra <= 0) {
             return jsonResponse({ error: "Vous avez utilisé vos actions DentaGest IA de ce mois. Rechargez avec un pack ou attendez le 1er du mois.", code: "quota", ...publicQuota(q) }, 429, corsHeaders);
           }
@@ -818,7 +834,8 @@ export default {
           usageDevice = lic.d;
           usageNewAction = isNewAction;
           if (isNewAction) {
-            if (q.used < q.quota) await env.LICENCES.put(q.usedKey, String(q.used + 1), ttl);
+            if (q.trial) await env.LICENCES.put(q.usedKey, String(q.used + 1), { expirationTtl: 60 * 60 * 24 * 60 });
+            else if (q.used < q.quota) await env.LICENCES.put(q.usedKey, String(q.used + 1), ttl);
             else await env.LICENCES.put("iax:" + lic.d, String(q.extra - 1));
           }
         }
