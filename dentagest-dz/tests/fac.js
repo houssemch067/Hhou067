@@ -1,0 +1,23 @@
+const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
+const root='/home/user/Hhou067/dentagest-dz',OUT=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}});
+ await p.route('**/*',async rt=>{const u=new URL(rt.request().url());if(u.hostname!=='app.test')return rt.abort();let f=path.join(root,decodeURIComponent(u.pathname));if(!fs.existsSync(f))f=path.join(root,'public',decodeURIComponent(u.pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return rt.fulfill({status:404,body:''});
+  rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
+ await p.goto('http://app.test/index.html');await p.waitForTimeout(1500);
+ await p.evaluate(()=>{['onb','dgi','splash'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Amina B.',cabinet:'El Amel',ville:'Alger',adresse:'12 rue Didouche Mourad, Alger',tel:'0555 12 34 56',ordre:'16/1234',nif:'000216012345678',onboarded:true});A['demo-load']()});
+ await p.waitForTimeout(4000);
+ const pid=await p.evaluate(()=>{const c={};S.paiements.forEach(x=>c[x.patientId]=(c[x.patientId]||0)+1);const id=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];location.hash='#patients';ui.patient=id;render();return id});
+ await p.waitForTimeout(800);await p.screenshot({path:OUT+'/pat.png'});
+ await p.tap('.head [data-a="fac-new"]');await p.waitForTimeout(800);
+ await p.fill('#fc_org','CNAS');await p.fill('#fc_num','16 1985 0123 45');
+ await p.screenshot({path:OUT+'/sheet.png'});
+ const tot1=await p.textContent('#fc_tot');
+ const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.tap('[data-a="fac-make"]')]);
+ await p.waitForTimeout(1500);
+ const b64=await p.evaluate(async pid=>{if(!window.jspdf&&typeof loadPDF==='function')await loadPDF();const ab=facPDF(1,pid);let s='';new Uint8Array(ab).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},pid).catch(e=>'ERR '+e.message);if(b64.startsWith('ERR'))console.log(b64);else fs.writeFileSync(OUT+'/facture.pdf',Buffer.from(b64,'base64'));
+ const st=await p.evaluate(pid=>({facts:S.paiements.filter(x=>x.fact).map(x=>x.fact),assur:pat(pid).assur}),pid);
+ // reopen: previous invoice listed
+ await p.tap('.head [data-a="fac-new"]');await p.waitForTimeout(700);await p.screenshot({path:OUT+'/sheet2.png'});
+ const tot2=await p.textContent('#fc_tot');
+ console.log(JSON.stringify({tot1,tot2,dl:!!dl,st,errors:errs}));await b.close()})();

@@ -1,0 +1,43 @@
+const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
+const root='/home/user/Hhou067/dentagest-dz',OUT=__dirname+'/canva';fs.mkdirSync(OUT,{recursive:true});
+(async()=>{setTimeout(()=>{console.log('global timeout');process.exit(1)},220000);
+ const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}});
+ await p.route('**/*',async rt=>{const u=new URL(rt.request().url());if(u.pathname.startsWith('/api/'))return rt.fulfill({status:200,body:'{"ok":true}',contentType:'application/json'});
+  if(u.hostname!=='app.test')return rt.abort();let f=path.join(root,decodeURIComponent(u.pathname));if(!fs.existsSync(f))f=path.join(root,'public',decodeURIComponent(u.pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return rt.fulfill({status:404,body:''});
+  rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
+ await p.goto('http://app.test/index.html');await p.waitForTimeout(2500);
+ await p.evaluate(()=>{['onb','dgi','splash'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Amina Benali',cabinet:'Golden Smile',ville:'Alger',adresse:'12 rue Didouche Mourad',tel:'0555 12 34 56',onboarded:true,trialStart:new Date().toISOString()});Store.saveConfig();licRefresh();A['demo-load']()});
+ await p.waitForTimeout(3500);const R={},W=ms=>p.waitForTimeout(ms);
+ // ---- logo
+ await p.evaluate(()=>lgOpen());await W(1500);
+ R.ideas=await p.evaluate(()=>document.querySelectorAll('#lg_sug img').length);
+ await p.screenshot({path:OUT+'/logo_ideas.png'});
+ await p.tap('[data-a="lg-sug"][data-i="3"]');await W(800);
+ await p.evaluate(()=>{const a=$('#lg_c1');a.value='#1E3A34';a.dispatchEvent(new Event('input',{bubbles:true}));const b=$('#lg_c2');b.value='#E9C46A';b.dispatchEvent(new Event('input',{bubbles:true}))});await W(400);
+ await p.evaluate(()=>$('#lg_cv').scrollIntoView({block:'start'}));await p.screenshot({path:OUT+'/logo_custom.png'});
+ const before=await p.evaluate(()=>S.config.logo||'');await p.tap('[data-a="lg-use"]');await W(800);
+ R.logo=await p.evaluate(b=>({changed:(S.config.logo||'')!==b,cc:S.config.logoCfg&&S.config.logoCfg.cc}),before);
+ // ---- editor
+ await p.evaluate(()=>{try{closeSheet()}catch(e){};edOpen()});await W(800);
+ const n0=await p.evaluate(()=>ED.els.length);
+ await p.tap('[data-a="e-add"][data-k="shape"]');await W(300);await p.tap('[data-a="e-add"][data-k="circle"]');await W(300);
+ await p.tap('[data-a="e-add"][data-k="text"]');await W(300);
+ await p.evaluate(()=>{const t=$('#e_txt');t.value='Rendez-vous sur dentagestdz.com';t.dispatchEvent(new Event('input',{bubbles:true}))});
+ await p.tap('[data-a="e-font"][data-k="mono"]');await W(300);
+ await p.evaluate(()=>{const c=$('#e_cc');c.value='#B4861C';c.dispatchEvent(new Event('input',{bubbles:true}))});await W(400);
+ await p.tap('[data-a="e-back"]');await W(300);
+ R.afterAdd=await p.evaluate(n0=>({added:ED.els.length-n0,font:ED.els.find(e=>e.txt==='Rendez-vous sur dentagestdz.com')?.f,col:ED.els.find(e=>e.txt==='Rendez-vous sur dentagestdz.com')?.c,circle:ED.els.some(e=>e.t==='rect'&&e.rr===12&&e.w===24)}),n0);
+ await W(400);await p.tap('[data-a="e-undo"]');await W(300);await p.tap('[data-a="e-undo"]');await W(300);
+ R.afterUndo=await p.evaluate(n0=>ED.els.length-n0,n0);
+ await p.tap('[data-a="e-redo"]');await W(300);await p.tap('[data-a="e-redo"]');await W(300);
+ R.afterRedo=await p.evaluate(n0=>ED.els.length-n0,n0);
+ // drag the circle near the centre → snapped to 74 mm
+ const cid=await p.evaluate(()=>{const e=ED.els.find(e=>e.t==='rect'&&e.rr===12);ED.sel=null;edCanvas();return e.id});
+ const bx=await p.locator('[data-el="'+cid+'"]').boundingBox();const k=await p.evaluate(()=>$('#cv').getBoundingClientRect().width/148);
+ await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.down();await p.mouse.move(bx.x+bx.width/2+0.9*k,bx.y+bx.height/2+30,{steps:5});
+ R.guide=await p.evaluate(()=>{const g=document.getElementById('ed-guide');return g&&g.style.display});await p.screenshot({path:OUT+'/editor.png'});await p.mouse.up();
+ R.snapped=await p.evaluate(id=>{const e=ED.els.find(x=>x.id===id);return e.x+e.w/2},cid);
+ await p.tap('[data-a="lay-save"]');await W(600);
+ const b64=await p.evaluate(()=>{const o=S.ordos[0];ui.fmt='a5';const ab=ordoPDFfree(o);let s='';new Uint8Array(ab).forEach(c=>s+=String.fromCharCode(c));return btoa(s)});fs.writeFileSync(OUT+'/custom.pdf',Buffer.from(b64,'base64'));
+ console.log(JSON.stringify(R,null,1));console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(0)})();

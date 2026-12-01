@@ -1,0 +1,24 @@
+const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
+const root='/home/user/Hhou067/dentagest-dz',OUT=__dirname+'/sales';fs.mkdirSync(OUT,{recursive:true});
+(async()=>{setTimeout(()=>{console.log('global timeout');process.exit(1)},200000);
+ const b=await chromium.launch();const posts=[];
+ const mk=async(init)=>{const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+  await p.addInitScript(init);
+  await p.route('**/*',async rt=>{const u=new URL(rt.request().url());
+   if(u.pathname.startsWith('/api/')){posts.push([u.pathname,JSON.parse(rt.request().postData()||'{}')]);return rt.fulfill({status:200,body:'{"ok":true}',contentType:'application/json'})}
+   if(u.hostname!=='app.test')return rt.abort();let f=path.join(root,decodeURIComponent(u.pathname));if(!fs.existsSync(f))f=path.join(root,'public',decodeURIComponent(u.pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return rt.fulfill({status:404,body:''});
+   rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
+  await p.goto('http://app.test/index.html');await p.waitForTimeout(2500);return p};
+ const old=new Date(Date.now()-10*864e5).toISOString();
+ const init=new Function("try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_src','ad');localStorage.setItem('dg_t0','"+old+"');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}");
+ const c=await mk(init);
+ await c.evaluate(old=>{['onb','dgi'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Salim',cabinet:'Cabinet B',tel:'0550 11 22 33',ville:'Sétif',onboarded:true,trialStart:old});Store.saveConfig();
+  Store.save('patients',{id:'p1',nom:'A',prenom:'B'});Store.save('patients',{id:'p2',nom:'C',prenom:'D'});Store.save('ordos',{id:'o1',patientId:'p1',date:today(),lignes:[{med:'x'}],num:1})},old);
+ await c.evaluate(()=>licRefresh());await c.evaluate(()=>usagePing());await c.waitForTimeout(800);
+ await c.evaluate(()=>payOpen());await c.waitForTimeout(800);
+ await c.fill('#fb_d','trop cher pour un petit cabinet');await c.evaluate(()=>document.querySelector('.pay-fb').scrollIntoView({block:'start'}));await c.screenshot({path:OUT+'/feedback.png'});
+ await c.click('[data-a="fb"][data-k="prix"]');await c.waitForTimeout(800);
+ const after=await c.evaluate(()=>document.querySelector('.pay-fb').textContent);
+ await c.evaluate(()=>{closeSheet();payOpen()});await c.waitForTimeout(500);const again=await c.evaluate(()=>document.querySelector('.pay-fb').textContent);
+ console.log('POSTS',JSON.stringify(posts.filter(x=>x[0]!=='/api/lead')));console.log('after tap:',after,'| reopened:',again,'| errors',JSON.stringify(c.errs));
+ await b.close();process.exit(0)})();

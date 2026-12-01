@@ -4,7 +4,8 @@ python3 build.py R01 [R02 ...] [--stage prep|render|all]"""
 import json, os, shutil, subprocess, sys
 
 S = "/tmp/claude-0/-home-user-Hhou067/4ec6d4ea-ec22-5f49-9c9b-dc764aa4081a/scratchpad"
-MG = S + "/mg"; TPL = S + "/r2w"; SRC = S + "/magi2"
+HERE = os.path.dirname(os.path.abspath(__file__))
+MG = os.environ.get("MG", S + "/mg"); TPL = os.environ.get("TPL", HERE + "/engine"); SRC = os.environ.get("SRC", S + "/magi2")
 P = "/root/.claude/plugins/cache/majed-video/majed-video/6.11.0/video-ad-editor"
 MUSIC = "/home/user/Hhou067/marketing/music_compose.py"
 G1, G2 = SRC + "/v014847.mp4", SRC + "/v015151.mp4"
@@ -119,7 +120,7 @@ def prep(k):
     sh("ffmpeg -v error -y -i %s/vid.mov -i %s/aud.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest %s/src.mov" % (W, W, W))
     # --- screens
     for s in c["screens"]:
-        sh("ffmpeg -v error -y -i %s/shots/%s.png -q:v 1 %s/broll/%s_0001.jpg" % (MG, s["img"], W, s["img"]))
+        sh("ffmpeg -v error -y -i %s/shots/%s.png -q:v 1 %s/broll/%s_0001.jpg" % (HERE, s["img"], W, s["img"]))
     # --- captions
     segs = [{"start": L[0][1] + TZ, "end": L[-1][2] + TZ, "text": " ".join(w for w, _, _ in L),
              "words": [{"word": " " + w, "start": a + TZ, "end": b + TZ} for w, a, b in L]} for L in c.get("caps", [])]
@@ -142,7 +143,7 @@ def prep(k):
        % (MUSIC, c["mood"], TOT + OUTRO, W, c["seed"], extra, W, W))
     # --- scenes.js
     cfg = {"TZ": TZ, "tzApp": tz == "app", "D": D, "screens": c["screens"], "hook": c["hook"], "tag": c["tag"], "share": c["share"]}
-    js = open(MG + "/scenes.tpl.js").read().replace("/*CFG*/{}", json.dumps(cfg, ensure_ascii=False))
+    js = open(HERE + "/scenes.tpl.js").read().replace("/*CFG*/{}", json.dumps(cfg, ensure_ascii=False))
     open(W + "/scenes.js", "w").write(js)
     sh("node -e \"new Function(require('fs').readFileSync('%s/scenes.js','utf8'))\"" % W)
     print(k, "prep ok · cold open %.1fs · shot %.2fs · app %.2fs · total %.2fs (+%.1f outro)" % (TZ, Sh, A, TOT, OUTRO))
