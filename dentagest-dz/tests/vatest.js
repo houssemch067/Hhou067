@@ -24,7 +24,7 @@ const MP4=path.join(root,'..','marketing','tests-ia','plan-ia-glint-test.mp4');
  await p.tap('.vs-home [data-a="ia-hub"]');await W(1500);
  R.hub=await p.evaluate(()=>({tiles:document.querySelectorAll('.va-tile').length,tools:document.querySelectorAll('.va-tools button').length,cred:$('.va-cred').innerText}));
  await p.screenshot({path:OUT+'/1_hub.png'});await p.evaluate(()=>$('.sheet-b').scrollTop=900);await W(400);await p.screenshot({path:OUT+'/2_hub_scroll.png'});
- await p.tap('[data-a="va-open"][data-k="magazine"]');await W(800);await p.screenshot({path:OUT+'/3_tpl.png'});
+ await p.tap('[data-a="va-open"][data-k="anime"]');await W(800);await p.screenshot({path:OUT+'/3_tpl.png'});
  await p.setInputFiles('#va_file0',path.join(root,'public/demo/cas/bf-3.jpg'));await W(1200);
  await p.tap('[data-a="va-go"]');await W(3500);R.after=await p.evaluate(()=>({v:!!document.querySelector('video.va-out'),hist:vaHist().length}));await p.screenshot({path:OUT+'/4_done.png'});
  await p.evaluate(()=>iaHub());await W(600);await p.tap('[data-a="va-open"][data-k="calendrier"]');await W(600);

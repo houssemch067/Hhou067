@@ -65,6 +65,10 @@ here on purpose: the owner knows them.
 - **Portrait studio**: `/vid/photo`, Premium only, 20/month (KV `php:<device>:<YYYY-MM>`), returns a data URL.
 - Payment server with reels deployed 1 Dec; **app with the new Studio deployed 1 Dec** (owner « Deploy », tests sntest/feattest/iostest/vstest/vatest passed, live == index.html). 27 preview videos were generated with the owner's OK (~$14, test device `DG-TEST-VID1`), to be hosted on Higgsfield CloudFront (R2 is not enabled on the account) and shown on the tiles (`vaPrev()` → URL map).
 
+### « Révélation du sourire » now FREE, made on the phone (1 Dec, late; NOT deployed yet)
+- Owner: these Studio IA tiles asked for 1 photo only (no transformation) and don't need fal credits. The 10 tiles (magazine, polaroid, rideau, scanner, maillage, miroir, plastifieuse, affiche, fresque, musee) now open the free case-video screen (`rvOpen`, templates `rv-*` in `CVM`, scene `CVX.rv`, effects `rvBox`/`rvReveal`/`rvDeco`): all the case photos in order (avant, visage, préparations, après), slow zoom on the teeth, a per-style reveal between photos, then the « monend » before/after screen. Tiles say « Gratuit » with a live canvas preview. 0 fal call. Test: `tests/rvtest.js`.
+- The paid AI reels stay for « dentiste en vedette », « cabinet & logo » and « Avant → Après » (these need a real AI scene). Worker `REELS` entries for the 10 are now unused (no paiement deploy needed).
+
 ### Sales situation (1 Dec)
 27 trials, **0 real sales** (the 3–4 « sales » are the owner's own devices), only 1 contact left before the fix. The owner **refused giving extra trial days** — don't propose it again. Next step: read `/suivi` (reasons + usage) after a few days and fix the top reason. Ideas not yet proposed in detail: Click-to-WhatsApp ads (needs budget OK), direct outreach to dentists, referral.
 
