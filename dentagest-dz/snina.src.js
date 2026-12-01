@@ -6,10 +6,10 @@ const SN={x:0,y:0,lang:'fr',busy:false,tour:null,open:false,sleep:false,idleT:0,
 const SN_T={
  fr:{hi:'Salam ! Je suis Snina 🦷',ask:'Qu’est-ce que vous cherchez ?',search:'Ex. : ordonnance, rappel, impayé…',none:'Je n’ai pas trouvé. Écrivez-nous, on vous répond sur WhatsApp.',
   next:'Suivant',done:'Terminé',quit:'Quitter',show:'Montre-moi',later:'Plus tard',team:'Écrire à l’équipe (WhatsApp)',hide:'Masquer Snina',back:'Retour',
-  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',want:'Je veux…',doit:'👉 Fais-le pour moi',other:'❓ Où trouver… ? (toutes les questions)',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
+  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',want:'Je veux…',doit:'Fais-le pour moi',other:'Où trouver… ? (toutes les questions)',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
  ar:{hi:'السلام عليكم! أنا سنينة 🦷',ask:'عن ماذا تبحث؟',search:'مثال: وصفة، تذكير، دفع…',none:'لم أجد الجواب. راسلنا وسنرد عليك عبر واتساب.',
   next:'التالي',done:'تمّ',quit:'خروج',show:'أرِني',later:'لاحقًا',team:'راسل الفريق (واتساب)',hide:'إخفاء سنينة',back:'رجوع',
-  bye:'ها هو! المسني إذا احتجت مساعدة 👍',want:'أريد…',doit:'👉 افعلها عني',other:'❓ أين أجد… ؟ (كل الأسئلة)',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
+  bye:'ها هو! المسني إذا احتجت مساعدة 👍',want:'أريد…',doit:'افعلها عني',other:'أين أجد… ؟ (كل الأسئلة)',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
 /* Rubriques et questions. Étape : h = écran, pre = préparation, sel = élément à montrer, fr/ar = ce que dit Snina.
    k = mots-clés de recherche (français, darija, arabe). */
 const SN_CAT=[['patients','Patients','المرضى'],['agenda','Agenda','المواعيد'],['ordonnances','Ordonnances','الوصفات'],['caisse','Caisse & devis','الصندوق'],['reel','Studio','الاستوديو'],['cabinet','Cabinet','العيادة'],['parametres','Données & réglages','البيانات'],['abonnement','Abonnement','الاشتراك']];
@@ -90,16 +90,16 @@ const SN_HELP=[
 ];
 /* Tâches « 1 touche » (pour ceux qui trouvent l'appli compliquée) : Snina ouvre directement le bon écran */
 const SN_DO=[
- {ic:'📅',fr:'Rendez-vous',ar:'موعد جديد',a:'rdv-new'},
- {ic:'👤',fr:'Nouveau patient',ar:'مريض جديد',a:'pat-new'},
- {ic:'📝',fr:'Ordonnance',ar:'وصفة',a:'ordo-new'},
- {ic:'💵',fr:'Encaisser',ar:'تسجيل دفع',a:'pay-new'},
- {ic:'💬',fr:'Rappels de demain',ar:'تذكير مرضى الغد',fn:()=>{location.hash='#agenda';setTimeout(()=>rappels(addDays(today(),1)),380)}},
- {ic:'🪑',fr:'Salle d’attente',ar:'قاعة الانتظار',fn:()=>{location.hash='#attente'}},
- {ic:'🔴',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
- {ic:'📄',fr:'Certificat',ar:'شهادة',a:'cert-new'},
- {ic:'🧾',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
- {ic:'💾',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
+ {ic:'calplus',fr:'Rendez-vous',ar:'موعد جديد',a:'rdv-new'},
+ {ic:'userplus',fr:'Nouveau patient',ar:'مريض جديد',a:'pat-new'},
+ {ic:'ordonnances',fr:'Ordonnance',ar:'وصفة',a:'ordo-new'},
+ {ic:'caisse',fr:'Encaisser',ar:'تسجيل دفع',a:'pay-new'},
+ {ic:'wa',fr:'Rappels de demain',ar:'تذكير مرضى الغد',fn:()=>{location.hash='#agenda';setTimeout(()=>rappels(addDays(today(),1)),380)}},
+ {ic:'attente',fr:'Salle d’attente',ar:'قاعة الانتظار',fn:()=>{location.hash='#attente'}},
+ {ic:'due',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
+ {ic:'cert',fr:'Certificat',ar:'شهادة',a:'cert-new'},
+ {ic:'devis',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
+ {ic:'dl',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
 ];
 function snDo(i){const d=SN_DO[i];if(!d)return;snCloseBub();snReflow();
  try{ if(d.a){ if(typeof licLocked==='function'&&licLocked()&&LIC_WRITE.has(d.a)){payOpen(true);return} A[d.a]({},null,{}) } else d.fn() }catch(e){console.warn(e)}
@@ -178,8 +178,10 @@ const SN_CSS=`
 #sn-bub input{width:100%;margin:4px 0 10px;font-size:16px}
 #sn-bub .sn-sec{display:block;font:800 16px var(--f-display,system-ui);margin:2px 0 8px}
 #sn-bub .sn-do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-#sn-bub .sn-do button{min-height:64px;border:1.5px solid var(--line,#ddd);background:var(--surface2,#f4f4f4);color:inherit;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:start;font:700 15.5px/1.2 var(--f-body,system-ui)}
-#sn-bub .sn-do button i{font-style:normal;font-size:26px;flex:none}
+#sn-bub .sn-do button{min-height:64px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit;border-radius:16px;padding:8px;display:flex;align-items:center;gap:8px;text-align:start;font:700 15px/1.2 var(--f-body,system-ui)}
+#sn-bub .sn-do button i{font-style:normal;flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft,#eee);color:var(--accent,#111)}
+#sn-bub .sn-do button i .i{width:20px;height:20px}
+#sn-bub .sn-do button span{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 #sn-bub .sn-do button:active{transform:scale(.97)}
 #sn-bub details.sn-more{margin-bottom:8px}#sn-bub details.sn-more summary{cursor:pointer;font-weight:700;padding:8px 2px;color:var(--accent,#0B7A6A)}
 #sn-bub .sn-doit{font-size:15.5px}
@@ -258,7 +260,7 @@ function snPanel(fromMsg,cat,q){
  const list=snItems(cat,q);
  const wa='https://wa.me/'+PAY.whatsapp+'?text='+encodeURIComponent('Bonjour DentaGest, j’ai une question : '+(q||''));
  snBubble('<div class="sn-h"><span>'+esc(T.hi)+'</span><span class="sn-lang"><button data-sn="lang" data-k="fr" class="'+(L==='fr'?'on':'')+'">FR</button><button data-sn="lang" data-k="ar" class="'+(L==='ar'?'on':'')+'">ع</button></span><button class="sn-x" data-sn="close" aria-label="'+esc(T.quit)+'">×</button></div>'+
-  '<b class="sn-sec">'+esc(T.want)+'</b><div class="sn-do">'+SN_DO.map((d,i)=>'<button data-sn="do" data-k="'+i+'"><i>'+d.ic+'</i><span>'+esc(d[L])+'</span></button>').join('')+'</div>'+
+  '<b class="sn-sec">'+esc(T.want)+'</b><div class="sn-do">'+SN_DO.map((d,i)=>'<button data-sn="do" data-k="'+i+'"><i>'+ic(d.ic)+'</i><span>'+esc(d[L])+'</span></button>').join('')+'</div>'+
   '<details class="sn-more"'+(q||cat?' open':'')+'><summary>'+esc(T.other)+'</summary>'+
   '<input type="search" id="sn-q" placeholder="'+esc(T.search)+'" value="'+esc(q)+'" aria-label="'+esc(T.ask)+'">'+
   '<div class="sn-cats"><button data-sn="cat" data-k="" class="'+(cat?'':'on')+'">'+esc(T.all)+'</button>'+SN_CAT.map(c=>'<button data-sn="cat" data-k="'+c[0]+'" class="'+(cat===c[0]?'on':'')+'">'+esc(L==='ar'?c[2]:c[1])+'</button>').join('')+'</div>'+

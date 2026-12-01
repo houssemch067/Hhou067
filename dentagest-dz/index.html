@@ -532,10 +532,13 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .ed-a{grid-area:a;display:grid;gap:12px}.ed-p{grid-area:p}.ed-b{grid-area:b;display:grid;gap:12px}
 .edlbl{display:block;font-size:16px;font-weight:800;margin:4px 0 8px}.edlbl small{font-weight:600;color:var(--muted)}
 .edchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.edchips button{min-height:58px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;font:inherit}
-.edchips button span{font-size:16px;font-weight:800;line-height:1.2}.edchips button small{font-size:12.5px;color:var(--muted);line-height:1.2}
+.edchips button{min-height:62px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:9px 10px;text-align:left;display:flex;align-items:center;gap:10px;font:inherit;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.edchips button em{font-style:normal;display:flex;flex-direction:column;gap:2px;min-width:0}
+.edchips .edi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.edchips .edi .i{width:22px;height:22px}
+.edchips button span{font-size:15.5px;font-weight:800;line-height:1.2}.edchips button small{font-size:12.5px;color:var(--muted);line-height:1.2}
 .edchips button:active{transform:scale(.97);background:var(--accent-soft,#eef)}
-.edchips.tpl button span{font-size:14.5px;font-weight:700}
+.edchips.tpl button span{font-size:14px;font-weight:700}
 input.edsearch{font-size:17px!important;min-height:52px;margin-top:10px}
 .edp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .edlive{max-height:52vh;overflow:auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
@@ -709,6 +712,17 @@ const ICON={
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
 };
+/* icônes ajoutées (même trait que le reste de l'appli) : tuiles de Snina, boutons 1 touche de l'ordonnance */
+Object.assign(ICON,{
+ calplus:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+ userplus:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M18.500 8v6M15.500 11h6"/>',
+ due:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v5.500M12 16.300v.2"/>',
+ cert:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><circle cx="12" cy="13" r="2.500"/><path d="M10.600 15.100 10 19l2-1 2 1-.6-3.900"/>',
+ devis:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ thermo:'<path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+ flame:'<path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2.500 1.500-4 2.500-5 .3 1.600 1 2.500 2 3 0-3 .5-5.500.5-8z"/>',
+ drop:'<path d="M12 3.500c3 4 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 3-6.500 6-10.500z"/>'
+});
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>';
 const LOOKS=[['noir','Noir & blanc','#0A0A0A','#FFFFFF'],['menthe','Menthe','#0B7A6A','#3DBFA8'],['ocean','Océan','#1F5FBF','#6EA8FF'],['lavande','Lavande','#6E4BD8','#A98BFF'],['corail','Corail','#D9472F','#FF8A73'],['or','Or','#A97A12','#E0B454'],['foret','Forêt','#2E7D32','#6CCB71'],['rose','Rose','#C2185B','#FF7AAE']];
 /* Apparence choisie sur cet appareil : mode clair/sombre/auto et couleur */
@@ -1215,7 +1229,7 @@ function drawEditor(){
   '<div class="form two"><label class="f">Patient *<select id="ed_pat">'+patOptions().map(o=>'<option value="'+o[0]+'"'+(o[0]===D.patientId?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label><label class="f">Date<input type="date" id="ed_date" value="'+D.date+'"></label>'+
   '<label class="f full">Partir d’un modèle prêt<select id="ed_tpl"><option value="">— Choisir un modèle —</option>'+allTemplates().map(t=>'<option value="'+t.id+'">'+esc(t.nom)+'</option>').join('')+'</select></label></div>')+'<datalist id="qtes"><option value="1 boîte"><option value="2 boîtes"><option value="3 boîtes"><option value="1 flacon"><option value="2 flacons"><option value="1 tube"><option value="QSP"></datalist><datalist id="durees">'+DUREES.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'+'<div id="ed_alerts"></div>'+
   '<div class="edadd"><b class="edlbl">1 · Ajouter un médicament <small>(1 touche)</small></b><div class="edchips">'+chips.meds+'</div>'+
-  '<input type="search" id="ed_search" class="edsearch" placeholder="🔎 Chercher : amoxicilline, bain de bouche…" autocomplete="off"><div id="ed_res"></div>'+
+  '<input type="search" id="ed_search" class="edsearch" placeholder="Chercher : amoxicilline, bain de bouche…" autocomplete="off"><div id="ed_res"></div>'+
   (chips.tpls?'<b class="edlbl">ou un modèle prêt</b><div class="edchips tpl">'+chips.tpls+'</div>':'')+'</div></div>'+
   '<div class="ed-p"><div class="edp-h"><b class="edlbl">2 · Votre ordonnance</b><button class="btn sm" data-a="ed-full">Voir en grand</button></div><div id="ed_live" class="edlive" data-a="ed-full"></div></div>'+
   '<div class="ed-b"><details class="edlines"'+(D.lignes.length?'':' open')+'><summary class="edlbl">3 · Modifier les lignes ('+D.lignes.length+')</summary><div style="display:grid;gap:10px;margin-top:10px">'+(lines||'<div class="empty">Aucun médicament pour l’instant.</div>')+'</div>'+
@@ -1228,9 +1242,9 @@ function drawEditor(){
 }
 /* Boutons « 1 touche » : médicaments les plus prescrits + modèles prêts */
 function edQuick(){
- const all=allMeds(),pick=(re,lbl)=>{const m=all.find(x=>re.test(norm(x.n)));return m?'<button data-a="med-pick" data-n="'+esc(m.n)+'"><span>'+lbl+'</span><small>'+esc(splitMed(m.n)[0])+'</small></button>':''};
- const meds=[pick(/^amoxicilline 1 ?g/,'💊 Antibiotique'),pick(/^paracetamol 1 ?g/,'🌡️ Douleur / fièvre'),pick(/^ibuprofene 400/,'🔥 Anti-inflammatoire'),pick(/chlorhexidine/,'🫧 Bain de bouche'),pick(/^metronidazole 500/,'💊 Métronidazole'),pick(/^spiramycine( \+ metronidazole)? /,'💊 Spiramycine')].join('');
- const tpls=allTemplates().slice(0,5).map(t=>'<button data-a="ed-tpl" data-id="'+esc(t.id)+'"><span>📋 '+esc(t.nom)+'</span></button>').join('')+'<button data-a="ed-moretpl"><span>📚 Autres modèles…</span><small>'+allTemplates().length+' modèles</small></button>';
+ const all=allMeds(),pick=(re,lbl,ik)=>{const m=all.find(x=>re.test(norm(x.n)));return m?'<button data-a="med-pick" data-n="'+esc(m.n)+'"><b class="edi">'+ic(ik)+'</b><em><span>'+lbl+'</span><small>'+esc(splitMed(m.n)[0])+'</small></em></button>':''};
+ const meds=[pick(/^amoxicilline 1 ?g/,'Antibiotique','medicaments'),pick(/^paracetamol 1 ?g/,'Douleur / fièvre','thermo'),pick(/^ibuprofene 400/,'Anti-inflammatoire','flame'),pick(/chlorhexidine/,'Bain de bouche','drop'),pick(/^metronidazole 500/,'Métronidazole','medicaments'),pick(/^spiramycine( \+ metronidazole)? /,'Spiramycine','medicaments')].join('');
+ const tpls=allTemplates().slice(0,5).map(t=>'<button data-a="ed-tpl" data-id="'+esc(t.id)+'"><b class="edi">'+ic('modeles')+'</b><em><span>'+esc(t.nom)+'</span></em></button>').join('')+'<button data-a="ed-moretpl"><b class="edi">'+ic('ordonnances')+'</b><em><span>Autres modèles…</span><small>'+allTemplates().length+' modèles</small></em></button>';
  return {meds,tpls};
 }
 /* Aperçu en direct de l'ordonnance (se met à jour à chaque saisie) */
@@ -3943,10 +3957,10 @@ const SN={x:0,y:0,lang:'fr',busy:false,tour:null,open:false,sleep:false,idleT:0,
 const SN_T={
  fr:{hi:'Salam ! Je suis Snina 🦷',ask:'Qu’est-ce que vous cherchez ?',search:'Ex. : ordonnance, rappel, impayé…',none:'Je n’ai pas trouvé. Écrivez-nous, on vous répond sur WhatsApp.',
   next:'Suivant',done:'Terminé',quit:'Quitter',show:'Montre-moi',later:'Plus tard',team:'Écrire à l’équipe (WhatsApp)',hide:'Masquer Snina',back:'Retour',
-  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',want:'Je veux…',doit:'👉 Fais-le pour moi',other:'❓ Où trouver… ? (toutes les questions)',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
+  bye:'Voilà ! Touchez-moi si vous avez besoin 👍',want:'Je veux…',doit:'Fais-le pour moi',other:'Où trouver… ? (toutes les questions)',miss:'Je ne trouve pas ce bouton sur cet écran. ',step:'Étape',all:'Toutes les questions',wake:'Je suis là !'},
  ar:{hi:'السلام عليكم! أنا سنينة 🦷',ask:'عن ماذا تبحث؟',search:'مثال: وصفة، تذكير، دفع…',none:'لم أجد الجواب. راسلنا وسنرد عليك عبر واتساب.',
   next:'التالي',done:'تمّ',quit:'خروج',show:'أرِني',later:'لاحقًا',team:'راسل الفريق (واتساب)',hide:'إخفاء سنينة',back:'رجوع',
-  bye:'ها هو! المسني إذا احتجت مساعدة 👍',want:'أريد…',doit:'👉 افعلها عني',other:'❓ أين أجد… ؟ (كل الأسئلة)',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
+  bye:'ها هو! المسني إذا احتجت مساعدة 👍',want:'أريد…',doit:'افعلها عني',other:'أين أجد… ؟ (كل الأسئلة)',miss:'لا أجد هذا الزر في هذه الشاشة. ',step:'الخطوة',all:'كل الأسئلة',wake:'أنا هنا!'}};
 /* Rubriques et questions. Étape : h = écran, pre = préparation, sel = élément à montrer, fr/ar = ce que dit Snina.
    k = mots-clés de recherche (français, darija, arabe). */
 const SN_CAT=[['patients','Patients','المرضى'],['agenda','Agenda','المواعيد'],['ordonnances','Ordonnances','الوصفات'],['caisse','Caisse & devis','الصندوق'],['reel','Studio','الاستوديو'],['cabinet','Cabinet','العيادة'],['parametres','Données & réglages','البيانات'],['abonnement','Abonnement','الاشتراك']];
@@ -4027,16 +4041,16 @@ const SN_HELP=[
 ];
 /* Tâches « 1 touche » (pour ceux qui trouvent l'appli compliquée) : Snina ouvre directement le bon écran */
 const SN_DO=[
- {ic:'📅',fr:'Rendez-vous',ar:'موعد جديد',a:'rdv-new'},
- {ic:'👤',fr:'Nouveau patient',ar:'مريض جديد',a:'pat-new'},
- {ic:'📝',fr:'Ordonnance',ar:'وصفة',a:'ordo-new'},
- {ic:'💵',fr:'Encaisser',ar:'تسجيل دفع',a:'pay-new'},
- {ic:'💬',fr:'Rappels de demain',ar:'تذكير مرضى الغد',fn:()=>{location.hash='#agenda';setTimeout(()=>rappels(addDays(today(),1)),380)}},
- {ic:'🪑',fr:'Salle d’attente',ar:'قاعة الانتظار',fn:()=>{location.hash='#attente'}},
- {ic:'🔴',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
- {ic:'📄',fr:'Certificat',ar:'شهادة',a:'cert-new'},
- {ic:'🧾',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
- {ic:'💾',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
+ {ic:'calplus',fr:'Rendez-vous',ar:'موعد جديد',a:'rdv-new'},
+ {ic:'userplus',fr:'Nouveau patient',ar:'مريض جديد',a:'pat-new'},
+ {ic:'ordonnances',fr:'Ordonnance',ar:'وصفة',a:'ordo-new'},
+ {ic:'caisse',fr:'Encaisser',ar:'تسجيل دفع',a:'pay-new'},
+ {ic:'wa',fr:'Rappels de demain',ar:'تذكير مرضى الغد',fn:()=>{location.hash='#agenda';setTimeout(()=>rappels(addDays(today(),1)),380)}},
+ {ic:'attente',fr:'Salle d’attente',ar:'قاعة الانتظار',fn:()=>{location.hash='#attente'}},
+ {ic:'due',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
+ {ic:'cert',fr:'Certificat',ar:'شهادة',a:'cert-new'},
+ {ic:'devis',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
+ {ic:'dl',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
 ];
 function snDo(i){const d=SN_DO[i];if(!d)return;snCloseBub();snReflow();
  try{ if(d.a){ if(typeof licLocked==='function'&&licLocked()&&LIC_WRITE.has(d.a)){payOpen(true);return} A[d.a]({},null,{}) } else d.fn() }catch(e){console.warn(e)}
@@ -4115,8 +4129,10 @@ const SN_CSS=`
 #sn-bub input{width:100%;margin:4px 0 10px;font-size:16px}
 #sn-bub .sn-sec{display:block;font:800 16px var(--f-display,system-ui);margin:2px 0 8px}
 #sn-bub .sn-do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-#sn-bub .sn-do button{min-height:64px;border:1.5px solid var(--line,#ddd);background:var(--surface2,#f4f4f4);color:inherit;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:start;font:700 15.5px/1.2 var(--f-body,system-ui)}
-#sn-bub .sn-do button i{font-style:normal;font-size:26px;flex:none}
+#sn-bub .sn-do button{min-height:64px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit;border-radius:16px;padding:8px;display:flex;align-items:center;gap:8px;text-align:start;font:700 15px/1.2 var(--f-body,system-ui)}
+#sn-bub .sn-do button i{font-style:normal;flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft,#eee);color:var(--accent,#111)}
+#sn-bub .sn-do button i .i{width:20px;height:20px}
+#sn-bub .sn-do button span{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 #sn-bub .sn-do button:active{transform:scale(.97)}
 #sn-bub details.sn-more{margin-bottom:8px}#sn-bub details.sn-more summary{cursor:pointer;font-weight:700;padding:8px 2px;color:var(--accent,#0B7A6A)}
 #sn-bub .sn-doit{font-size:15.5px}
@@ -4195,7 +4211,7 @@ function snPanel(fromMsg,cat,q){
  const list=snItems(cat,q);
  const wa='https://wa.me/'+PAY.whatsapp+'?text='+encodeURIComponent('Bonjour DentaGest, j’ai une question : '+(q||''));
  snBubble('<div class="sn-h"><span>'+esc(T.hi)+'</span><span class="sn-lang"><button data-sn="lang" data-k="fr" class="'+(L==='fr'?'on':'')+'">FR</button><button data-sn="lang" data-k="ar" class="'+(L==='ar'?'on':'')+'">ع</button></span><button class="sn-x" data-sn="close" aria-label="'+esc(T.quit)+'">×</button></div>'+
-  '<b class="sn-sec">'+esc(T.want)+'</b><div class="sn-do">'+SN_DO.map((d,i)=>'<button data-sn="do" data-k="'+i+'"><i>'+d.ic+'</i><span>'+esc(d[L])+'</span></button>').join('')+'</div>'+
+  '<b class="sn-sec">'+esc(T.want)+'</b><div class="sn-do">'+SN_DO.map((d,i)=>'<button data-sn="do" data-k="'+i+'"><i>'+ic(d.ic)+'</i><span>'+esc(d[L])+'</span></button>').join('')+'</div>'+
   '<details class="sn-more"'+(q||cat?' open':'')+'><summary>'+esc(T.other)+'</summary>'+
   '<input type="search" id="sn-q" placeholder="'+esc(T.search)+'" value="'+esc(q)+'" aria-label="'+esc(T.ask)+'">'+
   '<div class="sn-cats"><button data-sn="cat" data-k="" class="'+(cat?'':'on')+'">'+esc(T.all)+'</button>'+SN_CAT.map(c=>'<button data-sn="cat" data-k="'+c[0]+'" class="'+(cat===c[0]?'on':'')+'">'+esc(L==='ar'?c[2]:c[1])+'</button>').join('')+'</div>'+
