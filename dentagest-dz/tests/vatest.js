@@ -1,6 +1,7 @@
 // Studio IA : outils, 25 reels, création (serveur simulé), historique, portrait studio. node tests/vatest.js → tests/out/va/
 const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','va');fs.mkdirSync(OUT,{recursive:true});
+const PREV=JSON.parse(fs.readFileSync(path.join(root,'..','marketing','reels-ia-previews.json'))),SMALL=process.env.DG_PREV_DIR||'';
 const MP4=path.join(root,'..','marketing','tests-ia','plan-ia-glint-test.mp4');
 (async()=>{setTimeout(()=>{console.log('global timeout');process.exit(1)},200000);
  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -13,6 +14,7 @@ const MP4=path.join(root,'..','marketing','tests-ia','plan-ia-glint-test.mp4');
   if(u.pathname==='/api/vid/file')return rt.fulfill({status:200,body:fs.existsSync(MP4)?fs.readFileSync(MP4):Buffer.from(''),contentType:'video/mp4'});
   if(u.pathname==='/api/vid/photo')return rt.fulfill({status:200,body:JSON.stringify({image:'data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'public/demo/cas/bf-4.jpg')).toString('base64'),left:19}),contentType:'application/json'});
   if(u.pathname.startsWith('/api/'))return rt.fulfill({status:200,body:'{"ok":true}',contentType:'application/json'});
+  if(u.hostname.endsWith('cloudfront.net')){const k=Object.entries(PREV).find(([n,v])=>v.endsWith(u.pathname.split('/').pop()));const f=k&&path.join(SMALL,k[0]+'.mp4');return f&&fs.existsSync(f)?rt.fulfill({status:200,body:fs.readFileSync(f),contentType:'video/mp4'}):rt.fulfill({status:404,body:''})}
   if(u.hostname!=='app.test')return rt.abort();let f=path.join(root,decodeURIComponent(u.pathname));if(!fs.existsSync(f))f=path.join(root,'public',decodeURIComponent(u.pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return rt.fulfill({status:404,body:''});
   rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.mp4':'video/mp4','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
  await p.goto('http://app.test/index.html');await p.waitForTimeout(2500);
