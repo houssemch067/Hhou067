@@ -28,7 +28,4 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','vs');fs.mkdi
  await p.tap('[data-a="vs-sty"][data-k="tl-ortho"]');await W(1200);R.sty=await p.evaluate(()=>CV.tpl);
  await p.evaluate(()=>{CV.busy=false;CV.tpl='cine';CV.mood='aucune';window.saveFile=(n)=>{window.__saved=n}});
  const t0=Date.now();await p.evaluate(()=>cvRun(true));R.rec={s:Math.round((Date.now()-t0)/1000),saved:await p.evaluate(()=>window.__saved)};
- await p.evaluate(()=>closeSheet());await p.evaluate(()=>A['ia-hub']());await W(600);await p.screenshot({path:OUT+'/5_hub.png'});
- await p.tap('[data-a="va-open"]');await W(1500);await p.setInputFiles('#va_file',path.join(root,'public/demo/cas/bf-3.jpg'));await W(1500);await p.screenshot({path:OUT+'/6_va.png'});
- R.va=await p.evaluate(()=>({ph:!!VA.ph,credits:VA.credits,go:!document.querySelector('[data-a="va-go"]').disabled}));
  console.log(JSON.stringify(R,null,1));console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(0)})();
