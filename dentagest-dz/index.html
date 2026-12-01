@@ -525,6 +525,10 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <style id="ed-css">
+.pay-ask{display:flex;justify-content:center;margin:14px 0 4px}
+.pay-fb{border:2px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:14px;margin:0 0 14px}.pay-fb b{display:block;font-size:17px}.pay-fb p{margin:4px 0 10px;color:var(--muted)}.pay-fb.done{font-weight:700}
+.pay-fbr{display:grid;gap:8px;margin-top:10px}.pay-fbr button{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700}
+#fb_d{width:100%;box-sizing:border-box}
 .fc-i{cursor:pointer}.fc-i input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
 /* Éditeur d'ordonnance simplifié : boutons 1 touche + aperçu en direct */
 .sheet.ed-wide{max-width:640px}
@@ -3844,7 +3848,7 @@ function onbOpen(){
  const c=S.config,f=(k,l,ph,req,type)=>'<label class="f">'+l+(req?' *':'')+'<input type="'+(type||'text')+'" id="ob_'+k+'" value="'+esc(c[k]||'')+'" placeholder="'+esc(ph)+'"'+(k==='specialite'?' list="ob_specs"':'')+' autocomplete="off"></label>';
  const d=document.createElement('div');d.id='onb';d.innerHTML='<div class="ob-in"><div class="ob-hero"><div class="logo"><svg class="i" viewBox="0 0 24 24">'+$('header.top .logo svg').innerHTML+'</svg></div><h1>Bienvenue sur DentaGest DZ</h1><p>Configurez votre cabinet en une minute. Ces informations apparaîtront sur vos ordonnances, reçus, rappels et vidéos.</p><span class="ob-pill">'+PAY.essai+' jours d’essai gratuit · sans engagement</span></div>'+
   '<div class="form two">'+f('praticien','Nom du praticien','Dr Nom Prénom',1)+f('cabinet','Nom du cabinet','Cabinet dentaire …',1)+f('specialite','Spécialité','Chirurgien-dentiste')+f('tel','Téléphone du cabinet','0555 12 34 56',1,'tel')+f('ville','Ville','Alger',1)+f('adresse','Adresse','N°, rue, commune')+f('ordre','N° d’ordre (facultatif)','16/1234')+
-  '<label class="f full">Votre WhatsApp (facultatif)<input id="ob_wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0555 12 34 56"><small style="color:var(--muted);font-weight:400">Pour vous aider à démarrer et répondre à vos questions. Uniquement l’équipe DentaGest, jamais de publicité.</small></label>'+
+  '<label class="f full">📲 Aide gratuite au démarrage sur WhatsApp (recommandé)<input id="ob_wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0555 12 34 56"><small style="color:var(--muted);font-weight:400">On vous montre l’appli en 10 minutes et on vous aide à importer vos patients. Uniquement l’équipe DentaGest, jamais de publicité. Laissez vide si vous ne voulez pas être contacté.</small></label>'+
   '<label class="f full">Soins proposés (facultatif)<textarea id="ob_mentions" rows="2" placeholder="Soins esthétiques - Extraction - Prothèse - ODF…">'+esc(c.mentions||'')+'</textarea></label></div>'+
   '<datalist id="ob_specs">'+['Chirurgien-dentiste','Orthodontiste','Parodontiste','Implantologue','Pédodontiste','Endodontiste','Chirurgien oral','Prothésiste dentaire'].map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
   '<div class="ob-prev" id="ob_prev"></div><div id="ob_err"></div><button class="btn pri ob-go" data-a="onb-go">Commencer mon essai gratuit</button><small class="ob-foot">Puis '+fmtDA(PAY.prix.m)+' par mois ou '+fmtDA(PAY.prix.y)+' par an. Vos données restent sur votre appareil.</small></div>';
@@ -3853,7 +3857,7 @@ function onbOpen(){
 function onbPrev(){const v=k=>(($('#ob_'+k)||{}).value||'').trim(),el=$('#ob_prev');if(!el)return;
  el.innerHTML='<small>Aperçu de votre en-tête</small><b>'+esc(v('praticien')||'Dr Nom Prénom')+'</b><span>'+esc([v('specialite')||'Chirurgien-dentiste',v('cabinet')].filter(Boolean).join(' · '))+'</span><span>'+esc([v('adresse'),v('ville')].filter(Boolean).join(', ')+(v('tel')?' · Tél. '+v('tel'):''))+'</span>'}
 /* contact facultatif donné à l'inscription : envoyé seulement si le dentiste a rempli son WhatsApp (aucune donnée patient) */
-function leadPing(wa){try{wa=String(wa||'').replace(/[^\d+]/g,'');if(wa.replace(/\D/g,'').length<9)return;let src='';try{src=(new URLSearchParams(location.search).get('src')||lsGet('dg_src')||'').slice(0,20)}catch(e){}
+function leadPing(wa,src0){try{wa=String(wa||'').replace(/[^\d+]/g,'');if(wa.replace(/\D/g,'').length<9)return;let src=src0||'';try{if(!src)src=(new URLSearchParams(location.search).get('src')||lsGet('dg_src')||'').slice(0,20)}catch(e){}
  fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),wa,praticien:S.config.praticien,cabinet:S.config.cabinet,ville:S.config.ville,src})}).catch(()=>{})}catch(e){}}
 try{const q=new URLSearchParams(location.search).get('src');if(q)lsSet('dg_src',q.slice(0,20))}catch(e){}
 function onbGo(){
@@ -4075,7 +4079,7 @@ const snReal=()=>S.patients.filter(p=>!p.ex);
 const snTomorrow=()=>{try{return aRappeler(addDays(today(),1)).filter(r=>!r.rappel)}catch(e){return []}};
 const snUnpaid=()=>{try{return S.paiements.filter(x=>!x.ex&&reste(x)>0)}catch(e){return []}};
 const SN_MSG=[
- {id:'expired',every:1,when:()=>LIC.status==='expired'&&!LIC.tamper,fr:()=>'Votre '+(LIC.was==='licence'?'abonnement':'essai')+' est terminé. Vos patients restent consultables ; abonnez-vous pour continuer à travailler.',ar:()=>'انتهت '+(LIC.was==='licence'?'مدة اشتراكك':'الفترة التجريبية')+'. مرضاك يبقون ظاهرين؛ اشترك لتواصل العمل.',btn:['S’abonner','اشترك'],go:()=>payOpen()},
+ {id:'expired',every:1,when:()=>LIC.status==='expired'&&!LIC.tamper,fr:()=>(typeof extOk==='function'&&extOk()?'🎁 Besoin de plus de temps ? Je peux vous offrir 7 jours de plus, touchez « S’abonner ». ':'')+'Votre '+(LIC.was==='licence'?'abonnement':'essai')+' est terminé. Vos patients restent consultables ; abonnez-vous pour continuer à travailler.',ar:()=>'انتهت '+(LIC.was==='licence'?'مدة اشتراكك':'الفترة التجريبية')+'. مرضاك يبقون ظاهرين؛ اشترك لتواصل العمل.',btn:['S’abonner','اشترك'],go:()=>payOpen()},
  {id:'trial-end',every:1,when:()=>LIC.status==='trial'&&LIC.daysLeft<=2,fr:()=>'Plus que '+LIC.daysLeft+' jour'+(LIC.daysLeft>1?'s':'')+' d’essai. Pour ne rien perdre, choisissez votre offre : BaridiMob, activé en moins d’une heure.',ar:()=>'بقي '+LIC.daysLeft+' يوم من الفترة التجريبية. اختر عرضك: BaridiMob، التفعيل في أقل من ساعة.',btn:['Voir les offres','العروض'],go:()=>payOpen()},
  {id:'renew',every:1,when:()=>LIC.status==='active'&&LIC.daysLeft<=5,fr:()=>'Votre abonnement se termine le '+fr(LIC.until)+'. Pensez à le renouveler pour continuer sans interruption.',ar:()=>'ينتهي اشتراكك يوم '+fr(LIC.until)+'. جدّده لتواصل دون انقطاع.',btn:['Renouveler','تجديد'],go:()=>payOpen()},
  {id:'hello',every:9999,when:()=>true,fr:()=>'Salam ! Moi c’est Snina 🦷. Je connais DentaGest par cœur : touchez-moi et je vous emmène là où il faut.',ar:()=>'السلام عليكم! أنا سنينة 🦷. أعرف DentaGest جيدًا: المسني وسآخذك إلى المكان المناسب.',btn:['Voir ce que je sais','ماذا أعرف؟'],go:()=>snPanel(true)},
@@ -4338,9 +4342,22 @@ async function licStart(){
  if(!S.config.onboarded&&S.config.praticien===OLD_DEMO.praticien&&S.config.cabinet===OLD_DEMO.cabinet)['cabinet','praticien','mentions','ordre','adresse','tel','ville'].forEach(k=>S.config[k]='');
  if(!S.config.onboarded&&S.config.praticien&&S.config.cabinet){S.config.onboarded=true;if(!S.config.trialStart)S.config.trialStart=new Date().toISOString();Store.saveConfig()}
  if(S.config.onboarded){licDevice();if(!lsGet('dg_t0')&&S.config.trialStart)lsSet('dg_t0',S.config.trialStart)}
- await licRefresh();if(!S.config.onboarded)onbOpen();else setTimeout(trialPing,3000);render();
+ await licRefresh();if(!S.config.onboarded)onbOpen();else{setTimeout(trialPing,3000);setTimeout(usagePing,6000)}render();
  setInterval(licRefresh,3600e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden){licRefresh();if(PAYPOLL)payCheck(true)}});
 }
+/* Comprendre pourquoi les essais ne deviennent pas des abonnements :
+   1) une question en 1 touche quand l'essai est terminé ; 2) une fois par jour, des NOMBRES d'utilisation (jamais de données patient). */
+const FB_R=[['prix','💰 Le prix'],['paiement','🏦 Le paiement (BaridiMob) est compliqué'],['temps','⏳ Pas eu le temps d’essayer'],['complique','🤯 Trop compliqué à utiliser'],['fonction','🧩 Il manque une fonction'],['papier','📒 Je garde le papier / un autre logiciel'],['autre','💬 Autre raison']];
+const trialDays=()=>{const t=new Date(S.config.trialStart||lsGet('dg_t0')||Date.now()).getTime();return Math.max(0,Math.floor((Date.now()-t)/864e5))};
+const fbHTML=()=>{if(!(LIC.status==='expired'&&LIC.was==='trial'&&!LIC.tamper))return '';
+ if(lsGet('dg_fb'))return '<div class="pay-fb done">Merci pour votre réponse 🙏 Elle nous aide à améliorer DentaGest.</div>';
+ return '<div class="pay-fb"><b>Une question rapide (1 touche)</b><p>Qu’est-ce qui vous a empêché de vous abonner ?</p><textarea id="fb_d" rows="2" placeholder="Un mot de plus ? (facultatif) puis touchez votre raison"></textarea><div class="pay-fbr">'+FB_R.map(([k,l])=>'<button data-a="fb" data-k="'+k+'">'+l+'</button>').join('')+'</div></div>'};
+function fbSend(k){const d=(($('#fb_d')||{}).value||'').trim().slice(0,300);let src='';try{src=lsGet('dg_src')||''}catch(e){}
+ fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),reason:k,detail:d,src,days:trialDays(),praticien:S.config.praticien,ville:S.config.ville})}).catch(()=>{});
+ lsSet('dg_fb',k);const el=$('.pay-fb');if(el){el.className='pay-fb done';el.innerHTML='Merci pour votre réponse 🙏 Elle nous aide à améliorer DentaGest.'}}
+function usagePing(){try{if(!S.config.onboarded||LIC.status==='active')return;const day=today();lsSet('dg_opens',String((Number(lsGet('dg_opens'))||0)+1));if(lsGet('dg_up')===day)return;
+ const real=c=>(S[c]||[]).filter(x=>x&&!x.ex).length,n={opens:Number(lsGet('dg_opens'))||0,patients:real('patients'),rdv:real('rdv'),ordos:real('ordos'),paiements:real('paiements'),devis:real('devis'),certifs:real('certifs'),factures:new Set((S.paiements||[]).filter(x=>x&&!x.ex&&x.fact).map(x=>x.fact)).size};
+ fetch('/api/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),src:lsGet('dg_src')||'',status:LIC.status,days:trialDays(),n})}).then(r=>{if(r.ok)lsSet('dg_up',day)}).catch(()=>{})}catch(e){}}
 /* ---------- Abonnement : carte (Chargily) ou virement BaridiMob ---------- */
 function payOpen(why){
  const dev=licDevice(),st=LIC.status,p=PLANS[PAYSEL],price=promoPrice(PAYSEL);
@@ -4357,7 +4374,8 @@ const card=PAYCARDS?'<button class="btn pri pay-card" data-a="pay-card">'+ic('ca
   '<li>Envoyez la capture du reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'<small> numéro à compléter</small>')+'</li>'+
   '<li>Collez le code d’activation reçu :<div class="pay-code"><input type="text" id="pay_code" placeholder="Code d’activation" autocomplete="off"><button class="btn sm pri" data-a="pay-act">Activer</button></div></li></ol></div>';
  const prem='<p class="pay-note" style="margin:10px 2px 12px">'+(p.premium?'<b>Premium</b> : tout DentaGest DZ <b>+ DentaGest IA</b>, l’assistant vocal qui gère l’agenda, les rappels WhatsApp, les ordonnances, la caisse et le Studio à votre place. '+AI_QUOTA+' actions incluses chaque mois, packs en plus si besoin.':'Passez à <b>Premium</b> pour ajouter <b>DentaGest IA</b> : parlez, l’assistant fait le travail.')+(LIC.premium?' Premium actif jusqu’au '+fr(LIC.pe)+'.':'')+'</p>';
- sheet('Abonnement DentaGest DZ',head+plans+prem+card+bm+'<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b><button class="btn sm" data-a="pay-copy" data-v="'+dev+'">Copier</button></div>');
+ const ask=PAY.whatsapp?'<a class="btn sm pay-ask" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent('Bonjour, j’ai une question sur DentaGest DZ avant de m’abonner.\nCode appareil : '+dev)+'" target="_blank" rel="noopener">💬 Une question ? Écrivez-nous sur WhatsApp</a>':'';
+ sheet('Abonnement DentaGest DZ',head+fbHTML()+plans+prem+card+bm+ask+'<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b><button class="btn sm" data-a="pay-copy" data-v="'+dev+'">Copier</button></div>');
  if(PAYPOLL)payWaitUI();
  if(PAYCARDS===null&&PAY.api)payCards().then(ok=>{if(ok&&$('.pay-plans'))payOpen(why)});
 }
@@ -5057,6 +5075,7 @@ const A={
  'pay-act'(){payActivate(($('#pay_code')||{}).value||'')},
  'pay-copy'(d){const done=()=>toast('Copié : '+d.v);try{navigator.clipboard.writeText(d.v).then(done,()=>toast(d.v))}catch(e){toast(d.v)}},
  'onb-go'(){onbGo()},
+ 'fb'(d){fbSend(d.k)},
  'pers-open'(){closeSheet();osOpen()},
  'lg-open'(d){if(d.back==='studio'&&OS){OS.info=Object.fromEntries(OS_INFO.map(([k])=>[k,($('#os_'+k)||{}).value??OS.info[k]]))}else closeSheet();lgOpen(d.back)},
  lg(d,el){const k=d.k;LG[k]=k==='pal'?Number(d.v):d.v;document.querySelectorAll('[data-a="lg"][data-k="'+k+'"]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));if(k==='pal'||k==='font'){const i=$('#lg_icons');if(i)i.innerHTML=lgIconsHTML()}lgPaint()},
@@ -5165,7 +5184,7 @@ document.addEventListener('input',e=>{
  if(FC&&t.dataset&&t.dataset.fc){t.checked?FC.sel.add(t.dataset.fc):FC.sel.delete(t.dataset.fc);facTot();return}
  if(TF&&t.dataset&&t.dataset.tf){const r=TF[+t.dataset.i];if(r){if(t.dataset.tf==='n')r[0]=t.value;else r[1]=Number(t.value)||0}return}
  if(t.id==='f_acte'&&formCb){const m=$('#f_montant'),tp=tarifOf(t.value);if(m&&tp&&!m.value)m.value=tp;return}
- if(t.id&&t.id.indexOf('ob_')===0){onbPrev();return}
+ if(t.id&&t.id.indexOf('ob_')===0){if(t.id==='ob_wa')t.dataset.touched='1';if(t.id==='ob_tel'){const w=$('#ob_wa');if(w&&!w.dataset.touched)w.value=t.value}onbPrev();return}
  if(ED&&edSel()&&(t.id==='e_txt'||t.id==='e_s'||t.id==='e_w'||t.id==='e_h')){const e=edSel();if(t.id==='e_txt')e.txt=t.value;else e[{e_s:'s',e_w:'w',e_h:'h'}[t.id]]=Number(t.value);edCanvas();return}
  if(OS&&t.id&&t.id.indexOf('os_')===0&&t.type!=='file'){OS.info[t.id.slice(3)]=t.value;osPrev();clearTimeout(OS.tm);OS.tm=setTimeout(osMinis,400);return}
  if(LG&&(t.id==='lg_name'||t.id==='lg_sub')){LG[t.id==='lg_name'?'name':'sub']=t.value;lgPaint();if(t.id==='lg_name'&&LG.icon==='initiales'){const el=$('#lg_icons');if(el)el.innerHTML=lgIconsHTML()}return}

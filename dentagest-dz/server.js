@@ -324,7 +324,9 @@ var ROUTES = {
   "/api/recover/start": /* @__PURE__ */ __name((env, b) => recover(env, b, "start"), "/api/recover/start"),
   "/api/recover/key": /* @__PURE__ */ __name((env, b) => recover(env, b, "key"), "/api/recover/key"),
   "/api/recover/finish": /* @__PURE__ */ __name((env, b) => recover(env, b, "finish"), "/api/recover/finish"),
-  "/api/lead": /* @__PURE__ */ __name((env, b) => lead(env, b), "/api/lead")
+  "/api/lead": /* @__PURE__ */ __name((env, b) => lead(env, b), "/api/lead"),
+  "/api/feedback": /* @__PURE__ */ __name((env, b) => feedback(env, b), "/api/feedback"),
+  "/api/usage": /* @__PURE__ */ __name((env, b) => usage(env, b), "/api/usage")
 };
 /* Contact facultatif laissé par un dentiste à l'inscription (WhatsApp) : une ligne par appareil, sans aucune donnée patient. */
 var CLEAN = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
@@ -336,18 +338,46 @@ async function lead(env, b) {
   return { ok: true };
 }
 __name(lead, "lead");
+/* Pourquoi un essai ne devient pas un abonnement : une réponse en 1 touche à la fin de l'essai (aucune donnée patient). */
+var FB_REASONS = ["prix", "paiement", "temps", "complique", "fonction", "papier", "autre"];
+async function feedback(env, b) {
+  const dev = String(b.device || ""), reason = String(b.reason || "");
+  if (!/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(dev) || !FB_REASONS.includes(reason)) bad();
+  await env.DB.prepare("INSERT INTO feedback (device, created_at, reason, detail, src, days, praticien, ville) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(device) DO UPDATE SET created_at = excluded.created_at, reason = excluded.reason, detail = excluded.detail")
+    .bind(dev, Date.now(), reason, CLEAN(b.detail, 300), CLEAN(b.src, 20), Math.max(0, Math.min(999, Number(b.days) || 0)), CLEAN(b.praticien, 80), CLEAN(b.ville, 60)).run();
+  return { ok: true };
+}
+__name(feedback, "feedback");
+/* Utilisation anonyme pendant l'essai : uniquement des NOMBRES (patients, rendez-vous…), jamais leur contenu. */
+async function usage(env, b) {
+  const dev = String(b.device || ""), n = b.n || {}, N = (k) => Math.max(0, Math.min(1e6, Math.round(Number(n[k]) || 0)));
+  if (!/^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(dev)) bad();
+  const now = Date.now();
+  await env.DB.prepare("INSERT INTO usage (device, first_at, updated_at, src, status, days, opens, patients, rdv, ordos, paiements, devis, certifs, factures) VALUES (?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) ON CONFLICT(device) DO UPDATE SET updated_at = excluded.updated_at, status = excluded.status, days = excluded.days, opens = excluded.opens, patients = excluded.patients, rdv = excluded.rdv, ordos = excluded.ordos, paiements = excluded.paiements, devis = excluded.devis, certifs = excluded.certifs, factures = excluded.factures")
+    .bind(dev, now, CLEAN(b.src, 20), CLEAN(b.status, 10), Math.max(0, Math.min(999, Number(b.days) || 0)), N("opens"), N("patients"), N("rdv"), N("ordos"), N("paiements"), N("devis"), N("certifs"), N("factures")).run();
+  return { ok: true };
+}
+__name(usage, "usage");
 /* Page privée du propriétaire : /suivi?k=<LEADS_KEY> (secret du Worker) — liste des dentistes à rappeler */
 var esc2 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 async function suivi(env, u) {
   const k = u.searchParams.get("k") || "";
   if (!env.LEADS_KEY || k.length < 16 || k !== env.LEADS_KEY) return new Response("Introuvable", { status: 404 });
   const r = await env.DB.prepare("SELECT * FROM leads ORDER BY created_at DESC LIMIT 500").all();
+  const fb = await env.DB.prepare("SELECT * FROM feedback ORDER BY created_at DESC LIMIT 500").all().catch(() => ({ results: [] }));
+  const us = await env.DB.prepare("SELECT * FROM usage ORDER BY updated_at DESC LIMIT 500").all().catch(() => ({ results: [] }));
+  const RL = { prix: "Le prix", paiement: "Le paiement (BaridiMob)", temps: "Pas eu le temps d’essayer", complique: "Trop compliqué", fonction: "Il manque une fonction", papier: "Garde le papier / un autre logiciel", autre: "Autre" };
+  const cnt = {}; fb.results.forEach((x) => { cnt[x.reason] = (cnt[x.reason] || 0) + 1; });
+  const fbSum = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => "<li><b>" + v + "</b> · " + esc2(RL[k] || k) + "</li>").join("") || "<li>Pas encore de réponse.</li>";
+  const fbRows = fb.results.map((x) => "<tr><td>" + new Date(x.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Algiers", day: "2-digit", month: "2-digit" }) + "</td><td><b>" + esc2(RL[x.reason] || x.reason) + "</b>" + (x.detail ? "<br>« " + esc2(x.detail) + " »" : "") + "</td><td>" + esc2(x.praticien) + "<br>" + esc2(x.ville) + "</td><td>" + esc2(x.src) + "</td></tr>").join("");
+  const usRows = us.results.map((x) => "<tr><td>" + esc2(x.device) + "</td><td>J" + x.days + " · " + esc2(x.status) + "</td><td>" + x.opens + "</td><td>" + x.patients + "</td><td>" + x.rdv + "</td><td>" + x.ordos + "</td><td>" + x.paiements + "</td><td>" + (x.devis + x.certifs + x.factures) + "</td><td>" + esc2(x.src) + "</td></tr>").join("");
+  const actifs = us.results.filter((x) => x.patients >= 3 || x.rdv >= 3 || x.ordos >= 2).length;
   const intl = (w) => { let n = w.replace(/\D/g, ""); if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("0")) n = "213" + n.slice(1); return n; };
   const day = (t) => new Date(t).toLocaleDateString("fr-FR", { timeZone: "Africa/Algiers", day: "2-digit", month: "2-digit" });
   const end = (t) => new Date(t + 7 * 864e5).toLocaleDateString("fr-FR", { timeZone: "Africa/Algiers", day: "2-digit", month: "2-digit" });
   const msg = (x) => encodeURIComponent("Bonjour " + (x.praticien || "Docteur") + ", ici l’équipe DentaGest DZ. Merci d’avoir commencé l’essai ! Je peux vous aider à installer l’application ou répondre à vos questions ?");
   const rows = r.results.map((x) => "<tr><td>" + day(x.created_at) + "</td><td>" + end(x.created_at) + "</td><td><b>" + esc2(x.praticien) + "</b><br>" + esc2(x.cabinet) + "</td><td>" + esc2(x.ville) + "</td><td><a href=\"https://wa.me/" + intl(x.wa) + "?text=" + msg(x) + "\" target=\"_blank\">" + esc2(x.wa) + "</a></td><td>" + esc2(x.src) + "</td></tr>").join("");
-  const html = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=robots content=noindex><title>Suivi des essais</title><style>body{font:15px system-ui,sans-serif;margin:16px;color:#111}table{border-collapse:collapse;width:100%}td,th{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#666}a{color:#128C7E;font-weight:700}</style><h2>Dentistes en essai (" + r.results.length + ")</h2><p>Touchez un numéro : WhatsApp s’ouvre avec un message prêt. Écrivez au jour 1, puis la veille de la fin de l’essai.</p><table><tr><th>Début</th><th>Fin essai</th><th>Praticien</th><th>Ville</th><th>WhatsApp</th><th>Source</th></tr>" + rows + "</table>";
+  const html = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=robots content=noindex><title>Suivi des essais</title><style>body{font:15px system-ui,sans-serif;margin:16px;color:#111}table{border-collapse:collapse;width:100%}td,th{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;color:#666}a{color:#128C7E;font-weight:700}</style><h2>Dentistes en essai (" + r.results.length + ")</h2><p>Touchez un numéro : WhatsApp s’ouvre avec un message prêt. Écrivez au jour 1, puis la veille de la fin de l’essai.</p><table><tr><th>Début</th><th>Fin essai</th><th>Praticien</th><th>Ville</th><th>WhatsApp</th><th>Source</th></tr>" + rows + "</table>" + "<h2>Pourquoi ils ne s’abonnent pas (" + fb.results.length + " réponses)</h2><p>Question posée à la fin de l’essai, réponse en 1 touche.</p><ul>" + fbSum + "</ul><table><tr><th>Date</th><th>Raison</th><th>Praticien</th><th>Source</th></tr>" + fbRows + "</table>" + "<h2>Utilisation pendant l’essai (" + us.results.length + " appareils · " + actifs + " vraiment actifs)</h2><p>Nombres seulement (aucune donnée patient), mis à jour une fois par jour. « Vraiment actif » = au moins 3 patients ou 3 rendez-vous ou 2 ordonnances réels (hors démo).</p><table><tr><th>Appareil</th><th>Jour · état</th><th>Ouvertures</th><th>Patients</th><th>RDV</th><th>Ordo.</th><th>Actes</th><th>Devis/certif./fact.</th><th>Source</th></tr>" + usRows + "</table>";
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 }
 __name(suivi, "suivi");
