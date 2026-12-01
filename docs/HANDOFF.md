@@ -31,6 +31,16 @@ The 12 rendered reels were sent to the owner on 1 Dec (files in the session scra
 - Sign-up WhatsApp field is now « Aide gratuite au démarrage » and pre-fills with the clinic phone (visible, can be cleared). Payment screen has « Une question ? WhatsApp ».
 - Next: read `/suivi` after a few days and act on the top reason.
 
+**Also LIVE on 1 Dec (owner's « go »), checked `live page == index.html`:**
+- Prothèses & labo (page `#labo`, collection `labo`) with 4 alerts: Snina message, « Relancer le labo » on WhatsApp (lab phone remembered per lab), received → « Prévenir le patient » + « RDV de pose », agenda warning on fitting appointments whose prosthesis is not back.
+- Radios in the patient file (collection `radios`, JPEG 1280 px + thumbnail), Dépenses in the Caisse (collection `depenses`, perm `f`) and real profit (encaissé − dépenses − labo) in Caisse and Statistiques. Server `COLS` syncs the 3 new collections.
+- 5 DentaGest IA actions in the free trial: the agent accepts `X-DG-Device` when `trial:<device>` is < 7 days old, fixed cap `TRIAL_AI_ACTIONS` (5), key `ia:<device>:tr`. Premium quota resets on the 1st of each month (owner asked on 1 Dec; not a bug).
+- DentaGest IA « Historique » tab (requests, actions done, replies; localStorage `dg_ai_log`) and counter « renouvelées le JJ/MM ».
+- 28 prescription templates, 30 Studio colour themes, 24 Studio photo layouts, 20 ordonnance designs, Canva-like editor (undo/redo, shapes, colour picker, 3 fonts, layers, centre guide), logo generator with 12 ideas + free colours.
+- iPhone stability: `html.ios` class; no pull-to-refresh; sheets and AI panel follow `visualViewport` (CSS `--vvh`/`--vvt`); 100dvh; no View Transitions on iOS; Studio working copy 1600 px. Not tested in real Safari (WebKit download blocked here): ask the owner for feedback.
+- Trial insights: `/api/feedback` + `/api/usage` (tables `feedback`, `usage`), shown on `/suivi`.
+- News reel (labo/radios/dépenses) made from captures of the live app: `marketing/news-reel/`.
+
 ## 00. 29 Nov 2026 session summary (then section 0)
 
 **Live since 29 Nov (all with the owner's OK):**
