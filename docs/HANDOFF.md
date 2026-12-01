@@ -34,7 +34,7 @@ here on purpose: the owner knows them.
 - MAGI-2 / Genjutsu: the owner's free generations only work on higgsfield.ai or via the ChatGPT connector (from here: 75 credits per 30 s, 120 for Genjutsu; balance 2.5). The dentist character photo is the owner's; prompts in `marketing/magi2-prompts.md`.
 
 ### Waiting for the owner
-1. **Schedule the 13 reels**: proposal = 10:05 video slots from 4 Dec (start with R07 facture), older generic videos (calendar `marketing/windsor_calendar.json`, ids `mc-…`) pushed back a week; the other reels on 18:05 instead of some carousels or the week after. Needs his OK on dates.
+1. ~~Schedule the 13 reels~~ **DONE 1 Dec (owner asked)**: `marketing/windsor_calendar.json`, 10:05 from 4 to 16 Dec (ids `magi-…`: R07 facture, N01 nouveautés, R01, R08, R04, R10, R02, R11, R03, R09, R05, R12, R06). The 12 older `mc-…` videos moved to 10:05 17–28 Dec. Published automatically by the daily 10:05 scheduled task (no end date; it disables itself when the calendar is empty).
 2. **Genjutsu « dentist pointing » ad**: the owner generates it on higgsfield.ai (driving clip = Flow clip C `drive-C.mp4`, photo = his dentist character); then edit with text bubbles + end card. Never launch or raise ad spend without his OK on the amount.
 3. Feedback on the iPhone fix (real device).
 4. Proof-read the 10 new prescription templates and the Darija/Arabic lines.
