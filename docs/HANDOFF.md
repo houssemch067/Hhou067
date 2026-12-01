@@ -22,6 +22,14 @@ Built with the majed-video engine + a reusable template (session scratchpad `mg/
 0.7 s cold open (payoff first) → AI shot with hook text from frame 0 → real app screens in a phone with tap → end card, −14 LUFS.
 Virality Predictor on the 2 previous reels: hook 26/32 (weak), sustain 97–100 → hence the cold open. Scheduling still to agree with the owner
 (proposal: the 10:05 video slots 4–10 Dec, older generic videos pushed back a week). A Genjutsu « dentist pointing » ad is pending (owner generates on higgsfield.ai).
+The 12 rendered reels were sent to the owner on 1 Dec (files in the session scratchpad only; template copied to `marketing/magi-reels/`).
+
+**Trial insights (LIVE 1 Dec, owner's « go »):** 27 trials, 0 real sales, only 1 contact left. The owner refused giving extra trial days.
+- At trial end the payment screen asks « Qu’est-ce qui vous a empêché de vous abonner ? » (1 tap: prix, paiement, temps, compliqué, fonction, papier, autre + optional text) → `/api/feedback`, D1 table `feedback`.
+- Once a day during the trial the app sends counts only (patients, rdv, ordonnances, actes, devis/certificats/factures, app opens) → `/api/usage`, D1 table `usage`. Never patient content.
+- Both are shown on the owner's private `/suivi?k=<LEADS_KEY>` page under the contacts (reasons ranked; « vraiment actifs » = ≥3 patients or ≥3 RDV or ≥2 ordonnances).
+- Sign-up WhatsApp field is now « Aide gratuite au démarrage » and pre-fills with the clinic phone (visible, can be cleared). Payment screen has « Une question ? WhatsApp ».
+- Next: read `/suivi` after a few days and act on the top reason.
 
 ## 00. 29 Nov 2026 session summary (then section 0)
 
