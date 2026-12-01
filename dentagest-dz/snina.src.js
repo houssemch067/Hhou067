@@ -58,6 +58,8 @@ const SN_HELP=[
   s:[{h:'caisse',sel:'[data-a="pay-new"]',fr:'« Acte » : choisissez le patient, l’acte et le montant versé. Le reçu se fait tout seul.',ar:'«Acte»: اختر المريض والعمل والمبلغ المدفوع. الوصل يُنشأ تلقائيًا.'}]},
  {id:'impayes',c:'caisse',fr:'Voir les impayés',ar:'عرض المبالغ غير المدفوعة',k:'impaye reste dette credit ba9i باقي دين',
   s:[{h:'caisse',sel:'[data-a="caisse"][data-f="impayes"]',fr:'Le filtre « Impayés » montre qui vous doit encore, et combien.',ar:'فلتر «Impayés» يُظهر من بقي عليه مبلغ وكم.'}]},
+ {id:'facture',c:'caisse',fr:'Faire une facture pour l’assurance',ar:'إعداد فاتورة للتأمين',k:'facture assurance cnas casnos mutuelle remboursement فاتورة تأمين تعويض',
+  s:[{h:'caisse',sel:'[data-a="fac-new"]',fr:'« Facture » : cochez les actes du patient. Le PDF porte l’organisme, le N° d’assuré et la somme en lettres.',ar:'«Facture»: اختر أعمال المريض. الـPDF يحمل الهيئة ورقم المؤمَّن والمبلغ بالحروف.'}]},
  {id:'devis',c:'caisse',fr:'Faire un devis',ar:'إعداد تقدير التكاليف',k:'devis plan traitement prix tarif pdf تقدير سعر',
   s:[{h:'caisse',sel:'[data-a="dv-new"]',fr:'« Devis » : un plan de traitement chiffré, en PDF. Il peut partir du schéma dentaire du patient.',ar:'«Devis»: خطة علاج بالأسعار في PDF، ويمكن إنشاؤها من مخطط أسنان المريض.'}]},
  {id:'stats',c:'caisse',fr:'Voir mes statistiques',ar:'عرض الإحصائيات',k:'statistique chiffre recette mois annee bilan إحصائيات',
@@ -99,6 +101,7 @@ const SN_DO=[
  {ic:'due',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
  {ic:'cert',fr:'Certificat',ar:'شهادة',a:'cert-new'},
  {ic:'devis',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
+ {ic:'facture',fr:'Facture (assurance)',ar:'فاتورة للتأمين',a:'fac-new'},
  {ic:'dl',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
 ];
 function snDo(i){const d=SN_DO[i];if(!d)return;snCloseBub();snReflow();

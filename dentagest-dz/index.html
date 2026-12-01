@@ -525,6 +525,7 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .mp-sub{color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 <style id="ed-css">
+.fc-i{cursor:pointer}.fc-i input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
 /* Éditeur d'ordonnance simplifié : boutons 1 touche + aperçu en direct */
 .sheet.ed-wide{max-width:640px}
 .ed-a .edhid{display:none!important}
@@ -721,7 +722,8 @@ Object.assign(ICON,{
  devis:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  thermo:'<path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
  flame:'<path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2.500 1.500-4 2.500-5 .3 1.600 1 2.500 2 3 0-3 .5-5.500.5-8z"/>',
- drop:'<path d="M12 3.500c3 4 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 3-6.500 6-10.500z"/>'
+ drop:'<path d="M12 3.500c3 4 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 3-6.500 6-10.500z"/>',
+ facture:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 11h5M9.300 16.200l1.900 1.900 3.800-3.800"/>'
 });
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>';
 const LOOKS=[['noir','Noir & blanc','#0A0A0A','#FFFFFF'],['menthe','Menthe','#0B7A6A','#3DBFA8'],['ocean','Océan','#1F5FBF','#6EA8FF'],['lavande','Lavande','#6E4BD8','#A98BFF'],['corail','Corail','#D9472F','#FF8A73'],['or','Or','#A97A12','#E0B454'],['foret','Forêt','#2E7D32','#6CCB71'],['rose','Rose','#C2185B','#FF7AAE']];
@@ -931,8 +933,8 @@ const TEMPLATES=[
 
 /* ---------- État et stockage ---------- */
 const COLS=['patients','rdv','ordos','paiements','modeles','meds','devis','certifs'];
-const DEF_CONFIG={cabinet:'',praticien:'',specialite:'Chirurgien-dentiste',mentions:'',ordre:'',adresse:'',tel:'',ville:'',modele:'entete',logo:'',logoR:2};
-const CFG_TXT=['cabinet','praticien','specialite','mentions','ordre','tel','adresse','ville'];
+const DEF_CONFIG={cabinet:'',praticien:'',specialite:'Chirurgien-dentiste',mentions:'',ordre:'',nif:'',adresse:'',tel:'',ville:'',modele:'entete',logo:'',logoR:2};
+const CFG_TXT=['cabinet','praticien','specialite','mentions','ordre','nif','tel','adresse','ville'];
 const S={patients:[],rdv:[],ordos:[],paiements:[],modeles:[],meds:[],devis:[],certifs:[],config:{...DEF_CONFIG}};
 const ui={fmt:'a5',patient:null,day:today(),week:null,q:'',mq:'',mc:'',caisse:'tous',ready:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1203,7 +1205,7 @@ function payForm(x){
   const y={...x,...o,id:x.id||newId(),num:x.num||nextNum('paiements')};y.versements=vers(x);y.verse=Number(x.verse)||0;setVerse(y,o.verse,x.id?today():o.date);
   Store.save('paiements',y);closeSheet();render();toast('Paiement enregistré')});
  if(x.id&&vers(x).length)$('#sheet-b').insertAdjacentHTML('beforeend','<div class="note" style="margin-top:12px"><b>Versements reçus</b><br>'+vers(x).map(v=>fr(v.date)+' : '+da(v.montant)).join('<br>')+'<br><small>Pour un nouveau versement, augmentez le montant versé : il sera daté d’aujourd’hui.</small></div>');
- if(x.id)$('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="pay-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button><button class="btn" data-a="pay-pdf" data-id="'+x.id+'">'+ic('dl')+'Reçu PDF</button>');
+ if(x.id)$('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="pay-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button><button class="btn" data-a="pay-pdf" data-id="'+x.id+'">'+ic('dl')+'Reçu PDF</button><button class="btn" data-a="fac-pay" data-id="'+x.id+'">'+ic('facture')+'Facture</button>');
 }
 const nextNum=col=>S[col].reduce((m,x)=>Math.max(m,x.num||0),0)+1;
 
@@ -3596,7 +3598,7 @@ function drawNav(r){const a=NAV.map(n=>'<a href="#'+n[0]+'" class="'+(n[2]?'extr
 function createSheet(){
  const t=(a,ico,l,sub,ex)=>'<button class="item" '+a+'><span class="av" style="border-radius:12px;background:var(--surface2);color:var(--ink)">'+ic(ico)+'</span><span class="grow"><b>'+l+'</b><small>'+sub+'</small></span>'+ic('next')+'</button>';
  sheet('Créer','<button class="promo-one" data-a="rl-open" data-k="'+rlTpl().id+'" style="display:flex;align-items:center;gap:14px;background:#000;color:#fff;border-radius:18px;padding:16px;text-align:left"><span class="playc" style="position:static;margin:0;width:56px;height:56px;flex:none"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span><b style="font:700 18px var(--f-display);display:block">Studio · vidéo avant/après</b><small style="color:#BDBDBD">'+RL_TPL.length+' modèles de reels verticaux</small></span></button>'+
- '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
+ '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="fac-new"','facture','Facture','Pour le remboursement : CNAS, mutuelle, assurance')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
 }
 const pill=s=>'<span class="pill s-'+s+'">'+esc(STATUTS[s]||s)+'</span>';
 function rdvRow(r,withDate){const p=pat(r.patientId);return '<div class="item"><span class="time num">'+esc(r.heure)+'</span><button class="grow" data-a="rdv-edit" data-id="'+r.id+'" style="text-align:left"><b>'+esc(pname(p))+'</b><small>'+(withDate?fr(r.date)+' · ':'')+esc(r.motif||'')+(r.duree?' · '+r.duree+' min':'')+(r.note?' · '+esc(r.note):'')+'</small></button><button data-a="rdv-cycle" data-id="'+r.id+'" aria-label="Changer le statut">'+pill(r.statut)+'</button></div>'}
@@ -3646,7 +3648,7 @@ function vPatients(){
 function vPatient(p){
  const rd=S.rdv.filter(r=>r.patientId===p.id).sort(byTime).reverse(),or=S.ordos.filter(o=>o.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)),pa=S.paiements.filter(x=>x.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
  const solde=pa.reduce((s,x)=>s+reste(x),0),al=(p.allergies||[]).map(a=>ALLERGIES[a]).concat(p.allergiesAutres?[p.allergiesAutres]:[]);
- return '<div class="head"><div class="row"><button class="iconbtn" data-a="pat-back" aria-label="Retour à la liste">'+ic('back')+'</button><div><h1>'+esc(pname(p))+'</h1><p>'+[p.sexe==='M'?'Homme':p.sexe==='F'?'Femme':'',age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</p></div></div><div class="row"><button class="btn sm" data-a="pat-edit">Modifier</button><button class="btn sm pri" data-a="ordo-new">'+ic('plus')+'Ordonnance</button><button class="btn sm" data-a="rdv-new">'+ic('plus')+'RDV</button><button class="btn sm" data-a="pay-new">'+ic('plus')+'Paiement</button><button class="btn sm" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button></div></div>'+
+ return '<div class="head"><div class="row"><button class="iconbtn" data-a="pat-back" aria-label="Retour à la liste">'+ic('back')+'</button><div><h1>'+esc(pname(p))+'</h1><p>'+[p.sexe==='M'?'Homme':p.sexe==='F'?'Femme':'',age(p.naissance),p.tel].filter(Boolean).map(esc).join(' · ')+'</p></div></div><div class="row"><button class="btn sm" data-a="pat-edit">Modifier</button><button class="btn sm pri" data-a="ordo-new">'+ic('plus')+'Ordonnance</button><button class="btn sm" data-a="rdv-new">'+ic('plus')+'RDV</button><button class="btn sm" data-a="pay-new">'+ic('plus')+'Paiement</button><button class="btn sm" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn sm" data-a="fac-new">'+ic('plus')+'Facture</button><button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button></div></div>'+
  (al.length?'<div class="alertbox">Allergies : '+esc(al.join(', '))+'</div>':'')+medBanner(p)+
  '<div class="grid2"><div class="card"><h2>Dossier</h2><dl class="kv"><dt>Naissance</dt><dd>'+(fr(p.naissance)||'—')+'</dd><dt>Adresse</dt><dd>'+(esc(p.adresse)||'—')+'</dd><dt>Antécédents</dt><dd>'+(esc(p.antecedents)||'Aucun signalé')+'</dd><dt>Solde</dt><dd>'+(solde>0?'<span class="pill crit num">'+da(solde)+' à payer</span>':'<span class="pill ok">À jour</span>')+'</dd></dl></div>'+
  '</div>'+chartCard(p)+
@@ -3654,7 +3656,7 @@ function vPatient(p){
  '<div class="card"><h2>Certificats <button class="btn sm" data-a="cert-new">'+ic('plus')+'Certificat</button></h2><div class="list">'+(S.certifs.filter(c=>c.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date)).map(certRow).join('')||'<div class="empty">Aucun certificat.</div>')+'</div></div></div>'+
  '<div class="grid2"><div class="card"><h2>Ordonnances</h2><div class="list">'+(or.map(ordoRow).join('')||'<div class="empty">Aucune ordonnance.</div>')+'</div></div>'+
  '<div class="card"><h2>Rendez-vous</h2><div class="list">'+(rd.slice(0,8).map(r=>rdvRow(r,1)).join('')||'<div class="empty">Aucun rendez-vous.</div>')+'</div></div></div>'+
- '<div class="card"><h2>Actes et paiements</h2><div class="list">'+(pa.map(payRow).join('')||'<div class="empty">Aucun acte enregistré.</div>')+'</div></div>'+
+ '<div class="card"><h2>Actes et paiements <button class="btn sm" data-a="fac-new">'+ic('plus')+'Facture</button></h2><div class="list">'+(pa.map(payRow).join('')||'<div class="empty">Aucun acte enregistré.</div>')+'</div></div>'+
  '<button class="btn danger" data-a="pat-del" style="align-self:flex-start">Supprimer ce dossier</button>';
 }
 const ordoRow=o=>'<button class="item" data-a="ordo-open" data-id="'+o.id+'"><span class="grow"><b>N° '+o.num+' · '+esc(pname(pat(o.patientId)))+'</b><small>'+fr(o.date)+' · '+esc(o.lignes.map(l=>l.med.split(', ')[0]).join(', '))+'</small></span>'+ic('next')+'</button>';
@@ -3706,7 +3708,7 @@ function medForm(m){
 function vCaisse(){
  const mois=today().slice(0,7),enc=encMois(mois),du=S.paiements.reduce((s,x)=>s+reste(x),0),fact=S.paiements.filter(x=>x.date.slice(0,7)===mois).reduce((s,x)=>s+(Number(x.montant)||0),0);
  const l=[...S.paiements].filter(x=>ui.caisse==='tous'||reste(x)>0).sort((a,b)=>b.date.localeCompare(a.date));
- return '<div class="head"><div><h1>Caisse</h1><p>Actes, versements et reçus</p></div><div class="row"><a class="btn" href="#stats">Statistiques</a><button class="btn" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn pri" data-a="pay-new">'+ic('plus')+'Acte</button></div></div>'+
+ return '<div class="head"><div><h1>Caisse</h1><p>Actes, versements et reçus</p></div><div class="row"><a class="btn" href="#stats">Statistiques</a><button class="btn" data-a="dv-new">'+ic('plus')+'Devis</button><button class="btn" data-a="fac-new">'+ic('plus')+'Facture</button><button class="btn pri" data-a="pay-new">'+ic('plus')+'Acte</button></div></div>'+
  '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="kpi"><span>Facturé ce mois</span><b class="num">'+da(fact)+'</b></div><div class="kpi"><span>Encaissé ce mois</span><b class="num">'+da(enc)+'</b></div><div class="kpi'+(du>0?' alert':'')+'"><span>Reste à encaisser</span><b class="num">'+da(du)+'</b></div></div>'+
  (()=>{const w=S.devis.filter(v=>(v.statut||'attente')==='attente').sort((a,b)=>b.date.localeCompare(a.date));return w.length?'<div class="card"><h2>Devis en attente <span class="pill warn num">'+da(w.reduce((s,v)=>s+dvNet(v),0))+'</span></h2><div class="list">'+w.slice(0,6).map(devisRow).join('')+'</div></div>':''})()+
  '<div class="seg" style="align-self:flex-start"><button data-a="caisse" data-f="tous" class="'+(ui.caisse==='tous'?'on':'')+'">Tous</button><button data-a="caisse" data-f="impayes" class="'+(ui.caisse==='impayes'?'on':'')+'">Impayés</button></div>'+
@@ -3724,7 +3726,7 @@ function vParams(){
  const gal='<div class="card"><h2>Modèle d’ordonnance</h2><p style="margin:0 0 6px;color:var(--muted)">Touchez un modèle pour l’appliquer à vos ordonnances.</p><div class="osgal">'+Object.entries(OS_STYLES).map(([k,n])=>'<button data-a="os-apply" data-k="'+k+'" class="'+(cur===k?'on':'')+'"><span class="mini">'+cvHTML(osEls({style:k,col:ocol,logo:oc.logo!==false,info:oinfo}),osSample(),SPAT,false)+'</span>'+n+'</button>').join('')+'</div>'+
   '<p class="lbl" style="margin:0 0 8px">Couleur de l’ordonnance</p><div class="chips" style="margin-bottom:12px">'+OS_COLS.map(x=>'<button data-a="os-col" data-v="'+x+'" class="sw'+(ocol===x?' on':'')+'" style="--sw:'+x+'" aria-label="Couleur '+x+'"></button>').join('')+'</div><div class="row"><button class="btn" data-a="pers-open">Personnaliser (logo, informations)</button></div></div>';
  return '<div class="head"><div><h1>Paramètres</h1><p>En-tête des ordonnances et données</p></div></div>'+abo+'<div class="card"><h2>Guide d’utilisation <span lang="ar" style="font-weight:600;color:var(--muted)">· دليل الاستخدام</span></h2><p style="margin:0 0 12px;color:var(--muted)">'+GUIDE.length+' étapes pour découvrir toute l’application, en français ou en arabe.</p><div class="row"><button class="btn pri" data-a="guide-open" data-k="fr">Ouvrir en français</button><button class="btn" data-a="guide-open" data-k="ar" lang="ar">فتح بالعربية</button></div></div>'+look+gal+
- '<div class="card"><h2>Cabinet</h2><div class="form two">'+f('praticien','Praticien')+f('cabinet','Nom du cabinet')+f('specialite','Spécialité')+f('ordre','N° d’ordre')+'<label class="f full">Mentions sous le nom (soins proposés)<textarea id="c_mentions">'+esc(c.mentions)+'</textarea></label>'+f('adresse','Adresse (pied de page)')+f('tel','Téléphone')+f('ville','Ville (date des ordonnances)')+
+ '<div class="card"><h2>Cabinet</h2><div class="form two">'+f('praticien','Praticien')+f('cabinet','Nom du cabinet')+f('specialite','Spécialité')+f('ordre','N° d’ordre')+f('nif','NIF (facultatif, imprimé sur les factures)')+'<label class="f full">Mentions sous le nom (soins proposés)<textarea id="c_mentions">'+esc(c.mentions)+'</textarea></label>'+f('adresse','Adresse (pied de page)')+f('tel','Téléphone')+f('ville','Ville (date des ordonnances)')+
  '<label class="f">Modèle d’ordonnance imprimée<select id="c_modele"><option value="entete"'+(c.modele==='entete'?' selected':'')+'>En-tête à trois colonnes avec logo</option><option value="classique"'+(c.modele==='classique'?' selected':'')+'>Classique centré</option><option value="libre"'+(c.modele==='libre'?' selected':'')+'>Personnalisé (éditeur visuel)</option></select></label>'+
  '<label class="f full">Logo du cabinet (image)<input type="file" id="c_logo" accept="image/*"></label><div class="row full"><button class="btn sm pri" data-a="lg-open">✦ Créer un logo</button><button class="btn sm" data-a="pers-open">Personnaliser l’ordonnance</button></div></div>'+
  (c.logo?'<div class="row" style="margin-top:10px"><img src="'+esc(c.logo)+'" alt="Logo actuel" style="max-height:48px;background:#fff;border-radius:6px;padding:4px"><button class="btn sm danger" data-a="logo-del">Retirer le logo</button></div>':'')+
@@ -3893,7 +3895,7 @@ const GUIDE=[
   fr:{t:'Ordonnances et certificats',l:'Une ordonnance propre, à votre en-tête, en quelques secondes.',s:['Touchez + puis Ordonnance, choisissez le patient et un modèle (antalgique, antibiotique, post-extraction…).','Ajustez la posologie : les médicaments courants sont déjà enregistrés, et une alerte prévient en cas d’allergie.','Imprimez ou envoyez le PDF. Les certificats (arrêt de travail, présence, soins) se font de la même façon.'],tip:'+ puis Ordonnance personnalisée : votre style, vos couleurs et votre logo. Vous pouvez aussi importer votre ordonnance papier en photo.',b:'Ouvrir les ordonnances'},
   ar:{t:'الوصفات والشهادات',l:'وصفة أنيقة بترويسة عيادتك في ثوانٍ.',s:['اضغط + ثم «Ordonnance»، اختر المريض ونموذجًا جاهزًا (مسكّن، مضاد حيوي، بعد القلع…).','عدّل الجرعات: الأدوية الشائعة مسجَّلة مسبقًا، ويظهر تنبيه في حال وجود حساسية.','اطبع الوصفة أو أرسل ملف PDF. الشهادات (عطلة مرضية، حضور، علاج) تُنجَز بنفس الطريقة.'],tip:'+ ثم «Ordonnance personnalisée»: أسلوبك وألوانك وشعارك. يمكنك أيضًا استيراد وصفتك الورقية بصورة.',b:'فتح الوصفات'}},
  {ic:'caisse',go:'caisse',
-  fr:{t:'Caisse, reçus et devis',l:'Chaque acte, chaque versement et chaque reste à payer est suivi.',s:['Touchez + puis Paiement : l’acte, le montant, et ce que le patient verse aujourd’hui.','Le reste à payer apparaît en rouge ; le reçu PDF part en un clic.','Touchez + puis Devis pour un plan de traitement chiffré, en PDF à votre en-tête.'],b:'Ouvrir la caisse'},
+  fr:{t:'Caisse, reçus et devis',l:'Chaque acte, chaque versement et chaque reste à payer est suivi.',s:['Touchez + puis Paiement : l’acte, le montant, et ce que le patient verse aujourd’hui.','Le reste à payer apparaît en rouge ; le reçu PDF part en un clic.','Touchez + puis Devis pour un plan de traitement chiffré, en PDF à votre en-tête.','Un patient demande une facture pour son assurance ? Touchez + puis Facture : cochez les actes, le PDF est prêt.'],b:'Ouvrir la caisse'},
   ar:{t:'الصندوق، الوصولات والتقديرات',l:'كل عمل علاجي، وكل دفعة، وكل مبلغ متبقٍّ مسجَّل.',s:['اضغط + ثم «Paiement»: العمل العلاجي، المبلغ، وما يدفعه المريض اليوم.','المبلغ المتبقي يظهر باللون الأحمر، والوصل بصيغة PDF يُرسَل بنقرة.','اضغط + ثم «Devis» لتقدير مفصَّل لخطة العلاج، بصيغة PDF بترويسة عيادتك.'],b:'فتح الصندوق'}},
  {ic:'stats',go:'stats',
   fr:{t:'Les chiffres du cabinet',l:'Vos statistiques se calculent toutes seules, sans aucune saisie en plus.',s:['Ouvrez-les avec + puis Statistiques.','Encaissé, facturé, reste à encaisser, nouveaux patients, rendez-vous manqués.','Regardez par mois ou par année.'],b:'Ouvrir les statistiques'},
@@ -4009,6 +4011,8 @@ const SN_HELP=[
   s:[{h:'caisse',sel:'[data-a="pay-new"]',fr:'« Acte » : choisissez le patient, l’acte et le montant versé. Le reçu se fait tout seul.',ar:'«Acte»: اختر المريض والعمل والمبلغ المدفوع. الوصل يُنشأ تلقائيًا.'}]},
  {id:'impayes',c:'caisse',fr:'Voir les impayés',ar:'عرض المبالغ غير المدفوعة',k:'impaye reste dette credit ba9i باقي دين',
   s:[{h:'caisse',sel:'[data-a="caisse"][data-f="impayes"]',fr:'Le filtre « Impayés » montre qui vous doit encore, et combien.',ar:'فلتر «Impayés» يُظهر من بقي عليه مبلغ وكم.'}]},
+ {id:'facture',c:'caisse',fr:'Faire une facture pour l’assurance',ar:'إعداد فاتورة للتأمين',k:'facture assurance cnas casnos mutuelle remboursement فاتورة تأمين تعويض',
+  s:[{h:'caisse',sel:'[data-a="fac-new"]',fr:'« Facture » : cochez les actes du patient. Le PDF porte l’organisme, le N° d’assuré et la somme en lettres.',ar:'«Facture»: اختر أعمال المريض. الـPDF يحمل الهيئة ورقم المؤمَّن والمبلغ بالحروف.'}]},
  {id:'devis',c:'caisse',fr:'Faire un devis',ar:'إعداد تقدير التكاليف',k:'devis plan traitement prix tarif pdf تقدير سعر',
   s:[{h:'caisse',sel:'[data-a="dv-new"]',fr:'« Devis » : un plan de traitement chiffré, en PDF. Il peut partir du schéma dentaire du patient.',ar:'«Devis»: خطة علاج بالأسعار في PDF، ويمكن إنشاؤها من مخطط أسنان المريض.'}]},
  {id:'stats',c:'caisse',fr:'Voir mes statistiques',ar:'عرض الإحصائيات',k:'statistique chiffre recette mois annee bilan إحصائيات',
@@ -4050,6 +4054,7 @@ const SN_DO=[
  {ic:'due',fr:'Qui me doit ?',ar:'من لم يدفع؟',fn:()=>{location.hash='#caisse';setTimeout(()=>{try{A.caisse({f:'impayes'})}catch(e){}},380)}},
  {ic:'cert',fr:'Certificat',ar:'شهادة',a:'cert-new'},
  {ic:'devis',fr:'Devis',ar:'تقدير التكاليف',a:'dv-new'},
+ {ic:'facture',fr:'Facture (assurance)',ar:'فاتورة للتأمين',a:'fac-new'},
  {ic:'dl',fr:'Sauvegarder',ar:'حفظ نسخة',a:'backup'}
 ];
 function snDo(i){const d=SN_DO[i];if(!d)return;snCloseBub();snReflow();
@@ -4759,6 +4764,74 @@ function devisPDF(v){
 }
 
 /* =====================================================================
+   Factures (remboursement CNAS, CASNOS, mutuelle, assurance)
+   Pas de collection à part : le N° de facture est gardé sur les actes facturés (Caisse).
+   ===================================================================== */
+const FAC_ORG=['CNAS','CASNOS','Mutuelle','Assurance privée'];
+function enLettres(n){
+ n=Math.round(Math.abs(Number(n)||0));if(!n)return 'zéro';
+ const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'],D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+ const c99=n=>{if(n<20)return U[n];const d=Math.floor(n/10),u=n%10;if(d===7||d===9)return D[d]+(d===7&&u===1?' et ':'-')+U[10+u];return D[d]+(u===1&&d<8?' et un':u?'-'+U[u]:d===8?'s':'')};
+ const c999=n=>{const c=Math.floor(n/100),q=n%100;let t=c?(c>1?U[c]+' cent'+(q?'':'s'):'cent'):'';if(q)t+=(t?' ':'')+c99(q);return t};
+ const g=Math.floor(n/1e9),m=Math.floor(n/1e6)%1000,k=Math.floor(n/1000)%1000,u=n%1000,o=[];
+ if(g)o.push(c999(g)+' milliard'+(g>1?'s':''));if(m)o.push(c999(m)+' million'+(m>1?'s':''));
+ if(k)o.push(k===1?'mille':c999(k).replace(/(cent|vingt)s$/,'$1')+' mille');if(u)o.push(c999(u));
+ return o.join(' ');
+}
+const facActs=(num,pid)=>S.paiements.filter(x=>Number(x.fact)===Number(num)&&(!pid||x.patientId===pid)).sort((a,b)=>a.date.localeCompare(b.date));
+const facList=pid=>{const m={};S.paiements.filter(x=>x.patientId===pid&&x.fact).forEach(x=>{(m[x.fact]=m[x.fact]||{num:x.fact,date:x.factDate||x.date,actes:[]}).actes.push(x)});return Object.values(m).sort((a,b)=>b.num-a.num)};
+const facNext=()=>S.paiements.reduce((m,x)=>Math.max(m,Number(x.fact)||0),0)+1;
+const facFile=(num,pid)=>'facture-'+num+'-'+fileName(pname(pat(pid)))+'.pdf';
+let FC=null;
+function facOpen(pid,only){
+ const p=pat(pid);if(!p)return;
+ const acts=S.paiements.filter(x=>x.patientId===pid).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!acts.length){toast('Aucun acte pour ce patient : encaissez d’abord un acte');return payForm({patientId:pid})}
+ const a=p.assur||{},old=facList(pid);
+ FC={pid,sel:new Set(only?[only]:acts.filter(x=>!x.fact).map(x=>x.id))};
+ sheet('Facture · '+pname(p),
+  '<div class="note" style="margin-bottom:12px">Pour le remboursement (CNAS, CASNOS, mutuelle, assurance). Cochez les actes à mettre sur la facture.</div>'+
+  '<div class="list">'+acts.map(x=>'<label class="item fc-i"><input type="checkbox" data-fc="'+x.id+'"'+(FC.sel.has(x.id)?' checked':'')+'><span class="grow"><b>'+esc(x.acte)+'</b><small>'+fr(x.date)+' · '+da(x.montant)+(x.fact?' · déjà sur la facture N° '+x.fact:'')+'</small></span>'+(reste(x)>0?'<span class="pill warn num">Reste '+da(reste(x))+'</span>':'<span class="pill ok">Payé</span>')+'</label>').join('')+'</div>'+
+  '<div class="form two" style="margin-top:14px"><label class="f">Organisme<input type="text" id="fc_org" list="fc_orgs" value="'+esc(a.org||'')+'" placeholder="CNAS, CASNOS, mutuelle…" autocomplete="off"></label><label class="f">N° d’assuré social<input type="text" id="fc_num" value="'+esc(a.num||'')+'" placeholder="Facultatif" autocomplete="off"></label><label class="f full">Assuré, si ce n’est pas le patient (ex. le parent)<input type="text" id="fc_nom" value="'+esc(a.nom||'')+'" placeholder="Facultatif" autocomplete="off"></label></div>'+
+  '<datalist id="fc_orgs">'+FAC_ORG.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>'+
+  '<div class="dvtot"><span>Total de la facture</span><b class="num" id="fc_tot"></b></div>'+
+  (old.length?'<p class="lbl" style="margin:16px 0 8px">Factures déjà faites</p><div class="list">'+old.map(f=>'<button class="item" data-a="fac-pdf" data-n="'+f.num+'" data-p="'+pid+'"><span class="grow"><b>Facture N° '+f.num+' · '+da(f.actes.reduce((t,x)=>t+(Number(x.montant)||0),0))+'</b><small>'+fr(f.date)+' · '+f.actes.length+' acte'+(f.actes.length>1?'s':'')+'</small></span>'+ic('dl')+'</button>').join('')+'</div>':''),
+  '<button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="fac-make">'+ic('dl')+'Créer la facture PDF</button>');
+ facTot();
+}
+function facTot(){const e=$('#fc_tot');if(!e||!FC)return;e.textContent=da(S.paiements.filter(x=>FC.sel.has(x.id)).reduce((t,x)=>t+(Number(x.montant)||0),0))}
+function facMake(){
+ if(!FC)return;const L=S.paiements.filter(x=>FC.sel.has(x.id));if(!L.length){toast('Cochez au moins un acte');return}
+ const p=pat(FC.pid),as={org:$('#fc_org').value.trim(),num:$('#fc_num').value.trim(),nom:$('#fc_nom').value.trim()};
+ if(JSON.stringify(as)!==JSON.stringify(p.assur||{org:'',num:'',nom:''})){p.assur=as;Store.save('patients',clone(p))}
+ const nums=[...new Set(L.map(x=>x.fact))],same=nums.length===1&&nums[0]&&facActs(nums[0],FC.pid).length===L.length;
+ const num=same?nums[0]:facNext(),d=today(),pid=FC.pid;
+ if(!same)L.forEach(x=>{x.fact=num;x.factDate=d;Store.save('paiements',clone(x))});
+ FC=null;closeSheet();render();saveFile(facFile(num,pid),()=>facPDF(num,pid));toast('Facture N° '+num+' créée');
+}
+function facPDF(num,pid){
+ const p=pat(pid)||{},L=facActs(num,pid),a=p.assur||{},c=S.config,date=(L[0]&&L[0].factDate)||today();
+ return docPDF('a4','FACTURE N° '+num,date,p,X=>{
+  const {d,W,M,k,F,lh,navy,ink}=X,xP=W-M,xA=M+28*k;let y=X.y;
+  const info=[['Patient',pname(p)],a.nom?['Assuré',a.nom]:null,a.org?['Organisme',a.org]:null,a.num?['N° d’assuré social',a.num]:null,c.nif?['NIF du praticien',c.nif]:null].filter(Boolean);
+  info.forEach(r=>{F('bold',10);navy();d.text(pdfTxt(r[0]+' :'),M,y);F('normal',10.5);ink();d.text(pdfTxt(r[1]),M+42*k,y);y+=lh(10.5)+2.5*k});y+=5*k;
+  const hdr=()=>{F('bold',10);navy();d.text('Date',M,y);d.text(pdfTxt('Acte'),xA,y);d.text('Montant (DA)',xP,y,{align:'right'});y+=2;d.setDrawColor(31,58,110);d.setLineWidth(0.4);d.line(M,y,xP,y);y+=6*k};
+  hdr();
+  L.forEach(x=>{F('normal',10.5);ink();const t=d.splitTextToSize(pdfTxt(x.acte),xP-xA-38);
+   if(y+t.length*lh(10.5)>X.bottom-40){y=X.newPage();hdr()}
+   d.text(pdfTxt(fr(x.date)),M,y);d.text(t,xA,y);d.text(pdfTxt(da(x.montant)),xP,y,{align:'right'});
+   y+=(t.length-1)*lh(10.5)+3*k;d.setDrawColor(215,215,215);d.setLineWidth(0.1);d.line(M,y,xP,y);y+=5*k});
+  const tot=L.reduce((t,x)=>t+(Number(x.montant)||0),0),paid=L.reduce((t,x)=>t+Math.min(Number(x.verse)||0,Number(x.montant)||0),0);y+=2*k;
+  const tl=(l,v,b)=>{F(b?'bold':'normal',b?12.5:10.5);(b?navy:ink)();d.text(pdfTxt(l),xP-70*k,y);d.text(pdfTxt(v),xP,y,{align:'right'});y+=lh(b?12.5:10.5)+2.5*k};
+  tl('TOTAL',da(tot),1);tl('Montant réglé',da(paid));if(tot-paid>0)tl('Reste à payer',da(tot-paid));
+  y+=5*k;if(y>X.bottom-30)y=X.newPage();
+  F('normal',10.5);ink();const w=d.splitTextToSize(pdfTxt('Arrêtée la présente facture à la somme de : '+enLettres(tot)+' dinars algériens.'),X.cw);d.text(w,M,y);y+=w.length*lh(10.5)+5*k;
+  if(tot>0&&paid>=tot){F('bold',13);d.setTextColor(11,122,106);d.text(pdfTxt('FACTURE ACQUITTÉE'),M,y);y+=lh(13)+3*k}
+  F('italic',9);ink();const n=d.splitTextToSize(pdfTxt('Facture établie à la demande du patient, pour servir et valoir ce que de droit (remboursement).'),X.cw);d.text(n,M,y);
+ });
+}
+
+/* =====================================================================
    Certificats
    ===================================================================== */
 const CERTS={soins:'Certificat médical',arret:'Arrêt de travail',presence:'Certificat de présence',scolaire:'Justificatif d’absence scolaire'};
@@ -5044,6 +5117,10 @@ const A={
  'dv-refuse'(){DV.statut='refuse';if(devisSave()){devisSheet();render()}},
  'dv-del'(){const id=DV.id;ask('Supprimer ce devis ?','Supprimer',()=>{Store.del('devis',id);DV=null;render();toast('Devis supprimé')})},
  'cert-new'(){pickPatient('Nouveau certificat',id=>certOpen(id))},
+ 'fac-new'(){pickPatient('Nouvelle facture',id=>facOpen(id))},
+ 'fac-pay'(d){const x=S.paiements.find(y=>y.id===d.id);if(x)facOpen(x.patientId,x.id)},
+ 'fac-make'(){facMake()},
+ 'fac-pdf'(d){saveFile(facFile(d.n,d.p),()=>facPDF(+d.n,d.p))},
  'cert-type'(d){certForm(d.k,d.p)},
  'cert-pdf'(d){const c=S.certifs.find(x=>x.id===d.id);if(c)saveFile(certFile(c),()=>certPDF(c))},
  stp(d){ui.stp=d.k;render()},
@@ -5070,11 +5147,12 @@ const A={
  'sr-run'(){srRun()},'sr-pack'(){srPackSheet()},'sr-pack-card'(){srPackCard()},
  'sr-save'(d){const u=SR.res[+d.i],p=SR.pid?pat(SR.pid):null;if(u)saveFile('sourire-'+(p?fileName(pname(p)):'patient')+'-'+today()+'-'+(+d.i+1)+'.jpg',()=>srDataBlob(u))}
 };
-const LIC_WRITE=new Set(['submit','dv-new','dv-save','dv-accept','dv-refuse','dv-del','cert-new','cert-type','att','att-walkin','tarif-save','imp-open','imp-run','imp-undo','pat-new','pat-del','t-add','ch-del','rdv-new','rdv-del','rdv-cycle','pay-new','pay-del','ordo-new','ordo-save','ordo-del','ordo-edit','med-new','med-del','tpl-use','tpl-save','tpl-del','md-new','md-save','md-dup','md-custom','rl-rec','rap-done','demo-load','demo-clear','dictee-send','sr-run','sr-consent-ok','ph-save','ph-carousel']);
+const LIC_WRITE=new Set(['submit','fac-new','fac-pay','fac-make','dv-new','dv-save','dv-accept','dv-refuse','dv-del','cert-new','cert-type','att','att-walkin','tarif-save','imp-open','imp-run','imp-undo','pat-new','pat-del','t-add','ch-del','rdv-new','rdv-del','rdv-cycle','pay-new','pay-del','ordo-new','ordo-save','ordo-del','ordo-edit','med-new','med-del','tpl-use','tpl-save','tpl-del','md-new','md-save','md-dup','md-custom','rl-rec','rap-done','demo-load','demo-clear','dictee-send','sr-run','sr-consent-ok','ph-save','ph-carousel']);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(licLocked()&&LIC_WRITE.has(a)){e.preventDefault();payOpen(true);return}const fn=A[a];if(fn)fn(el.dataset,el,e)});
 document.addEventListener('input',e=>{
  const t=e.target;
  if(DV&&t.dataset&&t.dataset.dv){dvInput(t);return}
+ if(FC&&t.dataset&&t.dataset.fc){t.checked?FC.sel.add(t.dataset.fc):FC.sel.delete(t.dataset.fc);facTot();return}
  if(TF&&t.dataset&&t.dataset.tf){const r=TF[+t.dataset.i];if(r){if(t.dataset.tf==='n')r[0]=t.value;else r[1]=Number(t.value)||0}return}
  if(t.id==='f_acte'&&formCb){const m=$('#f_montant'),tp=tarifOf(t.value);if(m&&tp&&!m.value)m.value=tp;return}
  if(t.id&&t.id.indexOf('ob_')===0){onbPrev();return}
