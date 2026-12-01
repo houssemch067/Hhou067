@@ -235,6 +235,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .promo small{display:block;font:500 13px var(--f-body);color:#BDBDBD;margin-top:4px}
 .shead{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink);margin-top:6px}
 .shead h2{font-size:26px;font-weight:700}
+.cvw{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.cvl{display:grid;gap:8px;justify-items:center}.cvl canvas{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:18px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}.cvbtn{gap:8px;justify-content:center}.cvr{min-width:0;display:grid;gap:10px;align-content:start}.cvm button{font-size:13px}
+.cvph{display:flex;flex-wrap:wrap;gap:8px}.cvph span{position:relative;width:68px;height:68px;border-radius:12px;overflow:hidden;background:var(--surface2)}.cvph img{width:100%;height:100%;object-fit:cover}.cvph button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0}.cvph button.up{right:auto;left:2px}.cvadd{width:68px;height:68px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:28px;color:var(--muted);cursor:pointer}.cvai{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+@media (min-width:760px){.cvw{grid-template-columns:320px minmax(0,1fr)}.cvl{position:sticky;top:0;align-self:start}}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 @media (min-width:700px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -1179,7 +1182,7 @@ function initDictation(){
 function sheet(title,body,footer){
  $('#modal').innerHTML='<div class="overlay" data-a="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheet-h"><h2>'+esc(title)+'</h2><button class="iconbtn" data-a="close" aria-label="Fermer">'+ic('x')+'</button></div><div class="sheet-b" id="sheet-b">'+body+'</div>'+(footer?'<div class="sheet-f">'+footer+'</div>':'')+'</div></div>';
 }
-function closeSheet(){$('#modal').innerHTML='';formCb=null;TS=null;ED=null;SC=null;RLC=null;RLCP.clear()}
+function closeSheet(){if(CV){CV.busy=false;if(CV.ai&&CV.ai.v)CV.ai.v.pause()}$('#modal').innerHTML='';formCb=null;TS=null;ED=null;SC=null;RLC=null;RLCP.clear()}
 let formCb=null,confirmCb=null;
 function field(f){
  const id='f_'+f.k,v=f.v??'';let h;
@@ -3186,7 +3189,7 @@ const RL_THT={moitie:4,halo:3.2,diagonale:3.6,scan:2.4,diag:12.9,neon:11.4,curse
 const PLAYC='<span class="playc"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>';
 function rlCard(x){return '<button class="tcard" data-a="rl-open" data-k="'+x.id+'"><span class="tv"><canvas data-th="'+x.id+'" width="360" height="640"></canvas>'+PLAYC+(x.re?'<i class="rg-b sg-b">RÉALISTE</i>':x.mo?'<i class="rg-b sg-b">MOTION</i>':x.sg?'<i class="rg-b sg-b">SIGNATURE</i>':x.premium?'<i class="rg-b">PREMIUM</i>':'')+'</span><span class="tn">'+esc(x.nom)+'<small>'+Math.round(x.dur)+' s</small></span></button>'}
 /* galerie du Studio : filtres (tous, inclus, Premium, par mise en page) */
-const RL_CATS=[['tous','Tous'],['realiste','Ultra réaliste'],['motion','Motion'],['signature','Signature'],['inclus','Inclus'],['premium','Premium'],...Object.entries(RG_LAY).map(([k,L])=>[k,L.nom])];
+const RL_CATS=[['tous','Tous'],['cas','Vidéos de cas'],['realiste','Ultra réaliste'],['motion','Motion'],['signature','Signature'],['inclus','Inclus'],['premium','Premium'],...Object.entries(RG_LAY).map(([k,L])=>[k,L.nom])];
 const rlInCat=(x,c)=>c==='tous'||(c==='realiste'&&x.re)||(c==='motion'&&x.mo)||(c==='signature'&&x.sg&&!x.mo&&!x.re)||(c==='inclus'&&!x.premium)||(c==='premium'&&x.premium&&!x.sg)||(x.gen&&x.gen.l===c);
 function rlThumbs(){
  const list=[...document.querySelectorAll('canvas[data-th]')];if(!list.length)return;
@@ -3198,13 +3201,227 @@ function rlThumbs(){
 /* Les modèles adaptés aux photos (visage entier ou gros plan) passent en premier, avec une pastille « Conseillé » */
 function rlStripHTML(){const tp=rlTpl(),R=RL.before&&RL.R,fit=x=>!R?0:x.sg?2:(R.mode==='portrait')===!!x.portrait?1:0,list=[...RL_TPL].sort((a,b)=>fit(b)-fit(a));
  return list.map(x=>'<button data-a="rl-tpl" data-k="'+x.id+'" class="'+(tp.id===x.id?'on':'')+'"><span style="position:relative;display:block"><canvas data-th="'+x.id+'" width="152" height="270"></canvas>'+(fit(x)?'<i class="reco">Conseillé</i>':'')+'</span>'+esc(x.nom)+'</button>').join('')}
+/* =====================================================================
+   Studio · Vidéos de cas : timelapse de traitement, cas annoté, smile design, écrans, plans IA
+   Montage fait dans le téléphone (canvas 1080×1920 + musique générée) ; seuls les plans IA sont payants (packs).
+   Règle : l'IA ne fabrique jamais un résultat clinique ; l'avant/après vient toujours des vraies photos.
+   ===================================================================== */
+let CV=null;
+const CVW=1080,CVH=1920;
+const CV_PACKS=[{k:'vid5',n:5,prix:2500},{k:'vid15',n:15,prix:6500},{k:'vid40',n:40,prix:15000}];
+const CV_PRESETS=[['dolly','Travelling cinéma sur le sourire'],['orbit','Rotation 3D douce'],['glint','Reflet de lumière sur les dents'],['sparkle','Petites étincelles'],['golden','Lumière dorée'],['luxe','Fond noir luxe'],['focus','Mise au point'],['particles','Particules dorées'],['handheld','Caméra à l’épaule'],['reveal','Révélation en lumière blanche'],['zoom','Zoom vers les dents'],['mist','Turbine avec brume (instrument)'],['mirror','Miroir dentaire'],['shade','Teintier à côté des dents'],['brush','Brosse à dents (éducation)'],['clinic','Ambiance du cabinet (photo du cabinet)'],['chair','Fauteuil et scialytique (photo du fauteuil)'],['logo','Logo qui s’illumine (photo du logo)'],['portrait','Portrait du dentiste qui sourit (photo du dentiste)'],['smile','Le patient sourit (photo du visage, avec son accord)']];
+const CV_TH={nuit:['#05070D','#16213E','#FFFFFF','#D8BD86'],emeraude:['#04231C','#0A4A3B','#F1FBF7','#E9C46A'],blanc:['#F7F8FA','#E6ECEF','#111418','#0B7A6A'],noir:['#050505','#1C1C1C','#FFFFFF','#E5484D'],bordeaux:['#22060C','#4A1220','#FBEFEF','#E8A0A8'],sable:['#F2EADD','#DCCBAE','#2B2418','#8A6A3A']};
+const S_=(k,d,o)=>({k,d,...(o||{})});
+const CVM=[
+ /* Timelapses */
+ {id:'tl-ortho',nom:'Ortho : la transformation',cat:'Timelapse',th:'emeraude',par:1,min:3,title:'The Beauty of Ortho',sc:[S_('title',2.2),S_('tl',0,{per:0.85,frame:'card',lab:'Séance'}),S_('slider',3.2,{frame:'card'}),S_('end',2.8)]},
+ {id:'tl-aligneurs',nom:'Aligneurs semaine par semaine',cat:'Timelapse',th:'blanc',min:3,title:'Aligneurs : semaine par semaine',sc:[S_('title',2),S_('tl',0,{per:0.8,frame:'full',lab:'Semaine'}),S_('split',3),S_('end',2.8)]},
+ {id:'tl-blanch',nom:'Blanchiment teinte par teinte',cat:'Timelapse',th:'nuit',par:1,min:2,title:'Blanchiment',sc:[S_('title',2),S_('tl',0,{per:1,frame:'circle',lab:'Séance'}),S_('slider',3,{frame:'circle'}),S_('end',2.8)]},
+ {id:'tl-implant',nom:'Implant étape par étape',cat:'Timelapse',th:'noir',min:3,title:'Implant : étape par étape',sc:[S_('title',2),S_('steps',0,{per:1.8,frame:'card'}),S_('ph',2.6,{i:-1,frame:'full',kb:1}),S_('end',2.8)]},
+ {id:'tl-facettes',nom:'Facettes : du plan au sourire',cat:'Timelapse',th:'sable',min:2,title:'Facettes',sc:[S_('title',2),S_('ph',3,{i:0,frame:'card',ov:'outline'}),S_('tl',0,{per:0.9,frame:'card'}),S_('ph',2.6,{i:-1,frame:'full',kb:1}),S_('end',2.8)]},
+ {id:'tl-galerie',nom:'Galerie du traitement',cat:'Timelapse',th:'blanc',min:3,title:'Tout le traitement',sc:[S_('title',2),S_('grid',3.2),S_('ph',2.6,{i:-1,frame:'full',kb:1}),S_('end',2.8)]},
+ {id:'tl-duree',nom:'Durée du traitement',cat:'Timelapse',th:'nuit',min:2,title:'En combien de temps ?',sc:[S_('title',2),S_('tl',0,{per:1,frame:'phone',lab:'Mois'}),S_('split',2.8),S_('end',2.8)]},
+ /* Cas cliniques */
+ {id:'cs-annote',nom:'Cas annoté (flèches)',cat:'Cas clinique',th:'noir',par:1,min:2,title:'Notre cas du mois',sc:[S_('ph',2.4,{i:0,frame:'phone',cap:'title'}),S_('ph',2.6,{i:0,frame:'full',ov:'arrows'}),S_('ai',5),S_('ph',2.8,{i:0,frame:'full',ov:'outline'}),S_('slider',3.4,{frame:'monitor'}),S_('end',2.8)]},
+ {id:'cs-design',nom:'Smile design',cat:'Cas clinique',th:'sable',min:2,title:'Smile design',sc:[S_('title',2),S_('ph',3.4,{i:0,frame:'full',ov:'outline'}),S_('ph',2.4,{i:-1,frame:'full',kb:1}),S_('split',2.6),S_('end',2.8)]},
+ {id:'cs-ecran',nom:'Avant / après sur écran',cat:'Cas clinique',th:'blanc',min:2,title:'Avant · Après',sc:[S_('title',1.8),S_('slider',4,{frame:'monitor'}),S_('end',2.8)]},
+ {id:'cs-phone',nom:'Avant / après téléphone',cat:'Cas clinique',th:'nuit',par:1,min:2,title:'Avant · Après',sc:[S_('slider',4.4,{frame:'phone'}),S_('ph',2.4,{i:-1,frame:'full',kb:1}),S_('end',2.8)]},
+ {id:'cs-tablette',nom:'Présentation sur tablette',cat:'Cas clinique',th:'emeraude',min:2,title:'Présentation du cas',sc:[S_('title',2),S_('ph',2.6,{i:0,frame:'tablet',cap:'Avant'}),S_('ph',2.6,{i:-1,frame:'tablet',cap:'Après'}),S_('end',2.8)]},
+ {id:'cs-3etapes',nom:'Avant · Pendant · Après',cat:'Cas clinique',th:'blanc',min:3,title:'3 étapes',sc:[S_('ph',2.2,{i:0,frame:'card',cap:'Avant'}),S_('ph',2.2,{i:'mid',frame:'card',cap:'Pendant',ov:'brackets'}),S_('ph',2.6,{i:-1,frame:'card',cap:'Après'}),S_('split',2.4),S_('end',2.8)]},
+ {id:'cs-zoom',nom:'Zoom sur le détail',cat:'Cas clinique',th:'noir',min:2,title:'Le détail qui change tout',sc:[S_('ph',3,{i:-1,frame:'full',kb:2}),S_('ph',2.6,{i:-1,frame:'full',ov:'zoom'}),S_('split',2.6),S_('end',2.8)]},
+ {id:'cs-voulait',nom:'Ce qu’il voulait / ce qu’on a fait',cat:'Cas clinique',th:'bordeaux',par:1,min:2,title:'Ce qu’il voulait',sc:[S_('txt',2,{lines:['Ce que le patient','voulait…']}),S_('ph',2.4,{i:0,frame:'card'}),S_('txt',1.8,{lines:['Ce qu’on','a fait ✨']}),S_('ph',2.8,{i:-1,frame:'card',kb:1}),S_('end',2.8)]},
+ {id:'cs-curseur',nom:'Curseur plein écran',cat:'Cas clinique',th:'noir',min:2,title:'Avant · Après',sc:[S_('slider',5,{frame:'full'}),S_('end',2.8)]},
+ /* Éducation */
+ {id:'ed-quiz',nom:'Quiz : avant ou après ?',cat:'Éducation',th:'nuit',min:2,title:'Avant ou après ?',sc:[S_('quiz',4.4),S_('split',2.6),S_('end',2.8)]},
+ {id:'ed-etapes',nom:'Comment ça se passe',cat:'Éducation',th:'blanc',min:1,title:'Comment ça se passe ?',sc:[S_('title',2),S_('txt',2.4,{lines:'l1',num:1}),S_('txt',2.4,{lines:'l2',num:2}),S_('txt',2.4,{lines:'l3',num:3}),S_('ph',2.4,{i:-1,frame:'card',kb:1}),S_('end',2.8)]},
+ {id:'ed-conseils',nom:'3 conseils après le soin',cat:'Éducation',th:'emeraude',min:1,title:'3 conseils après le soin',sc:[S_('title',2),S_('txt',2.4,{lines:'l1',num:1}),S_('txt',2.4,{lines:'l2',num:2}),S_('txt',2.4,{lines:'l3',num:3}),S_('end',2.8)]},
+ {id:'ed-prix',nom:'« Combien ça coûte ? »',cat:'Éducation',th:'sable',min:1,title:'Combien ça coûte ?',sc:[S_('title',2.2),S_('txt',2.6,{lines:['Ça dépend…']}),S_('txt',2.4,{lines:'l1',num:1}),S_('txt',2.4,{lines:'l2',num:2}),S_('ph',2.4,{i:-1,frame:'card'}),S_('end',2.8)]},
+ /* Visage entier : zoom sur le sourire, transformation, retour au visage */
+ {id:'vz-zoom',nom:'Visage → zoom sourire → visage',cat:'Visage',th:'noir',min:2,title:'Son nouveau sourire',sc:[S_('fzin',2.8),S_('fzx',2.6),S_('fzout',3),S_('end',2.8)]},
+ {id:'vz-ia',nom:'Visage + transformation IA',cat:'Visage',ai:1,th:'nuit',par:1,min:2,title:'Son nouveau sourire',sc:[S_('fzin',2.6),S_('fzx',2.2),S_('ai',5),S_('fzout',3),S_('end',2.8)]},
+ {id:'vz-bridge',nom:'Bridge zircone : visage → bouche → visage',cat:'Visage',th:'noir',par:1,min:2,title:'Bridge en zircone',sc:[S_('fzin',2.8),S_('fzx',2.6),S_('fzout',3),S_('split',2.6),S_('end',2.8)]},
+ {id:'vz-duo',nom:'Visage : zoom + avant/après',cat:'Visage',th:'sable',min:2,title:'Avant · Après',sc:[S_('fzin',2.6),S_('fzx',2.6),S_('fzout',2.6),S_('split',2.8),S_('end',2.8)]},
+ /* Plans IA (packs) */
+ {id:'ia-cine',nom:'Cinématique IA',cat:'Plans IA',ai:1,th:'noir',min:2,title:'Nouveau sourire',sc:[S_('ai',5),S_('slider',3.2,{frame:'full'}),S_('end',2.8)]},
+ {id:'ia-reveal',nom:'Révélation IA',cat:'Plans IA',ai:1,th:'nuit',par:1,min:2,title:'Le résultat',sc:[S_('title',1.8),S_('ph',2.2,{i:0,frame:'card',cap:'Avant'}),S_('ai',5),S_('split',2.6),S_('end',2.8)]},
+ {id:'ia-instrument',nom:'Instrument IA + résultat',cat:'Plans IA',ai:1,th:'noir',par:1,min:1,title:'Au cabinet',sc:[S_('ai',5),S_('ph',2.8,{i:-1,frame:'full',kb:1}),S_('end',2.8)]},
+ {id:'ia-ambiance',nom:'Ambiance cabinet IA',cat:'Plans IA',ai:1,th:'emeraude',min:0,title:'Bienvenue au cabinet',sc:[S_('ai',5,{cap:'title'}),S_('end',3)]},
+ {id:'ia-intro',nom:'Intro IA + cas annoté',cat:'Plans IA',ai:1,th:'noir',par:1,min:2,title:'Notre cas du mois',sc:[S_('ai',5,{cap:'title'}),S_('ph',2.6,{i:0,frame:'full',ov:'arrows'}),S_('ph',2.8,{i:0,frame:'full',ov:'outline'}),S_('slider',3.2,{frame:'monitor'}),S_('end',2.8)]}
+];
+/* Cas d'exemple (images IA marquées « Exemple ») : chaque modèle s'affiche avec le bon type de cas tant que le dentiste n'a pas mis ses photos */
+const CV_CASES={face:['demo/cas/face-0.jpg','demo/cas/face-1.jpg'],odf:[0,1,2,3,4].map(i=>'demo/cas/odf-'+i+'.jpg'),bridge:['demo/cas/bridge-0.jpg','demo/cas/bridge-1.jpg'],implant:['demo/cas/implant-0.jpg','demo/cas/implant-1.jpg'],blanch:[0,1,2].map(i=>'demo/cas/blanch-'+i+'.jpg')};
+const CV_DEMO={'vz-bridge':['face'],'vz-zoom':['face'],'vz-ia':['face'],'vz-duo':['face'],'tl-ortho':['odf'],'tl-aligneurs':['odf',[0,4]],'tl-blanch':['blanch'],'tl-implant':['implant'],'tl-facettes':['bridge'],'tl-galerie':['odf'],'tl-duree':['odf'],'cs-3etapes':['odf',[0,2,4]],'ed-quiz':['odf',[0,4]],'ed-etapes':['implant'],'ed-conseils':['blanch'],'ed-prix':['implant']};
+const CV_PL={'ed-etapes':['Examen clinique et radio','Pose de l’implant','La couronne en céramique'],'ed-conseils':['Évitez café et thé 48 h','Brossage doux deux fois par jour','Contrôle dans 6 mois'],'ed-prix':['Le nombre de dents à traiter','Le matériau : céramique ou zircone'],'tl-implant':[]};
+const CVI={};
+function cvImg(src){if(CVI[src])return CVI[src];const im=new Image();const o={img:im,f:null,ok:false};im.onload=()=>{o.f=cvFocus(im);o.ok=true;clearTimeout(CVI._t);CVI._t=setTimeout(()=>{if(CV&&$('#cv_cv'))cvPreview(CV.lastT||1.2);cvThumbs()},120)};im.src=src;CVI[src]=o;return o}
+function cvDemo(id){const d=CV_DEMO[id]||['bridge'],L=CV_CASES[d[0]];return (d[1]||L.map((_,i)=>i)).map(i=>cvImg(L[i])).filter(o=>o.ok)}
+/* centre des dents : détecteur gros plan, sinon détecteur visage entier du Studio */
+function cvFocus(im){let f=null;try{f=phFocus(im)}catch(e){}if(f&&f.ok)return f;let d=null;try{d=rlDet(im)}catch(e){}return d?{x:d.cx,y:d.cy,bw:d.tw,ok:1}:(f||{x:(im.naturalWidth||im.width)/2,y:(im.naturalHeight||im.height)/2,ok:0})}
+const cvP=()=>{const P=CV.ph.length?CV.ph:cvDemo(CV.tpl);if(P.length<2)return P;const a=P[0],b=P[P.length-1];
+ /* visage avant et après cadrés pareil : si les dents ne sont trouvées que sur l'une, on reprend sa position (à l'échelle) */
+ const fix=(o,src)=>{if(o.f&&o.f.ok||!src.f||!src.f.ok)return o;const kx=(o.img.naturalWidth||o.img.width)/(src.img.naturalWidth||src.img.width),ky=(o.img.naturalHeight||o.img.height)/(src.img.naturalHeight||src.img.height);return {...o,f:{x:src.f.x*kx,y:src.f.y*ky,bw:src.f.bw*kx,ok:1}}};
+ const A=fix(a,b),B=fix(b,a);return A===a&&B===b?P:[A,...P.slice(1,-1),B]};
+const cvIsDemo=()=>!CV.ph.length;
+const cvTpl=()=>CVM.find(m=>m.id===(CV&&CV.tpl))||CVM[0];
+const cvE=x=>x<0?0:x>1?1:x,cvEase=x=>{x=cvE(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2},cvOut=x=>1-Math.pow(1-cvE(x),3);
+function cvPhoto(i){const P=cvP();if(!P.length)return null;if(i==='mid')return P[Math.floor(P.length/2)];return i<0?P[P.length+i]:P[Math.min(i,P.length-1)]}
+/* durée réelle de chaque scène (le timelapse dépend du nombre de photos, le plan IA disparaît s'il n'y en a pas) */
+function cvScenes(){const M=cvTpl(),n=Math.max(1,cvP().length);let t=0;return M.sc.filter(s=>s.k!=='ai'||CV.ai||cvIsDemo()).map(s=>{if(s.k==='ai'&&!CV.ai)s=M.sc.some(x=>x.k==='fzin')?{...s,k:'fzh',aiph:1}:{...s,k:'ph',i:-1,frame:'full',kb:2,aiph:1};let d=s.d;if(s.k==='tl')d=Math.max(2,n*s.per)+0.6;if(s.k==='steps')d=n*s.per;if(s.k==='ai')d=Math.min(s.d,CV.ai.dur||s.d);if(s.k==='fzx'&&n>=3)d=(n-2)*2.4+1.2;const o={...s,d,t0:t};t+=d;return o})}
+const cvTotal=()=>cvScenes().reduce((a,s)=>a+s.d,0);
+const cvLine=k=>CV[k]||(CV_PL[CV.tpl]||['Examen et radio','Le soin, sans douleur','Le contrôle'])[{l1:0,l2:1,l3:2}[k]]||'';
+const cvTxt=s=>s==='title'?(CV.title||cvTpl().title):s==='sub'?CV.sub:s;
+/* ---------- dessin ---------- */
+function cvBg(ctx,th,t){const g=ctx.createLinearGradient(0,0,CVW,CVH);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);ctx.fillStyle=g;ctx.fillRect(0,0,CVW,CVH);
+ if(cvTpl().par){ctx.save();for(let i=0;i<46;i++){const sx=(i*197.3)%CVW,sp=40+(i*37)%90,y=(CVH+60-((t*sp+i*331)%(CVH+120))),x=sx+Math.sin(t*0.8+i)*24,a=0.25+0.5*Math.abs(Math.sin(t*1.3+i*1.7));ctx.globalAlpha=a;ctx.fillStyle=i%3?th[3]:'#FF8A3D';ctx.beginPath();ctx.arc(x,y,1.5+(i%4),0,7);ctx.fill()}ctx.restore()}}
+function cvText(ctx,s,x,y,sz,col,o){if(!s)return;o=o||{};ctx.save();ctx.font=(o.it?'italic ':'')+(o.w||800)+' '+sz+'px '+(o.serif?'DGSerif,Georgia,serif':'Outfit,Arial,sans-serif');ctx.textAlign=o.al||'center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.globalAlpha=o.a==null?1:o.a;
+ let z=sz;while(ctx.measureText(s).width>(o.mw||CVW-120)&&z>20){z-=2;ctx.font=(o.it?'italic ':'')+(o.w||800)+' '+z+'px '+(o.serif?'DGSerif,Georgia,serif':'Outfit,Arial,sans-serif')}
+ if(o.sh){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18}ctx.fillText(s,x,y);ctx.restore()}
+/* place la photo en « cover » dans un rectangle, centrée sur les dents ; rend la fonction de projection */
+function cvPut(ctx,P,x,y,w,h,zoom,clip){if(!P)return null;const im=P.img,f=P.f,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;let s=Math.max(w/iw,h/ih)*(zoom||1);
+ let ox=x+w/2-f.x*s,oy=y+h/2-f.y*s;ox=Math.min(x,Math.max(x+w-iw*s,ox));oy=Math.min(y,Math.max(y+h-ih*s,oy));
+ ctx.save();if(clip)clip();else{ctx.beginPath();ctx.rect(x,y,w,h)}ctx.clip();ctx.drawImage(im,ox,oy,iw*s,ih*s);ctx.restore();return {m:(px,py)=>[ox+px*s,oy+py*s],s,f,x,y,w,h}}
+/* cadres : écran plein, carte, cercle, téléphone, moniteur, tablette */
+function cvFrame(ctx,kind,P,zoom,th){
+ if(kind==='full')return cvPut(ctx,P,0,0,CVW,CVH,zoom);
+ if(kind==='card'){const x=70,y=420,w=940,h=1080;ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=40;ctx.fillStyle='#fff';rlRR(ctx,x-10,y-10,w+20,h+20,44);ctx.fill();ctx.restore();return cvPut(ctx,P,x,y,w,h,zoom,()=>rlRR(ctx,x,y,w,h,36))}
+ if(kind==='circle'){const r=420,cx=540,cy=930;ctx.save();ctx.strokeStyle=th[3];ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,r+22,0,7);ctx.stroke();ctx.restore();return cvPut(ctx,P,cx-r,cy-r,2*r,2*r,zoom,()=>{ctx.beginPath();ctx.arc(cx,cy,r,0,7)})}
+ if(kind==='phone'){const w=640,h=1300,x=(CVW-w)/2,y=330;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=50;ctx.fillStyle='#111';rlRR(ctx,x,y,w,h,90);ctx.fill();ctx.restore();ctx.strokeStyle='#3A3A3A';ctx.lineWidth=4;rlRR(ctx,x+2,y+2,w-4,h-4,88);ctx.stroke();
+  const r=cvPut(ctx,P,x+20,y+20,w-40,h-40,zoom,()=>rlRR(ctx,x+20,y+20,w-40,h-40,72));ctx.fillStyle='#111';rlRR(ctx,CVW/2-90,y+34,180,40,20);ctx.fill();return r}
+ if(kind==='monitor'){const w=980,h=620,x=(CVW-w)/2,y=640;ctx.fillStyle='#1B1B1F';rlRR(ctx,x-18,y-18,w+36,h+36,26);ctx.fill();ctx.fillStyle='#B9BEC4';ctx.fillRect(CVW/2-30,y+h+18,60,150);rlRR(ctx,CVW/2-170,y+h+160,340,26,13);ctx.fill();return cvPut(ctx,P,x,y,w,h,zoom)}
+ if(kind==='tablet'){const w=900,h=1220,x=(CVW-w)/2,y=360;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=44;ctx.fillStyle='#16161A';rlRR(ctx,x,y,w,h,60);ctx.fill();ctx.restore();return cvPut(ctx,P,x+34,y+34,w-68,h-68,zoom,()=>rlRR(ctx,x+34,y+34,w-68,h-68,30))}
+ return cvPut(ctx,P,0,0,CVW,CVH,zoom);
+}
+function cvZ(P){if(!P||!P.f||!P.f.ok||!P.f.bw)return 2.6;const im=P.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.max(CVW/iw,CVH/ih);return Math.min(3.6,Math.max(2.4,CVW*0.85/(P.f.bw*s)))}
+const cvRect=kind=>({full:[0,0,CVW,CVH],card:[70,420,940,1080],circle:[120,510,840,840],phone:[240,350,600,1260],monitor:[50,640,980,620],tablet:[124,394,832,1152]}[kind]||[0,0,CVW,CVH]);
+/* annotations sur les dents (position et largeur détectées automatiquement) */
+function cvOverlay(ctx,ov,R,p,th){if(!R||!R.f)return;const f=R.f,c0=R.m(f.x,f.y),bw=Math.min((f.bw||(R.s?400/R.s:400))*R.s,R.w*0.78),c=[Math.min(R.x+R.w-bw/2-20,Math.max(R.x+bw/2+20,c0[0])),Math.min(R.y+R.h*0.8,Math.max(R.y+R.h*0.2,c0[1]))],col='#FFFFFF';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;
+ if(ov==='arrows'){[-1,1].forEach((dir,i)=>{const k=cvOut((p-0.1-i*0.15)*2.2);if(k<=0)return;const tx=c[0]+dir*bw*0.36,ty=c[1]+(i?40:-40),sx=Math.min(R.x+R.w-40,Math.max(R.x+40,tx+dir*230)),sy=ty+(i?260:-260);ctx.strokeStyle=col;ctx.lineWidth=10;ctx.beginPath();const ex=sx+(tx-sx)*k,ey=sy+(ty-sy)*k;ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx+(tx-sx)*0.2*k,ey,ex,ey);ctx.stroke();
+   if(k>0.95){const a=Math.atan2(ty-sy,tx-sx);ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-36*Math.cos(a-0.5),ty-36*Math.sin(a-0.5));ctx.moveTo(tx,ty);ctx.lineTo(tx-36*Math.cos(a+0.5),ty-36*Math.sin(a+0.5));ctx.stroke()}})}
+ if(ov==='outline'){const n=6,w=bw/n,h=w*1.35,k=cvE(p*1.4);ctx.strokeStyle=col;ctx.lineWidth=5;for(let i=0;i<n;i++){const kk=cvE(k*n-i);if(kk<=0)continue;const x=c[0]-bw/2+i*w+w*0.08,y=c[1]-h*0.55,ww=w*0.84;ctx.save();ctx.setLineDash([ww*3.6]);ctx.lineDashOffset=ww*3.6*(1-kk);ctx.beginPath();ctx.moveTo(x,y+h*0.12);ctx.quadraticCurveTo(x,y,x+ww*0.5,y);ctx.quadraticCurveTo(x+ww,y,x+ww,y+h*0.12);ctx.lineTo(x+ww*0.94,y+h*0.86);ctx.quadraticCurveTo(x+ww*0.5,y+h*1.04,x+ww*0.06,y+h*0.86);ctx.closePath();ctx.stroke();ctx.restore();if(kk>=1){ctx.save();ctx.globalAlpha=0.16*cvE((p-0.75)*4);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}}}
+ if(ov==='brackets'){const n=6,w=bw/n,k=cvE(p*2);ctx.fillStyle='#C9CDD2';ctx.strokeStyle='#E8EBEE';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(c[0]-bw/2,c[1]);ctx.lineTo(c[0]-bw/2+bw*k,c[1]);ctx.stroke();for(let i=0;i<n;i++){if(i/n>k)break;const x=c[0]-bw/2+i*w+w*0.3;rlRR(ctx,x,c[1]-w*0.18,w*0.4,w*0.36,6);ctx.fill()}}
+ if(ov==='zoom'){const r=230,cx=540,cy=1460,k=cvOut(p*2);ctx.globalAlpha=k;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();const z=2.2;ctx.translate(cx,cy);ctx.scale(z,z);ctx.translate(-c[0],-c[1]);ctx.drawImage(ctx.canvas,0,0);ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(c[0],c[1]+60);ctx.lineTo(cx,cy-r);ctx.stroke()}
+ ctx.restore()}
+function cvLabel(ctx,s,x,y,th,dark){if(!s)return;ctx.save();ctx.font='800 34px Outfit,Arial,sans-serif';const w=ctx.measureText(s).width+56;ctx.fillStyle=dark?th[3]:'rgba(255,255,255,.94)';rlRR(ctx,x-w/2,y-34,w,68,34);ctx.fill();ctx.fillStyle=dark?'#111':'#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y+1);ctx.restore()}
+function cvHeader(ctx,th,s){cvText(ctx,s,CVW/2,200,74,th[2],{w:800,mw:CVW-140})}
+function cvScene(ctx,sc,u,t){
+ const M=cvTpl(),th=CV_TH[M.th]||CV_TH.nuit,p=u/sc.d,P=cvP();cvBg(ctx,th,t);if(!P.length&&sc.k!=='title'&&sc.k!=='end'&&sc.k!=='txt'){cvText(ctx,'Chargement…',CVW/2,CVH/2,48,th[2],{w:600,a:.6});return}
+ if(sc.k==='title'){const k=cvOut(p*2.2);ctx.save();ctx.globalAlpha=k;ctx.translate(0,(1-k)*60);cvText(ctx,cvTxt('title'),CVW/2,CVH/2-40,96,th[2],{serif:1,w:700,mw:CVW-120});ctx.fillStyle=th[3];ctx.fillRect(CVW/2-70,CVH/2+40,140,6);cvText(ctx,CV.sub,CVW/2,CVH/2+110,38,th[2],{w:500,a:.85});ctx.restore();cvLogo(ctx,CVW/2,CVH-260,110)}
+ else if(sc.k==='ph'){const z=sc.kb===2?1+0.6*cvEase(p):sc.kb?1.02+0.1*p:1.02;const R=cvFrame(ctx,sc.frame,cvPhoto(sc.i),z,th);if(sc.ov)cvOverlay(ctx,sc.ov,R,p,th);
+  if(sc.cap){const r=cvRect(sc.frame);if(sc.frame==='full')cvText(ctx,cvTxt(sc.cap),CVW/2,220,76,'#fff',{sh:1,mw:CVW-120});else{cvHeader(ctx,th,cvTxt(sc.cap)===sc.cap&&!['Avant','Après','Pendant'].includes(sc.cap)?cvTxt(sc.cap):cvTxt('title'));if(['Avant','Après','Pendant'].includes(sc.cap))cvLabel(ctx,sc.cap.toUpperCase(),CVW/2,r[1]+r[3]-60,th,sc.cap==='Après')}}}
+ else if(sc.k==='tl'||sc.k==='steps'){const n=P.length,per=sc.per,i=Math.min(n-1,Math.floor(u/per)),fr=(u%per)/per,R0=cvFrame(ctx,sc.frame,P[i],1.03,th);
+  if(sc.k==='tl'&&i<n-1&&fr>0.62){ctx.save();ctx.globalAlpha=cvE((fr-0.62)/0.38);cvFrame(ctx,sc.frame,P[i+1],1.03,th);ctx.restore()}
+  const lab=sc.k==='steps'?'Étape '+(i+1):sc.lab?sc.lab+' '+(i+1):'';const r=cvRect(sc.frame);cvHeader(ctx,th,cvTxt('title'));
+  if(lab)cvLabel(ctx,lab,CVW/2,Math.min(CVH-140,r[1]+r[3]+(sc.frame==='full'?-120:70)),th,1);
+  const bx=140,bw=CVW-280,by=CVH-110;ctx.fillStyle='rgba(255,255,255,.25)';rlRR(ctx,bx,by,bw,10,5);ctx.fill();ctx.fillStyle=th[3];rlRR(ctx,bx,by,bw*cvE(u/sc.d),10,5);ctx.fill()}
+ else if(sc.k==='slider'){const r=cvRect(sc.frame),A=cvPhoto(0),B=cvPhoto(-1);cvFrame(ctx,sc.frame,A,1.02,th);const k=0.5+0.42*Math.sin(Math.min(1,p*1.15)*Math.PI*2-Math.PI/2)*(p<0.86?1:0)+(p>=0.86?0.5*cvE((p-0.86)/0.14):0),sx=r[0]+r[2]*(1-cvE(k));
+  ctx.save();ctx.beginPath();ctx.rect(sx,r[1],r[0]+r[2]-sx,r[3]);ctx.clip();cvFrame(ctx,sc.frame,B,1.02,th);ctx.restore();ctx.fillStyle='#fff';ctx.fillRect(sx-3,r[1],6,r[3]);ctx.beginPath();ctx.arc(sx,r[1]+r[3]/2,34,0,7);ctx.fill();
+  cvLabel(ctx,'AVANT',r[0]+130,r[1]+(sc.frame==='full'?260:70),th);cvLabel(ctx,'APRÈS',r[0]+r[2]-130,r[1]+(sc.frame==='full'?260:70),th,1);if(sc.frame!=='full')cvHeader(ctx,th,cvTxt('title'))}
+ else if(sc.k==='split'){const A=cvPhoto(0),B=cvPhoto(-1),h=(CVH-300)/2,k=cvOut(p*2);ctx.save();ctx.globalAlpha=k;cvPut(ctx,A,60,170,CVW-120,h-20,1.02,()=>rlRR(ctx,60,170,CVW-120,h-20,30));cvPut(ctx,B,60,190+h,CVW-120,h-20,1.02,()=>rlRR(ctx,60,190+h,CVW-120,h-20,30));ctx.restore();cvLabel(ctx,'AVANT',CVW/2,170+h-70,th);cvLabel(ctx,'APRÈS',CVW/2,190+2*h-90,th,1)}
+ else if(sc.k==='grid'){const n=P.length,c=n<=4?2:3,rows=Math.ceil(n/c),g=16,w=(CVW-120-(c-1)*g)/c,h=Math.min(w*1.1,(CVH-520-(rows-1)*g)/rows);cvHeader(ctx,th,cvTxt('title'));P.forEach((ph,i)=>{const k=cvOut(p*3-i*0.15);if(k<=0)return;const x=60+(i%c)*(w+g),y=330+Math.floor(i/c)*(h+g);ctx.save();ctx.globalAlpha=k;cvPut(ctx,ph,x,y,w,h,1.02,()=>rlRR(ctx,x,y,w,h,20));ctx.restore()})}
+ else if(sc.k==='txt'){const L=Array.isArray(sc.lines)?sc.lines:[cvLine(sc.lines)].filter(Boolean),k=cvOut(p*2.4);ctx.save();ctx.globalAlpha=k;ctx.translate(0,(1-k)*50);if(sc.num){ctx.fillStyle=th[3];ctx.beginPath();ctx.arc(CVW/2,CVH/2-230,80,0,7);ctx.fill();cvText(ctx,String(sc.num),CVW/2,CVH/2-226,96,th[0],{w:800})}
+  L.forEach((l,i)=>cvText(ctx,l,CVW/2,CVH/2-20+i*92-(L.length-1)*46,76,th[2],{w:800,mw:CVW-140}));ctx.restore()}
+ else if(sc.k==='quiz'){const A=cvPhoto(0),B=cvPhoto(-1),h=(CVH-420)/2;cvHeader(ctx,th,cvTxt('title'));[[A,'A'],[B,'B']].forEach(([ph,l],i)=>{const y=300+i*(h+40);cvPut(ctx,ph,60,y,CVW-120,h,1.02,()=>rlRR(ctx,60,y,CVW-120,h,30));cvLabel(ctx,l,CVW/2,y+h-60,th,1)});const left=Math.ceil(3-u*0.8);if(left>0)cvText(ctx,String(left),CVW-120,200,90,th[3],{w:800})}
+ else if(sc.k==='fzin'||sc.k==='fzx'||sc.k==='fzh'||sc.k==='fzout'){const A=cvPhoto(0),B=cvPhoto(-1),e=cvEase(p);
+  if(sc.k==='fzin'){cvPut(ctx,A,0,0,CVW,CVH,1+(cvZ(A)-1)*e);const k=1-cvE(p*2.5);if(k>0){cvText(ctx,cvTxt('title'),CVW/2,CVH-300,84,'#fff',{sh:1,serif:1,w:700,a:k});cvLabel(ctx,'AVANT',CVW/2,CVH-190,th)}}
+  else if(sc.k==='fzh'){const P=cvP(),C=P.length>=3?P[P.length-2]:B;cvPut(ctx,C,0,0,CVW,CVH,(C===B?cvZ(B):1.04)*(1+0.08*p))}
+  else if(sc.k==='fzout'){cvPut(ctx,B,0,0,CVW,CVH,cvZ(B)-(cvZ(B)-1)*e);const k=cvE((p-0.55)*3);if(k>0){cvText(ctx,cvTxt('title'),CVW/2,CVH-300,84,'#fff',{sh:1,serif:1,w:700,a:k});cvLabel(ctx,'APRÈS',CVW/2,CVH-190,th,1)}}
+  else if(cvP().length>=3){const P=cvP(),seq=P.map((ph,i)=>({ph,z:i===0||i===P.length-1?cvZ(ph):1.04,lab:i===0||i===P.length-1?'':i===1?'AVANT':i===P.length-2?'APRÈS':'ÉTAPE '+i})),m=seq.length-1,seg=sc.d/m,j=Math.min(m-1,Math.floor(u/seg)),q=(u-j*seg)/seg,a=seq[j],b=seq[j+1],x=CVW*cvEase(cvE((q-0.45)/0.5));
+   cvPut(ctx,a.ph,0,0,CVW,CVH,a.z*(1+0.04*q));if(x>0){ctx.save();ctx.beginPath();ctx.rect(0,0,x,CVH);ctx.clip();cvPut(ctx,b.ph,0,0,CVW,CVH,b.z);ctx.restore()}
+   if(x>2&&x<CVW-2){const g=ctx.createLinearGradient(x-90,0,x+90,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-90,0,180,CVH)}
+   const lab=x>CVW*0.5?b.lab:a.lab;if(lab)cvLabel(ctx,lab,CVW/2,CVH-200,th,lab==='APRÈS')}
+  else{cvPut(ctx,A,0,0,CVW,CVH,cvZ(A));const x=CVW*cvEase(Math.min(1,p*1.3));ctx.save();ctx.beginPath();ctx.rect(0,0,x,CVH);ctx.clip();cvPut(ctx,B,0,0,CVW,CVH,cvZ(B));ctx.restore();
+   if(x>2&&x<CVW-2){const g=ctx.createLinearGradient(x-90,0,x+90,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-90,0,180,CVH);
+    ctx.fillStyle='#fff';for(let i=0;i<14;i++){const yy=(i*151+t*420)%CVH,r=3+(i%3)*2;ctx.globalAlpha=.5+.5*Math.sin(t*9+i);ctx.beginPath();ctx.arc(x+Math.sin(i*2.3)*40,yy,r,0,7);ctx.fill()}ctx.globalAlpha=1}
+   cvLabel(ctx,'AVANT',CVW-150,CVH-200,th);if(x>260)cvLabel(ctx,'APRÈS',150,CVH-200,th,1)}}
+ else if(sc.k==='ai'){const v=CV.ai&&CV.ai.v;if(v&&v.readyState>=2){const iw=v.videoWidth,ih=v.videoHeight,s=Math.max(CVW/iw,CVH/ih);ctx.drawImage(v,(CVW-iw*s)/2,(CVH-ih*s)/2,iw*s,ih*s)}if(sc.cap)cvText(ctx,cvTxt(sc.cap),CVW/2,260,80,'#fff',{sh:1,serif:1,w:700})}
+ else if(sc.k==='end'){const k=cvOut(p*2.5);ctx.save();ctx.globalAlpha=k;cvLogo(ctx,CVW/2,CVH/2-300,200);cvText(ctx,S.config.cabinet||'Cabinet dentaire',CVW/2,CVH/2-110,64,th[2],{w:800});cvText(ctx,S.config.praticien||'',CVW/2,CVH/2-30,40,th[2],{w:500,a:.8});
+  if(S.config.tel){ctx.fillStyle=th[3];rlRR(ctx,CVW/2-260,CVH/2+60,520,96,48);ctx.fill();cvText(ctx,'📞 '+S.config.tel,CVW/2,CVH/2+108,44,th[0],{w:800})}cvText(ctx,[S.config.adresse,S.config.ville].filter(Boolean).join(', '),CVW/2,CVH/2+230,32,th[2],{w:500,a:.75});ctx.restore()}
+ if(sc.aiph){ctx.save();ctx.font='800 34px Outfit,Arial,sans-serif';ctx.fillStyle='rgba(0,0,0,.55)';rlRR(ctx,40,CVH-190,ctx.measureText('✨ Ici : votre plan IA (5 s)').width+60,74,37);ctx.fill();ctx.fillStyle='#FFD98A';ctx.textBaseline='middle';ctx.fillText('✨ Ici : votre plan IA (5 s)',70,CVH-152);ctx.restore()}
+ if(cvIsDemo()&&!CV.rec){ctx.save();ctx.font='800 30px Outfit,Arial,sans-serif';ctx.fillStyle='rgba(0,0,0,.55)';const bwx=ctx.measureText('EXEMPLE · photos IA').width+48;rlRR(ctx,40,40,bwx,62,31);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText('EXEMPLE · photos IA',64,72);ctx.restore()}
+ if(sc.k!=='end'&&sc.k!=='title'&&S.config.logo&&CV.logoOn)cvLogo(ctx,CVW-120,110,80);
+ const fi=sc.k.indexOf('fz')===0||(sc.aiph&&sc.k==='fzh')?1:cvE(u/0.22);if(fi<1){ctx.save();ctx.globalAlpha=1-fi;ctx.fillStyle=th[0];ctx.fillRect(0,0,CVW,CVH);ctx.restore()}}
+function cvLogo(ctx,cx,cy,h){const L=CV.logoImg;if(!L||!L.naturalWidth)return;const w=h*(L.naturalWidth/L.naturalHeight);ctx.save();ctx.fillStyle='rgba(255,255,255,.95)';rlRR(ctx,cx-w/2-16,cy-h/2-12,w+32,h+24,18);ctx.fill();ctx.drawImage(L,cx-w/2,cy-h/2,w,h);ctx.restore()}
+function cvDraw(ctx,t){const L=cvScenes();let sc=L.find(s=>t>=s.t0&&t<s.t0+s.d)||L[L.length-1];
+ const v=CV.ai&&CV.ai.v;if(v){if(sc.k==='ai'){if(v.paused&&!CV.aiPlayed){try{v.currentTime=Math.max(0,t-sc.t0);v.play().catch(()=>{})}catch(e){}CV.aiPlayed=1}}else{if(!v.paused)v.pause();CV.aiPlayed=0}}
+ const z=CV.sc||1;ctx.setTransform(z,0,0,z,0,0);ctx.globalAlpha=1;cvScene(ctx,sc,Math.min(sc.d,t-sc.t0),t)}
+/* ---------- éditeur ---------- */
+function cvOpen(id){if(!CV)CV={tpl:'tl-ortho',ph:[],title:'',sub:S.config.cabinet||'',l1:'',l2:'',l3:'',ai:null,logoOn:true,credits:null,mood:'elegant'};
+ if(S.config.logo&&!CV.logoImg){const im=new Image();im.onload=()=>cvPreview(0.01);im.src=S.config.logo;CV.logoImg=im}if(id)CV.tpl=id;cvDrawUI();cvCredits();setTimeout(()=>{if(CV&&$('#cv_cv')&&!CV.busy)cvRun(false)},350)}
+function cvDrawUI(){const M=cvTpl(),cats=[...new Set(CVM.map(m=>m.cat))],L=cvScenes(),need=Math.max(0,M.min-CV.ph.length),demo=cvIsDemo();
+ sheet('Vidéos de cas · '+CVM.length+' modèles',
+  '<div class="cvw"><div class="cvl"><canvas id="cv_cv" width="'+CVW+'" height="'+CVH+'"></canvas><div class="row cvbtn"><button class="btn" data-a="cv-play">▶ Aperçu</button><button class="btn pri" data-a="cv-rec">'+ic('dl')+'Créer la vidéo</button></div><small id="cv_st" style="color:var(--muted)">'+(demo?'Aperçu avec un cas d’exemple. Ajoutez vos photos (dans l’ordre du traitement) pour créer votre vidéo.':need?'Ajoutez encore '+need+' photo'+(need>1?'s':'')+' pour ce modèle.':'Durée : '+Math.round(cvTotal())+' s')+'</small></div>'+
+  '<div class="cvr">'+cats.map(c=>'<p class="lbl">'+c+(c==='Plans IA'?' <small style="font-weight:400">· packs</small>':'')+'</p><div class="chips cvm">'+CVM.filter(m=>m.cat===c).map(m=>'<button data-a="cv-tpl" data-k="'+m.id+'" class="'+(m.id===M.id?'on':'')+'">'+esc(m.nom)+'</button>').join('')+'</div>').join('')+
+  '<p class="lbl">Photos ('+CV.ph.length+') <small style="font-weight:400">· '+(M.cat==='Visage'?'1ʳᵉ : visage avant · puis les gros plans de la bouche dans l’ordre (avant, préparation, résultat…) · dernière : visage après':'dans l’ordre du traitement')+'</small></p><div class="cvph">'+CV.ph.map((p,i)=>'<span><img src="'+p.th+'" alt=""><button data-a="cv-del" data-i="'+i+'" aria-label="Retirer">×</button>'+(i?'<button data-a="cv-up" data-i="'+i+'" class="up" aria-label="Avancer">‹</button>':'')+'</span>').join('')+'<label class="cvadd">+<input type="file" id="cv_files" accept="image/*" multiple hidden></label></div>'+
+  '<div class="form two"><label class="f full">Titre<input type="text" id="cv_title" value="'+esc(CV.title)+'" placeholder="'+esc(M.title)+'"></label><label class="f full">Sous-titre<input type="text" id="cv_sub" value="'+esc(CV.sub)+'"></label>'+
+  (M.sc.some(s=>s.lines==='l1')?['l1','l2','l3'].map((k,i)=>'<label class="f full">Point '+(i+1)+'<input type="text" id="cv_'+k+'" value="'+esc(CV[k])+'" placeholder="'+esc(['Examen et radio','Le soin, sans douleur','Le contrôle'][i])+'"></label>').join(''):'')+
+  '<label class="f">Musique<select id="cv_mood">'+Object.entries(RL_MOODS).map(([k,n])=>'<option value="'+k+'"'+(CV.mood===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cv_logo"'+(CV.logoOn?' checked':'')+' style="width:auto"> Logo du cabinet</label></div>'+
+  cvAiHTML()+'</div></div>','<button class="btn" data-a="close">Fermer</button>');
+ $('.sheet').classList.add('wide','xwide');cvPreview(Math.min(cvTotal()-0.01,L.find(s=>s.k==='slider'||s.k==='ph'||s.k==='tl')?.t0+1.2||1))}
+function cvAiHTML(){const ai=CV.ai,M=cvTpl(),c=CV.credits;
+ return '<div class="cvai"><p class="lbl">Plan IA cinématique '+(M.ai?'':'<small style="font-weight:400">· facultatif sur ce modèle</small>')+'</p>'+
+  (ai?'<div class="note">Plan IA prêt ✅ ('+Math.round(ai.dur||5)+' s). Il est inséré dans la vidéo.</div><div class="row"><button class="btn sm" data-a="cv-ai-dl">'+ic('dl')+'Télécharger le plan</button><button class="btn sm" data-a="cv-ai-del">Retirer</button></div>':
+  CV.job?'<div class="note">Génération en cours… (1 à 4 minutes). Vous pouvez rester sur cette page.</div>':
+  '<small style="color:var(--muted)">L’IA anime votre photo (caméra, lumière, instrument) ; elle ne modifie jamais les dents. '+(c==null?'':'<b>'+c+' vidéo'+(c>1?'s':'')+' IA restante'+(c>1?'s':'')+'</b>.')+'</small>'+
+  '<div class="form two"><label class="f">Style<select id="cv_preset">'+CV_PRESETS.map(([k,n])=>'<option value="'+k+'"'+(CV.preset===k?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label><label class="f">Photo à animer<select id="cv_src">'+CV.ph.map((p,i)=>'<option value="'+i+'"'+(String(CV.src)===String(i)?' selected':'')+'>Photo '+(i+1)+(i===CV.ph.length-1?' (après)':i===0?' (avant)':'')+'</option>').join('')+'</select></label></div>'+
+  '<div class="row"><button class="btn pri" data-a="cv-ai-go"'+(CV.ph.length?'':' disabled')+'>✨ Générer le plan IA (1 vidéo)</button><button class="btn" data-a="cv-packs">Acheter un pack</button></div>')+'</div>'}
+async function cvCredits(){try{const r=await fetch('/api/vid/credits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice()})});const j=await r.json();if(typeof j.credits==='number'){CV.credits=j.credits;const el=$('.cvai');if(el)el.outerHTML=cvAiHTML()}}catch(e){}}
+function cvPreview(t){const c=$('#cv_cv');if(!c||!CV)return;CV.lastT=t;try{cvDraw(c.getContext('2d'),t||0)}catch(e){console.warn(e)}}
+async function cvAddFiles(files){for(const f of files){try{const im=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const P=phPrep(im),c=document.createElement('canvas'),k=160/Math.max(P.width,P.height);c.width=Math.round(P.width*k);c.height=Math.round(P.height*k);c.getContext('2d').drawImage(P,0,0,c.width,c.height);
+  if(!P.naturalWidth){P.naturalWidth=P.width;P.naturalHeight=P.height}CV.ph.push({img:P,f:cvFocus(P),th:c.toDataURL('image/jpeg',0.7)})}catch(e){toast('Une image n’a pas pu être lue')}}if(CV.src==null)CV.src=CV.ph.length-1;cvDrawUI()}
+/* lecture (aperçu) et export MP4/WebM avec musique, comme les autres modèles du Studio */
+async function cvRun(record){const M=cvTpl();if(record&&cvIsDemo()){toast('Ajoutez vos photos : le cas d’exemple ne s’exporte pas');return}if(record&&CV.ph.length<M.min){toast('Ajoutez au moins '+M.min+' photo'+(M.min>1?'s':''));return}if(record&&M.ai&&!CV.ai){toast('Ce modèle a besoin d’un plan IA : générez-le d’abord (pack vidéos IA).');return}
+ if(CV.busy)return;const cv=$('#cv_cv');if(!cv)return;const ctx=cv.getContext('2d'),T=cvTotal(),L=cvScenes(),st=$('#cv_st');CV.busy=true;CV.rec=!!record;
+ let abuf=null;if(CV.mood!=='aucune'){try{abuf=await rlMusic(CV.mood,T+0.3,{drop:(L[1]||L[0]).t0,hits:L.map(s=>s.t0).slice(1)})}catch(e){}}
+ let rec=null,chunks=[],mime='';if(record){const r=rlRecorder(cv,abuf);if(!r){toast('Ce navigateur ne sait pas enregistrer la vidéo : voici l’aperçu.');record=false}else{rec=r.rec;mime=r.mime;rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.start(500)}}
+ else if(abuf){try{RL.actx=RL.actx||new (window.AudioContext||window.webkitAudioContext)();const s=RL.actx.createBufferSource();s.buffer=abuf;s.connect(RL.actx.destination);s.start(0);CV.src0=s}catch(e){}}
+ const t0=performance.now();CV.aiPlayed=0;
+ await new Promise(res=>{const step=()=>{if(!document.body.contains(cv)||!CV.busy){res();return}const t=(performance.now()-t0)/1000;if(t>=T){cvDraw(ctx,T-0.001);res();return}try{cvDraw(ctx,t)}catch(e){console.warn(e)}if(st)st.textContent=(record?'Enregistrement… ':'Aperçu… ')+Math.floor(t)+' / '+Math.round(T)+' s';requestAnimationFrame(step)};step()});
+ CV.busy=false;CV.rec=false;if(CV.ai&&CV.ai.v)CV.ai.v.pause();if(CV.src0){try{CV.src0.stop()}catch(e){}CV.src0=null}
+ if(rec){await new Promise(r=>{rec.onstop=r;try{rec.stop()}catch(e){r()}});const blob=new Blob(chunks,{type:mime.split(';')[0]}),ext=mime.indexOf('mp4')>=0?'mp4':'webm';if(st)st.textContent='Vidéo prête ✅';saveFile('video-'+M.id+'-'+today()+'.'+ext,()=>blob)}
+ else if(st)st.textContent='Durée : '+Math.round(T)+' s'}
+/* ---------- plans IA ---------- */
+function cvSrcImage(){const P=CV.ph[Number(CV.src)]||CV.ph[CV.ph.length-1],fz=cvTpl().sc.some(x=>x.k==='fzin')&&CV.ph.length>=3&&(+CV.src===0||+CV.src===CV.ph.length-1);const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,720,1280);
+ const im=P.img,f=P.f,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.max(720/iw,1280/ih)*(cvTpl().sc.some(x=>x.k==='fzin')&&(CV.ph.length<3||fz)?cvZ(P):1);let ox=360-f.x*s,oy=640-f.y*s;ox=Math.min(0,Math.max(720-iw*s,ox));oy=Math.min(0,Math.max(1280-ih*s,oy));x.drawImage(im,ox,oy,iw*s,ih*s);return c.toDataURL('image/jpeg',0.88)}
+async function cvAiGo(){if(!CV.ph.length)return;if(licLocked()){payOpen(true);return}CV.preset=($('#cv_preset')||{}).value||'dolly';CV.src=($('#cv_src')||{}).value;
+ const b=$('[data-a="cv-ai-go"]');if(b){b.disabled=true;b.textContent='Envoi…'}
+ try{const r=await fetch('/api/vid/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),preset:CV.preset,image:cvSrcImage()})}),j=await r.json().catch(()=>({}));
+  if(j.code==='no_credits'){CV.credits=0;cvPacks();return}if(!r.ok||!j.id){toast(j.error||'Génération impossible pour le moment');cvDrawUI();return}
+  CV.job=j.id;CV.credits=j.credits;try{lsSet('dg_cv_job',j.id)}catch(e){}cvDrawUI();cvPoll()}catch(e){toast('Pas de connexion internet');cvDrawUI()}}
+async function cvPoll(){if(!CV||!CV.job)return;const id=CV.job;
+ try{const r=await fetch('/api/vid/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),id})}),j=await r.json().catch(()=>({}));
+  if(j.status==='done'){await cvAiLoad(id);return}if(j.status==='fail'||r.status===404){CV.job=null;try{localStorage.removeItem('dg_cv_job')}catch(e){}toast(j.error||'La génération a échoué');cvCredits();if($('.cvai'))cvDrawUI();return}}catch(e){}
+ setTimeout(cvPoll,6000)}
+async function cvAiLoad(id){const r=await fetch('/api/vid/file?id='+encodeURIComponent(id)+'&d='+encodeURIComponent(licDevice()));if(!r.ok){toast('Le plan IA n’a pas pu être téléchargé');return}const blob=await r.blob(),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(blob);
+ await new Promise(res=>{v.onloadeddata=res;v.onerror=res;setTimeout(res,8000)});CV.ai={v,blob,dur:v.duration||5,id};CV.job=null;try{localStorage.removeItem('dg_cv_job')}catch(e){}toast('Plan IA prêt ✨');if($('#cv_cv'))cvDrawUI()}
+let CVPACK='vid15';
+function cvPacks(){const P=CV_PACKS.find(x=>x.k===CVPACK)||CV_PACKS[1],dev=licDevice(),msg='Bonjour, je souhaite acheter le pack '+P.n+' vidéos IA ('+fmtDA(P.prix)+').\nCode appareil : '+dev+'\nCabinet : '+(S.config.cabinet||'')+' — '+(S.config.praticien||'')+'\nCi-joint le reçu du virement BaridiMob.';
+ sheet('Packs vidéos IA','<p style="margin:0 0 12px">Chaque vidéo IA = un plan cinématique de 5 s à partir de votre photo (travelling, lumière, instrument…), inséré dans vos vidéos de cas. Les packs <b>n’expirent pas</b>. Le montage, lui, reste illimité.</p>'+
+  '<div class="pay-plans">'+CV_PACKS.map(x=>'<button data-a="cv-pack-sel" data-k="'+x.k+'" class="'+(x.k===P.k?'on':'')+'">'+(x.n>=40?'<i>Meilleur prix</i>':'')+'<b>'+x.n+' vidéos IA</b><span>'+fmtDA(x.prix)+'</span><small>'+Math.round(x.prix/x.n)+' DA la vidéo</small></button>').join('')+'</div><div style="height:12px"></div>'+
+  '<div class="pay-bm"><p class="lbl">Paiement par virement BaridiMob</p><ol><li>Envoyez <b>'+fmtDA(P.prix)+'</b> au RIP :<div class="pay-rip"><code>'+esc(PAY.rip)+'</code><button class="btn sm" data-a="pay-copy" data-v="'+esc(PAY.rip)+'">Copier</button></div></li><li>Envoyez le reçu sur WhatsApp :'+(PAY.whatsapp?'<a class="btn sm pri" href="https://wa.me/'+esc(PAY.whatsapp)+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>':'')+'</li><li>Les vidéos sont ajoutées à cet appareil sous 24 h.</li></ol></div>'+
+  '<div class="pay-dev">Code de cet appareil : <b>'+dev+'</b></div>','<button class="btn" data-a="cv-back">Retour</button>')}
+try{const j=localStorage.getItem('dg_cv_job');if(j){setTimeout(()=>{if(!CV)CV={tpl:'tl-ortho',ph:[],title:'',sub:S.config.cabinet||'',l1:'',l2:'',l3:'',ai:null,logoOn:true,credits:null,mood:'elegant'};CV.job=j;cvPoll()},4000)}}catch(e){}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cv_files'&&CV)cvAddFiles([...e.target.files])});
+
+/* galerie « Vidéos de cas » dans le Studio : vignette = image clé de chaque modèle avec son cas d'exemple */
+/* image la plus parlante de chaque modèle : flèches sur le cas, timelapse avec brackets, curseur au milieu, zoom visage… */
+function cvKeyT(){const L=cvScenes(),pick=[['fzx',0,.45],['ph',s=>s.ov==='arrows',.85],['tl',0,'tl'],['steps',0,'tl'],['slider',0,.217],['split',0,.7],['quiz',0,.5],['grid',0,.8],['ph',s=>!s.aiph,.6],['txt',0,.7]];
+ for(const [k,f,q] of pick){const s=L.find(x=>x.k===k&&(!f||f(x)));if(s)return q==='tl'?s.t0+s.per*(cvP().length>2?1.4:0.5):s.t0+s.d*q}return cvTotal()*0.4}
+function cvCard(m){return '<button class="tcard" data-a="cv-open" data-k="'+m.id+'"><span class="tv"><canvas data-cv="'+m.id+'" width="360" height="640"></canvas>'+PLAYC+(m.ai?'<i class="rg-b sg-b">PLAN IA</i>':'<i class="rg-b sg-b">CAS</i>')+'</span><span class="tn">'+esc(m.nom)+'<small>'+Math.round(cvTotalOf(m.id))+' s</small></span></button>'}
+function cvTotalOf(id){const save=CV;CV={tpl:id,ph:[],ai:null};try{return cvTotal()}catch(e){return 15}finally{CV=save}}
+function cvGallery(){return '<p class="lbl" style="margin:6px 0 -4px">Vidéos de cas · Nouveau <small style="font-weight:400">· ODF, implant, bridge zircone, blanchiment…</small></p><div class="tgrid">'+CVM.map(cvCard).join('')+'</div>'}
+let CVTH=null;
+function cvThumbs(){const list=[...document.querySelectorAll('canvas[data-cv]')];if(!list.length)return;Object.values(CV_CASES).flat().forEach(cvImg);
+ const save=CV,big=CVTH||(CVTH=document.createElement('canvas'));big.width=540;big.height=960;const bx=big.getContext('2d');
+ list.forEach(c=>{const id=c.dataset.cv;CV={tpl:id,ph:[],title:'',sub:S.config.cabinet||'',ai:null,logoOn:false,sc:0.5};try{if(!cvP().length)return;const t=cvKeyT();
+  cvDraw(bx,t);c.getContext('2d').drawImage(big,0,0,360,640)}catch(e){console.warn(e)}});CV=save}
+
 function vReel(){
  const rng=(id,l,v,min,max,stp)=>'<label class="f">'+l+'<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stp+'" value="'+v+'"></label>';
- if(RL.view!=='editor'){const cat=RL.cat||'tous',list=RL_TPL.filter(x=>rlInCat(x,cat));
+ if(RL.view!=='editor'){const cat=RL.cat||'tous',list=cat==='cas'?[]:RL_TPL.filter(x=>rlInCat(x,cat));
   return '<div class="shead" style="margin:0"><h2>Studio · '+RL_TPL.length+' modèles</h2></div><p style="margin:-8px 0 0;color:var(--muted)">Choisissez un modèle, ajoutez les photos avant/après, et exportez un reel vertical en MP4 avec musique.'+(isPremium()?'':' Les modèles <b>Premium</b> s’essaient librement ; l’export demande l’abonnement Premium.')+'</p>'+
   '<button class="card attlink" data-a="ai-open" style="width:100%;text-align:left"><span><b>DentaGest IA <span class="sr-prem">PREMIUM</span></b><small>Dites « recadre mes photos en 9:16 et crée la vidéo » : l’assistant le fait pour vous</small></span>'+ic('next')+'</button>'+
-  '<div class="chips" style="margin:4px 0 -2px">'+RL_CATS.map(([k,n])=>'<button data-a="rl-cat" data-k="'+k+'" class="'+(cat===k?'on':'')+'">'+n+' <small>'+RL_TPL.filter(x=>rlInCat(x,k)).length+'</small></button>').join('')+'</div>'+
-  (cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Ultra réaliste · Nouveau</p><div class="tgrid">'+RL_TPL.filter(x=>x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion</p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg&&!x.mo&&!x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
+  '<div class="chips" style="margin:4px 0 -2px">'+RL_CATS.map(([k,n])=>'<button data-a="rl-cat" data-k="'+k+'" class="'+(cat===k?'on':'')+'">'+n+' <small>'+(k==='cas'?CVM.length:RL_TPL.filter(x=>rlInCat(x,k)).length)+'</small></button>').join('')+'</div>'+
+  (cat==='cas'?cvGallery():cat==='tous'?'<p class="lbl" style="margin:6px 0 -4px">Vidéos de cas · Nouveau <small style="font-weight:400">· ODF, implant, bridge zircone, blanchiment</small></p><div class="tgrid">'+['tl-ortho','vz-zoom','tl-implant','cs-annote','tl-blanch','vz-ia'].map(id=>cvCard(CVM.find(m=>m.id===id))).join('')+'</div><button class="btn" data-a="rl-cat" data-k="cas" style="width:100%">Voir les '+CVM.length+' modèles de vidéos de cas</button><p class="lbl" style="margin:6px 0 -4px">Ultra réaliste</p><div class="tgrid">'+RL_TPL.filter(x=>x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Motion</p><div class="tgrid">'+RL_TPL.filter(x=>x.mo).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Signature · Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.sg&&!x.mo&&!x.re).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Visage entier</p><div class="tgrid">'+RL_TPL.filter(x=>x.portrait).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Gros plan du sourire</p><div class="tgrid">'+RL_TPL.filter(x=>!x.portrait&&!x.premium).map(rlCard).join('')+'</div><p class="lbl" style="margin:6px 0 -4px">Premium</p><div class="tgrid">'+RL_TPL.filter(x=>x.premium&&!x.sg).map(rlCard).join('')+'</div>':'<div class="tgrid">'+list.map(rlCard).join('')+'</div>')}
  const tp=rlTpl(),slot=(k,lab)=>'<div class="slotw"><label class="slot '+k+(RL[k+'Th']?' has':'')+'"'+(RL[k+'Th']?' style="background-image:url('+RL[k+'Th']+')"':'')+'><input type="file" id="rl_'+k+'" accept="image/*"><em>'+lab+'</em><span class="plus">'+ic('plus')+'</span><span>'+(k==='before'?'Photo avant':'Photo après (facultatif)')+'</span></label>'+(RL.ph&&RL.ph[k]?'<button class="slot-crop" data-a="rlc-open" data-k="'+k+'">'+ic('crop')+'Recadrer</button>':'')+'</div>';
  return '<div class="ed-top"><button class="back" data-a="rl-back" aria-label="Retour aux modèles">'+ic('back')+'</button><h1 id="rl_tname">'+esc(tp.nom)+'</h1><small id="rl_tdur">'+Math.round(rlTotal(tp))+' s</small></div>'+
  '<div class="ed"><div class="stage" id="rl_stage"><div class="sv"><canvas id="rl_cv" width="1080" height="1920"></canvas><button class="bigplay" data-a="rl-play" aria-label="Lire l’aperçu">'+PLAYC+'</button></div><div class="bar"><i id="rl_bar"></i></div><p id="rl_status"></p></div>'+
@@ -3946,7 +4163,7 @@ function render(){
  $('#view').innerHTML={accueil:vAccueil,agenda:vAgenda,patients:vPatients,ordonnances:vOrdos,modeles:vModeles,medicaments:vMeds,caisse:vCaisse,labo:vLabo,stats:vStats,attente:vAttente,reel:vReel,photo:vPhoto,sourire:vSourire,parametres:vParams,cabinet:vCabinet}[r]();
  if(r==='photo'){phDraw();phThumbs()}
  if(r==='reel'&&RL.view==='editor')rlAnalyse();
- else if(document.querySelector('canvas[data-th]'))rlThumbs();
+ else{if(document.querySelector('canvas[data-th]'))rlThumbs();if(document.querySelector('canvas[data-cv]'))cvThumbs()}
 }
 
 /* ---------- Rappels ---------- */
@@ -5431,6 +5648,15 @@ const A={
  'rlc-full'(){if(!RLC)return;const k=RLC.k;RLC.fr[k]=rlFull(RL.ph[k],k==='before'?RL.ph.before.naturalWidth/RL.ph.before.naturalHeight:rlcA());if(k==='before'&&RLC.fr.after)RLC.fr.after=rlClampFr(RL.ph.after,{...RLC.fr.after,vh:RLC.fr.after.vw/rlcA()});rlcSheet()},
  'rlc-ok'(){if(!RLC)return;['before','after'].forEach(k=>{if(RLC.fr[k]&&RL.ph[k])RL.fr[k]={...RLC.fr[k],mode:'manual'}});closeSheet();rlApplyFr();render()},
  'rl-play'(){if(RL.exporting){RL.exporting=false;return}if(RL.busy){if(RL.rec)return;rlStop();rlCheck();return}try{RL.actx=RL.actx||new (window.AudioContext||window.webkitAudioContext)();RL.actx.resume()}catch(e){}rlStop();rlPlay(false)},
+ 'cv-open'(d){cvOpen(d.k)},
+ 'cv-tpl'(d){if(CV.busy)CV.busy=false;CV.tpl=d.k;const b=$('.sheet-b'),y=b?b.scrollTop:0;cvDrawUI();const b2=$('.sheet-b');if(b2)b2.scrollTop=y;setTimeout(()=>{if(CV&&!CV.busy)cvRun(false)},200)},
+ 'cv-play'(){if(CV.busy){CV.busy=false;return}cvRun(false)},
+ 'cv-rec'(){if(CV.busy)CV.busy=false;setTimeout(()=>cvRun(true),60)},
+ 'cv-del'(d){CV.busy=false;CV.ph.splice(+d.i,1);if(+CV.src>=CV.ph.length)CV.src=CV.ph.length-1;cvDrawUI()},
+ 'cv-up'(d){CV.busy=false;const i=+d.i,t=CV.ph[i];CV.ph[i]=CV.ph[i-1];CV.ph[i-1]=t;cvDrawUI()},
+ 'cv-ai-go'(){cvAiGo()},'cv-packs'(){cvPacks()},'cv-pack-sel'(d){CVPACK=d.k;cvPacks()},'cv-back'(){cvDrawUI()},
+ 'cv-ai-del'(){CV.ai=null;cvDrawUI()},
+ 'cv-ai-dl'(){if(CV.ai)saveFile('plan-ia-'+today()+'.mp4',()=>CV.ai.blob)},
  'rl-mus'(d){RL.music=d.k;rlMusicPrefetch();document.querySelectorAll('[data-a="rl-mus"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));if(RL.busy&&!RL.exporting&&!RL.rec){rlStop();rlPlay(false)}},
  'rl-cat'(d){RL.cat=d.k;render()},
  'rl-theme'(d){RL.theme=d.k;document.querySelectorAll('[data-a="rl-theme"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));if(RL.busy&&!RL.exporting&&!RL.rec){rlStop();rlPlay(false)}else rlCheck()},
@@ -5503,6 +5729,7 @@ const LIC_WRITE=new Set(['submit','lb-new','lb-next','dp-new','rd-new','rd-save'
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(licLocked()&&LIC_WRITE.has(a)){e.preventDefault();payOpen(true);return}const fn=A[a];if(fn)fn(el.dataset,el,e)});
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(CV&&t.id&&t.id.indexOf('cv_')===0){const k=t.id.slice(3);if(['title','sub','l1','l2','l3'].includes(k)){CV[k]=t.value;if(!CV.busy)cvPreview(CV.lastT||1.2)}else if(k==='mood')CV.mood=t.value;else if(k==='logo'){CV.logoOn=t.checked;if(!CV.busy)cvPreview(CV.lastT||1.2)}else if(k==='preset')CV.preset=t.value;else if(k==='src')CV.src=t.value;return}
  if(DV&&t.dataset&&t.dataset.dv){dvInput(t);return}
  if(FC&&t.dataset&&t.dataset.fc){t.checked?FC.sel.add(t.dataset.fc):FC.sel.delete(t.dataset.fc);facTot();return}
  if(TF&&t.dataset&&t.dataset.tf){const r=TF[+t.dataset.i];if(r){if(t.dataset.tf==='n')r[0]=t.value;else r[1]=Number(t.value)||0}return}

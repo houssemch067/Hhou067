@@ -166,6 +166,12 @@ async function addPack(env, device, n) {
   return cur + n;
 }
 __name(addPack, "addPack");
+async function addVidPack(env, device, n) {
+  const cur = Math.max(0, Number(await env.LICENCES.get("vid:" + device) || 0));
+  await env.LICENCES.put("vid:" + device, String(cur + n));
+  return cur + n;
+}
+__name(addVidPack, "addVidPack");
 async function addAiPack(env, device, n) {
   const cur = Math.max(0, Number(await env.LICENCES.get("iax:" + device) || 0));
   await env.LICENCES.put("iax:" + device, String(cur + n));
@@ -192,9 +198,12 @@ async function adminIssue(req, env, h) {
   if (!DEV.test(dev)) return json2({ error: "Code appareil invalide (format DG-XXXX-XXXX)" }, 400);
   if (!P) return json2({ error: "Offre inconnue" }, 400);
   const today = /* @__PURE__ */ new Date(), cleanNote = String(note || "").slice(0, 120);
-  const crc = P.aiPack || P.pack ? null : await crOf(env, dev), amount = crPrice(P, plan, crc);
+  const crc = P.aiPack || P.pack || P.vidPack ? null : await crOf(env, dev), amount = crPrice(P, plan, crc);
   let out;
-  if (P.aiPack) {
+  if (P.vidPack) {
+    const extra = await addVidPack(env, dev, P.vidPack);
+    out = { kind: "pack", vid: true, device: dev, plan, label: P.label, amount: P.amount, n: P.vidPack, extra };
+  } else if (P.aiPack) {
     const extra = await addAiPack(env, dev, P.aiPack);
     out = { kind: "pack", ai: true, device: dev, plan, label: P.label, amount: P.amount, n: P.aiPack, extra };
   } else if (P.pack) {
@@ -292,6 +301,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <button data-p="cr" style="grid-column:1/-1"><i>CR\xC9ATEUR DE CONTENU \xB7 GRATUIT</i><span>Licence cr\xE9ateur : tout Premium 1 mois, 10 actions IA</span><b>0 DA</b></button>
 <button data-p="ia100"><i>DENTAGEST IA</i><span>Pack +100 actions</span><b>1 200 DA</b></button>
 <button data-p="ia300"><i>DENTAGEST IA</i><span>Pack +300 actions</span><b>3 000 DA</b></button>
+<button data-p="vid5"><i>VID\xC9OS IA</i><span>Pack 5 vid\xE9os</span><b>2 500 DA</b></button>
+<button data-p="vid15"><i>VID\xC9OS IA</i><span>Pack 15 vid\xE9os</span><b>6 500 DA</b></button>
+<button data-p="vid40"><i>VID\xC9OS IA</i><span>Pack 40 vid\xE9os</span><b>15 000 DA</b></button>
 </div>
 <p class="m" id="quote" style="margin-top:10px" hidden></p>
 <label style="margin-top:12px">Note (facultatif : cabinet, r\xE9f\xE9rence du re\xE7u)<input id="note" maxlength="120" autocomplete="off"></label>
@@ -341,7 +353,9 @@ $('#plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;PLAN=b.d
 let MSG='';
 $('#issue').onclick=async()=>{const e=$('#ierr');e.hidden=true;const btn=$('#issue');btn.disabled=true;btn.textContent='\u2026';
  try{const j=await call('/admin/api/issue',{device:$('#dev').value.trim(),plan:PLAN,note:$('#note').value.trim()});
-  if(j.kind==='pack'&&j.ai){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' actions DentaGest IA ajout\xE9es (solde des packs : '+j.extra+'). Rien \xE0 envoyer : elles sont disponibles tout de suite.';$('#code').hidden=true;
+  if(j.kind==='pack'&&j.vid){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' vid\xE9os IA ajout\xE9es (solde : '+j.extra+'). Rien \xE0 envoyer : elles apparaissent dans le Studio.';$('#code').hidden=true;
+   MSG='Bonjour, votre pack de '+j.n+' vid\xE9os IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Studio \u2192 Vid\xE9os de cas \u2192 Plan IA. Bonne cr\xE9ation !'}
+  else if(j.kind==='pack'&&j.ai){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' actions DentaGest IA ajout\xE9es (solde des packs : '+j.extra+'). Rien \xE0 envoyer : elles sont disponibles tout de suite.';$('#code').hidden=true;
    MSG='Bonjour, votre pack de '+j.n+' actions DentaGest IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Bonne utilisation !'}
   else if(j.kind==='pack'){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.extra+' aper\xE7us Sourire IA suppl\xE9mentaires. Rien \xE0 envoyer : ils apparaissent dans l\u2019application.';$('#code').hidden=true;
    MSG='Bonjour, votre pack de 20 aper\xE7us Sourire IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Bonne utilisation !'}
@@ -368,7 +382,11 @@ var PRICES = {
   ia100: { amount: 1200, aiPack: 100, label: "Pack +100 actions DentaGest IA" },
   ia300: { amount: 3e3, aiPack: 300, label: "Pack +300 actions DentaGest IA" },
   // one-time pack: +20 Sourire IA previews (no licence change). Cost ≈ 405 DA at fal prices.
-  pk20: { amount: 700, pack: 20, label: "Pack +20 aper\xE7us Sourire IA" }
+  pk20: { amount: 700, pack: 20, label: "Pack +20 aper\xE7us Sourire IA" },
+  // packs Vidéos IA (Studio) : plans cinématiques image→vidéo via fal (compteur vid:<appareil>, sans expiration). Coût ≈ 150 DA le plan de 5 s.
+  vid5: { amount: 2500, vidPack: 5, label: "Pack 5 vid\xE9os IA" },
+  vid15: { amount: 6500, vidPack: 15, label: "Pack 15 vid\xE9os IA" },
+  vid40: { amount: 15e3, vidPack: 40, label: "Pack 40 vid\xE9os IA" }
 };
 var DEV2 = /^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 var cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
@@ -606,6 +624,93 @@ function creatorPage(code, c, s) {
   return new Response('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DentaGest DZ \u2014 espace cr\xE9ateur</title><style>body{margin:0;background:#0A0A0A;color:#F3F3F3;font:15px/1.5 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:14px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 6px}.c{background:#151515;border:1px solid #2A2A2A;border-radius:16px;padding:16px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g div{background:#1E1E1E;border-radius:12px;padding:12px}.g b{display:block;font-size:22px}.g .hi{background:#1F3B34}small,p.m{color:#9C9C9C}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-bottom:1px solid #222;vertical-align:top}td.n{text-align:right}code{display:block;word-break:break-all;background:#1E1E1E;padding:10px;border-radius:10px;margin-top:6px}</style></head><body><main><h1>Bonjour ' + hx(c.name || code) + ' \u{1F44B}</h1><p class="m">Votre code promo : <b>' + code + "</b> (\u221210 % sur Standard, \u22125 % sur Premium pour les dentistes, sur leur 1er abonnement). Cette page se met \xE0 jour toute seule, \xE0 chaque vente et \xE0 chaque versement.</p>" + '<div class="c"><small>Votre lien \xE0 partager</small><code>' + link + "</code></div>" + '<div class="g"><div><small>Essais avec votre code</small><b>' + s.trials + "</b></div><div><small>Abonnements vendus</small><b>" + s.sales.length + "</b></div><div><small>Total gagn\xE9</small><b>" + fda(s.due) + "</b></div><div><small>D\xE9j\xE0 vers\xE9</small><b>" + fda(s.paid) + '</b></div><div class="hi"><small>Reste \xE0 vous verser</small><b>' + fda(s.owed) + "</b></div><div><small>\xC0 venir (Premium annuel)</small><b>" + fda(s.later) + "</b></div></div>" + '<div class="c"><h2>Vos ventes</h2><table>' + rows + '</table></div><div class="c"><h2>Vos versements</h2><table>' + pays + '</table></div><p class="m">Commission par 1er abonnement : Standard mensuel 400 DA \xB7 3 mois 1 100 DA \xB7 annuel 4 000 DA \xB7 Premium mensuel 1 200 DA \xB7 3 mois 3 000 DA \xB7 annuel 10 000 DA (5 000 \xE0 la vente + 5 000 apr\xE8s 90 jours). Versement ' + (c.freq === "s" ? "chaque semaine" : "chaque mois") + ' (au choix : chaque semaine ou chaque mois). Les packs IA et les renouvellements ne comptent pas. Une question ? \xC9crivez \xE0 DentaGest DZ sur WhatsApp.</p></main></body></html>', { headers: { "Content-Type": "text/html; charset=utf-8", ...NOSTORE } });
 }
 __name(creatorPage, "creatorPage");
+
+/* ---------- Vidéos IA (Studio) : image → vidéo via fal, crédits par pack ----------
+   L'IA anime la photo du dentiste (mouvement de caméra, lumière, instrument) ; elle ne doit jamais modifier les dents :
+   le résultat clinique vient toujours des vraies photos. Prompts fixés ici (pas de prompt libre sur le crédit fal). */
+var VID_KEEP = " Keep the teeth, gums and lips exactly as in the photo: same shape, same shade, same alignment. Photorealistic, high detail, no text, no logo, no watermark.";
+var VID_NEG = "changing teeth shape, changing teeth color, extra teeth, missing teeth, deformed teeth, deformed lips, blur, low quality, text, watermark, cartoon";
+var VID_PRESETS = {
+  dolly: "Slow cinematic dolly-in on this smile, soft studio key light, shallow depth of field, a subtle light sweep across the teeth.",
+  orbit: "Slow parallax orbit around this smile, gentle 3D camera motion, premium beauty commercial look, soft rim light.",
+  glint: "Static close-up; a soft specular light glint sweeps slowly across the teeth from left to right, luxury dental commercial.",
+  sparkle: "Close-up of this smile; tiny soft sparkles twinkle around the teeth for a moment, elegant beauty-ad mood, slow push-in.",
+  golden: "Warm golden-hour light slowly moves across this smile, cinematic color grade, very slow camera drift.",
+  luxe: "Dark luxurious background, soft rim light outlining the lips, very slow push-in on the smile, high-end commercial style.",
+  focus: "Rack focus from soft blur to perfectly sharp teeth, gentle camera breathing, clinical studio lighting.",
+  particles: "Floating golden dust particles drift slowly in front of this smile, soft bokeh, slow cinematic camera movement.",
+  handheld: "Gentle handheld documentary camera micro-movement on this smile, natural clinic light, realistic.",
+  mist: "A modern dental handpiece enters from the side of the frame with a soft water mist, cinematic macro shot, the teeth stay untouched and in focus.",
+  mirror: "A dental mirror slowly passes in front of the smile, reflecting soft light, clean clinical macro shot.",
+  shade: "A dental shade guide slides into frame next to the teeth for comparison, slow macro camera move, clinical white light.",
+  brush: "A soft toothbrush passes gently along the teeth with light foam, slow motion macro, fresh clean mood.",
+  clinic: "Slow cinematic pan across this dental clinic, soft daylight, gentle light flicker on the equipment, calm premium atmosphere.",
+  chair: "The dental chair light switches on softly, slow push-in towards the chair, modern clinic, cinematic lighting.",
+  logo: "The logo glows softly and the light slowly sweeps across it, subtle 3D depth, elegant brand reveal on a clean background.",
+  portrait: "The dentist in the photo smiles confidently and turns the head slightly toward the camera, natural movement, soft clinic light.",
+  smile: "The person in the photo relaxes and smiles naturally toward the camera, natural slow movement, soft studio light.",
+  reveal: "Soft white light bloom slowly fades in and reveals this smile, clean bright premium look, slow push-in.",
+  zoom: "Smooth slow zoom from the whole smile to a detailed macro view of the front teeth, crisp clinical lighting."
+};
+var VID_MODEL = (env) => env.VID_MODEL || "fal-ai/kling-video/v2.1/pro/image-to-video";
+async function vidCredits(env, d) { return Math.max(0, Number(await env.LICENCES.get("vid:" + d) || 0)); }
+async function vidStart(req, env, json) {
+  if (!env.FAL_KEY) return json({ error: "Vid\xE9os IA indisponibles pour le moment." }, 503);
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), preset = String(b.preset || ""), img = String(b.image || "");
+  if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
+  if (!VID_PRESETS[preset]) return json({ error: "Style inconnu" }, 400);
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  const n = await vidCredits(env, d);
+  if (n < 1) return json({ error: "Plus de vid\xE9os IA : achetez un pack.", code: "no_credits", credits: 0 }, 402);
+  await env.LICENCES.put("vid:" + d, String(n - 1));
+  const body = { prompt: VID_PRESETS[preset] + VID_KEEP, image_url: img, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
+  let r, j;
+  try {
+    r = await fetch("https://queue.fal.run/" + VID_MODEL(env), { method: "POST", headers: { Authorization: "Key " + env.FAL_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    j = await r.json().catch(() => ({}));
+  } catch (e) { j = {}; r = { ok: false, status: 0 }; }
+  if (!r.ok || !j.request_id) {
+    await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1));
+    console.error("vid start", r.status, JSON.stringify(j).slice(0, 300));
+    return json({ error: "Le service vid\xE9o n’a pas accept\xE9 la demande. Votre cr\xE9dit est rendu.", credits: n }, 502);
+  }
+  const job = { d, p: preset, s: j.status_url || "", r: j.response_url || "", t: Date.now(), st: "run" };
+  await env.LICENCES.put("vidj:" + j.request_id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 });
+  await env.LICENCES.put("vidl:" + d + ":" + j.request_id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: preset, t: job.t } });
+  return json({ id: j.request_id, credits: n - 1 });
+}
+async function vidStatus(req, env, json) {
+  const b = await req.json().catch(() => ({})), id = String(b.id || ""), d = String(b.device || "").toUpperCase();
+  if (!/^[\w-]{8,80}$/.test(id) || !DEV2.test(d)) return json({ error: "Demande invalide" }, 400);
+  const raw = await env.LICENCES.get("vidj:" + id); if (!raw) return json({ error: "Vid\xE9o introuvable" }, 404);
+  const job = JSON.parse(raw); if (job.d !== d) return json({ error: "Vid\xE9o introuvable" }, 404);
+  if (job.st === "done") return json({ status: "done" });
+  if (job.st === "fail") return json({ status: "fail", error: job.e || "\xC9chec de la g\xE9n\xE9ration" });
+  const H = { Authorization: "Key " + env.FAL_KEY };
+  const fail = async (e) => { job.st = "fail"; job.e = e; await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 }); await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1)); return json({ status: "fail", error: e + " Votre cr\xE9dit est rendu." }); };
+  let st = {};
+  try { st = await (await fetch(job.s || ("https://queue.fal.run/" + VID_MODEL(env) + "/requests/" + id + "/status"), { headers: H })).json(); } catch (e) {}
+  const S = String(st.status || "").toUpperCase();
+  if (S === "COMPLETED") {
+    let out = {};
+    try { out = await (await fetch(job.r || ("https://queue.fal.run/" + VID_MODEL(env) + "/requests/" + id), { headers: H })).json(); } catch (e) {}
+    const u = out && out.video && out.video.url;
+    if (!u) return fail("La vid\xE9o n’a pas pu \xEAtre r\xE9cup\xE9r\xE9e.");
+    job.st = "done"; job.u = u; await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 });
+    return json({ status: "done" });
+  }
+  if (S === "FAILED" || S === "ERROR" || st.error) return fail("La g\xE9n\xE9ration a \xE9chou\xE9.");
+  if (Date.now() - job.t > 20 * 60 * 1e3) return fail("La g\xE9n\xE9ration a pris trop de temps.");
+  return json({ status: "run", queue: st.queue_position ?? null });
+}
+async function vidFile(url, env) {
+  const id = url.searchParams.get("id") || "", d = String(url.searchParams.get("d") || "").toUpperCase();
+  const raw = /^[\w-]{8,80}$/.test(id) ? await env.LICENCES.get("vidj:" + id) : null, job = raw ? JSON.parse(raw) : null;
+  if (!job || job.d !== d || job.st !== "done" || !job.u) return new Response("Introuvable", { status: 404 });
+  const r = await fetch(job.u);
+  if (!r.ok) return new Response("Indisponible", { status: 502 });
+  return new Response(r.body, { headers: { "Content-Type": "video/mp4", "Cache-Control": "private, max-age=86400", ...cors } });
+}
 var api = /* @__PURE__ */ __name((env) => env.CHARGILY_MODE === "live" ? "https://pay.chargily.net/api/v2" : "https://pay.chargily.net/test/api/v2", "api");
 var worker_default = {
   async fetch(req, env, ctx) {
@@ -673,11 +778,15 @@ var worker_default = {
         return handleSmile(req, env, json);
       }
       if (path === "/ai/quota" && req.method === "POST") return handleQuota(req, env, json);
+      if (path === "/vid/credits" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); return json({ credits: await vidCredits(env, d), presets: Object.keys(VID_PRESETS) }); }
+      if (path === "/vid/start" && req.method === "POST") return vidStart(req, env, json);
+      if (path === "/vid/status" && req.method === "POST") return vidStatus(req, env, json);
+      if (path === "/vid/file" && req.method === "GET") return vidFile(url, env);
       if (path === "/admin" && req.method === "GET") return adminPage();
       if (path === "/admin/api/issue" && req.method === "POST") {
         if (!await adminAuth(req, env, safeEq, hmacHex)) return json({ error: "Non autoris\xE9" }, 403);
         const body = await req.clone().json().catch(() => ({})), res = await adminIssue(req, env, { PRICES, nextLicence, signLicence, addPack, iso, json });
-        if (res.status === 200 && PRICES[body.plan] && !PRICES[body.plan].pack && !PRICES[body.plan].aiPack && !PRICES[body.plan].creator) {
+        if (res.status === 200 && PRICES[body.plan] && !PRICES[body.plan].pack && !PRICES[body.plan].aiPack && !PRICES[body.plan].vidPack && !PRICES[body.plan].creator) {
           try { await refReward(env, String(body.device || "").trim().toUpperCase()); } catch (e) { console.error("parrainage", e); }
         }
         return res;

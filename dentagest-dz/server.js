@@ -435,6 +435,11 @@ var worker_default = {
     // ou un paramètre (?src=lp, ?src=pwa de l'app installée…) ouvre directement l'application.
     if (u.pathname === "/" && !u.search && u.hostname === "dentagestdz.com" && (req.method === "GET" || req.method === "HEAD") && !/(?:^|;\s*)dg_app=1/.test(req.headers.get("Cookie") || ""))
       return new Response(null, { status: 302, headers: { location: "/decouvrir", "cache-control": "no-store" } });
+    // Vidéos IA du Studio : relayées au Worker dentagest-paiement (service binding PAY, même origine : la vidéo peut être dessinée dans le canvas)
+    if (u.pathname.startsWith("/api/vid/") && env.PAY) {
+      const target = new URL(u.pathname.replace("/api/vid/", "/vid/") + u.search, "https://pay.internal");
+      return env.PAY.fetch(new Request(target, req));
+    }
     // Assistant DentaGest IA : relayé au Worker dentagest-ai-agent (service binding AGENT, même origine)
     if (u.pathname.startsWith("/api/agent/") && env.AGENT) {
       // même origine (workers.dev ou domaine personnalisé) : on retire Origin, l'agent l'accepte alors comme appel interne.

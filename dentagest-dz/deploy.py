@@ -93,7 +93,8 @@ def deploy():
     meta = {"main_module": "server.js", "compatibility_date": "2025-06-01",
             "bindings": [{"type": "assets", "name": "ASSETS"}, {"type": "d1", "name": "DB", "id": D1_ID},
                          # DentaGest IA : /api/agent/* relayé au Worker dentagest-ai-agent (même origine)
-                         {"type": "service", "name": "AGENT", "service": "dentagest-ai-agent", "environment": "production"}],
+                         {"type": "service", "name": "AGENT", "service": "dentagest-ai-agent", "environment": "production"},
+                         {"type": "service", "name": "PAY", "service": "dentagest-paiement", "environment": "production"}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
                        "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest"]}}}

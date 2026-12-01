@@ -10,3 +10,13 @@ Visages entiers (modèles « visage entier ») : personnes souriantes, montrées
 visage-1.jpg   Pexels 7561436 (Vazhnik)             https://www.pexels.com/photo/man-with-beard-showing-his-teeth-7561436/
 visage-2.jpg   Pexels 8727406 (Tima Miroshnichenko)  https://www.pexels.com/photo/a-woman-flashing-a-toothy-smile-8727406/
 visage-3.jpg   Pexels 3974017 (Kowalievska)          https://www.pexels.com/photo/woman-in-gray-long-sleeve-shirt-smiling-3974017/
+
+Cas de démonstration des « Vidéos de cas » (dossier cas/) : images générées par IA (FLUX.2 via Cloudflare Workers AI,
+GPT Image via Higgsfield) le 2026-12-01, puis recadrées ; blanchiment = retouche de teinte de blanch-0. Ce ne sont pas
+de vrais patients. Dans l'application elles sont marquées « Exemple » et l'export vidéo est bloqué tant que le
+dentiste n'a pas mis ses propres photos.
+odf-0..4 : encombrement → collage des brackets → alignement → arc rectangulaire → dépose
+bridge-0..1 : caries multiples → couronnes/bridge céramique-zircone
+implant-0..1 : édentement de 11 → couronne sur implant
+blanch-0..2 : teinte A3.5 → mi-parcours → fin
+face-0..1 : visage-1.jpg (Pexels 7561436) ; face-0 = mêmes dents teintées en jaune par retouche (avant fictif), face-1 = photo d'origine.
