@@ -688,17 +688,101 @@ var VID_PRESETS = {
   zoom: "Smooth slow zoom from the whole smile to a detailed macro view of the front teeth, crisp clinical lighting."
 };
 var VID_MODEL = (env) => env.VID_MODEL || "fal-ai/kling-video/v2.1/pro/image-to-video";
+
+/* Reels IA (inspirés des « AI Reels » de Dentiphoto) : 1) Nano Banana compose la scène à partir de la photo du dentiste,
+   2) Kling anime la scène (5 s), avec une image de fin pour les révélations avant → après.
+   in : smile (photo du sourire) · ba (avant + après) · face (visage) · dentist (photo du dentiste) · clinic (cabinet) · logo */
+var REEL_KEEPS = "Keep the person's face, teeth, gums and lips exactly identical to the photo (same shape, same shade). Photorealistic, vertical 9:16, no extra text except what is asked, no watermark.";
+var REEL_SWAP = "Image 1 is a finished scene. Replace only the smile/teeth photo that appears inside the scene with the smile from image 2, keeping the same position, framing, perspective and lighting. Everything else stays pixel-identical.";
+var REELS = {
+  magazine: { in: "smile", scene: "Turn this smile photo into the full-page cover photo of a glossy luxury dental magazine titled SMILE, lying on a white marble table, soft daylight, product photography.", move: "Slow cinematic push-in toward the glossy magazine, a hand gently lifts and turns the cover page, soft light reflections slide over the paper." },
+  polaroid: { in: "smile", scene: "A vintage white instant camera on a light wooden table ejecting a polaroid print; the photo on the polaroid is this smile, studio lighting.", move: "The polaroid print slides out of the camera and the image develops from white to full color, gentle camera dolly-in." },
+  rideau: { in: "smile", scene: "A classic theater stage, heavy red velvet curtains slightly open, a large framed print of this smile standing on stage under a spotlight.", move: "The red velvet curtains slowly open, the spotlight brightens on the framed smile, dust particles float in the light beam." },
+  scanner: { in: "face", scene: "Same photo of this person, with a glowing green 3D face-scan wireframe grid projected over the face.", move: "A green laser scanning grid sweeps down the face, then fades away to reveal the bright natural smile; the person smiles slightly and blinks." },
+  calendrier: { in: "ba", scene: "A paper wall calendar hanging on a clean white wall; the calendar photo is this smile.", tail: REEL_SWAP, move: "A hand tears off the calendar page with a quick motion, revealing the next page with the new smile." },
+  laptop: { in: "ba", scene: "A silver laptop on a minimal desk; the laptop screen displays this smile photo full screen, soft office light.", tail: REEL_SWAP, move: "A hand peels a protective film off the laptop screen, revealing the new smile underneath, the camera slowly pushes in." },
+  sticker: { in: "ba", scene: "A large glossy printed sticker of this smile stuck on a clean white surface, studio light.", tail: REEL_SWAP, move: "Fingers peel the sticker away from one corner, revealing the new smile underneath, smooth slow motion." },
+  plastifieuse: { in: "smile", scene: "A gloved hand feeding a printed photo of this smile into a modern green office laminator machine on a white desk.", move: "The photo glides into the laminator and comes out glossy, the gloved hand lifts it toward the camera." },
+  affiche: { in: "smile", scene: "A huge illuminated city billboard at dusk displaying this smile, modern city street below.", move: "Slow drone shot rising toward the billboard, city traffic and headlights moving below, lights turning on." },
+  fresque: { in: "smile", scene: "A giant mural painted on the side of a building showing this smile, sunny street, people on the sidewalk.", move: "The camera tracks along the sunny street toward the giant smile mural while people walk past." },
+  musee: { in: "smile", scene: "An elegant museum gallery; this smile is a large framed painting on the wall, a visitor seen from behind looking at it, warm gallery lights.", move: "The visitor steps closer while the camera glides smoothly toward the framed smile, warm light." },
+  tele: { in: "ba", scene: "A cozy living room with a retro television; the TV screen shows this smile.", tail: REEL_SWAP, move: "The television flickers with a quick burst of static and switches to the new smile, the camera slowly pushes in." },
+  miroir: { in: "smile", scene: "A hand holding a round vintage hand mirror; the mirror reflects this smile, soft bathroom light.", move: "The hand mirror tilts toward the camera, a light glint sweeps across the reflected smile." },
+  maillage: { in: "smile", scene: "This same smile photo with thin glowing white 3D wireframe mesh lines drawn over the teeth.", move: "The white 3D wireframe mesh glows and dissolves into the real teeth, a soft light sweep passes across the smile." },
+  bullet: { in: "dentist", scene: null, move: "Bullet-time shot: time is frozen, the camera orbits smoothly around the dentist while dental instruments float suspended in the air." },
+  heros: { in: "dentist", scene: "The same dentist in a heroic pose in a modern clinic, opening the scrub top to reveal a superhero suit with a large white tooth emblem on the chest, keep the face identical.", move: "Heroic slow motion: the dentist opens the scrub top revealing the tooth emblem, a cape flows behind, dramatic light." },
+  trophee: { in: "dentist", scene: "The same dentist on the stage of an elegant awards ceremony, holding a golden tooth-shaped trophy, spotlights, audience in the background, keep the face identical.", move: "Golden confetti falls, the audience applauds, the dentist raises the golden tooth trophy and smiles, slow push-in." },
+  rue: { in: "dentist", scene: "The same dentist in scrubs walking on a sunny modern city street toward the camera, a modern dental clinic with glass doors behind, keep the face identical.", move: "The dentist walks confidently toward the camera, then turns and enters the dental clinic through the glass doors." },
+  dentgeante: { in: "dentist", scene: "The same dentist in a bright studio cleaning a giant white tooth twice his height with a giant toothbrush, keep the face identical.", move: "The dentist scrubs the giant tooth with the giant toothbrush, foam bubbles fly, sparkles appear on the clean enamel." },
+  orbite: { in: "dentist", scene: null, move: "Dental instruments (mirror, probe, handpiece) float and slowly orbit around the dentist in slow motion, soft light, the dentist smiles." },
+  vol: { in: "clinic", scene: null, move: "Smooth FPV drone flight through this dental clinic, gliding past the dental chair and equipment, cinematic, steady." },
+  drones: { in: "logo", scene: "A night sky above a modern city where hundreds of glowing drones form this exact logo, high quality.", move: "The glowing drones move into formation and the logo lights up brightly in the night sky, the camera tilts up slowly." },
+  broderie: { in: "logo", scene: "Macro shot of a white dental scrub with this exact logo embroidered on the chest in colored thread.", move: "Macro: an embroidery needle stitches the last threads of the logo, the fabric moves slightly, soft light." },
+  helico: { in: "logo", scene: "A helicopter flying over a sunny coastal city towing a large banner printed with this exact logo.", move: "The helicopter flies across the sky, the banner with the logo waves in the wind, aerial tracking shot." },
+  neon: { in: "logo", scene: "This exact logo as a glowing neon sign on a dark brick wall at night.", move: "The neon sign flickers on, the glow pulses and reflects on the wet ground, slow push-in." },
+  anime: { in: "face", scene: null, move: "The person smiles naturally, blinks and turns the head very slightly, natural subtle movement." },
+  avap: { in: "ba", scene: null, tail: "raw", move: "A smooth, natural transformation from the first smile to the second smile, same framing, soft light, no camera shake." }
+};
+async function falEdit(env, prompt, urls) {
+  const r = await fetch("https://fal.run/fal-ai/nano-banana/edit", { method: "POST", signal: AbortSignal.timeout(9e4), headers: { Authorization: "Key " + env.FAL_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ prompt, image_urls: urls, num_images: 1, output_format: "jpeg" }) });
+  const j = await r.json().catch(() => ({}));
+  const u = j && j.images && j.images[0] && j.images[0].url;
+  if (!r.ok || !u) throw new Error("edit " + r.status + " " + JSON.stringify(j).slice(0, 200));
+  return u;
+}
+__name(falEdit, "falEdit");
+/* Portrait studio (photo) : réservé aux abonnés Premium, 20 par mois inclus (coût fal ≈ 0,039 $ l'image) */
+var PORTRAIT_BG = { noir: "seamless matte black", blanc: "seamless pure white", gris: "seamless soft grey" };
+async function vidPhoto(req, env, json) {
+  if (!env.FAL_KEY) return json({ error: "Indisponible pour le moment." }, 503);
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), img = String(b.image || ""), bg = PORTRAIT_BG[b.bg] ? b.bg : "noir";
+  if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), pe = await env.LICENCES.get("endp:" + d);
+  if (!pe || pe < today) return json({ error: "Le portrait studio fait partie de l\u2019abonnement Premium.", code: "premium" }, 402);
+  const k = "php:" + d + ":" + today.slice(0, 7), used = Number(await env.LICENCES.get(k) || 0), cap = Number(env.PORTRAIT_MONTH || 20);
+  if (used >= cap) return json({ error: "Vous avez utilis\xE9 vos " + cap + " portraits du mois.", code: "cap" }, 429);
+  await env.LICENCES.put(k, String(used + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+  try {
+    const u = await falEdit(env, "Professional studio portrait of this same person, head and shoulders, " + PORTRAIT_BG[bg] + " background, soft studio key light and rim light, sharp focus, 85mm lens, vertical 4:5. Keep the face identity, expression, smile and teeth exactly identical. No text, no watermark.", [img]);
+    const r = await fetch(u), buf = await r.arrayBuffer();
+    let bin = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 32768) bin += String.fromCharCode.apply(null, a.subarray(i, i + 32768));
+    return json({ image: "data:image/jpeg;base64," + btoa(bin), left: cap - used - 1 });
+  } catch (e) {
+    await env.LICENCES.put(k, String(used), { expirationTtl: 60 * 60 * 24 * 40 });
+    console.error("portrait", String(e).slice(0, 300));
+    return json({ error: "Le portrait n\u2019a pas pu \xEAtre cr\xE9\xE9. R\xE9essayez." }, 502);
+  }
+}
+__name(vidPhoto, "vidPhoto");
 async function vidCredits(env, d) { return Math.max(0, Number(await env.LICENCES.get("vid:" + d) || 0)); }
 async function vidStart(req, env, json) {
   if (!env.FAL_KEY) return json({ error: "Vid\xE9os IA indisponibles pour le moment." }, 503);
-  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), preset = String(b.preset || ""), img = String(b.image || "");
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), preset = String(b.preset || ""), tpl = String(b.tpl || ""), img = String(b.image || ""), img2 = String(b.image2 || "");
+  const T = tpl ? REELS[tpl] : null, okImg = (x) => /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 4e6;
   if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
-  if (!VID_PRESETS[preset]) return json({ error: "Style inconnu" }, 400);
-  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  if (tpl ? !T : !VID_PRESETS[preset]) return json({ error: "Style inconnu" }, 400);
+  if (!okImg(img)) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  if (T && T.in === "ba" && !okImg(img2)) return json({ error: "Ajoutez la photo apr\xE8s" }, 400);
   const n = await vidCredits(env, d);
   if (n < 1) return json({ error: "Plus de vid\xE9os IA : achetez un pack.", code: "no_credits", credits: 0 }, 402);
   await env.LICENCES.put("vid:" + d, String(n - 1));
-  const body = { prompt: VID_PRESETS[preset] + VID_KEEP, image_url: img, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
+  let body;
+  if (T) {
+    /* étape 1 : la scène (et l'image de fin) ; en cas d'échec, le crédit est rendu */
+    let first = img, tail = null;
+    try {
+      if (T.scene) first = await falEdit(env, T.scene + " " + REEL_KEEPS, [img]);
+      if (T.tail === "raw") tail = img2;
+      else if (T.tail) tail = await falEdit(env, T.tail + " " + REEL_KEEPS, [first, img2]);
+    } catch (e) {
+      console.error("reel edit", tpl, String(e).slice(0, 300));
+      await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1));
+      return json({ error: "La pr\xE9paration de la sc\xE8ne a \xE9chou\xE9. Votre cr\xE9dit est rendu.", credits: n }, 502);
+    }
+    body = { prompt: T.move + " " + (T.in === "logo" ? "Keep the logo exactly identical." : "Keep the face and teeth natural and identical."), image_url: first, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
+    if (tail) body.tail_image_url = tail;
+  } else body = { prompt: VID_PRESETS[preset] + VID_KEEP, image_url: img, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
   let r, j;
   try {
     r = await fetch("https://queue.fal.run/" + VID_MODEL(env), { method: "POST", headers: { Authorization: "Key " + env.FAL_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -709,9 +793,9 @@ async function vidStart(req, env, json) {
     console.error("vid start", r.status, JSON.stringify(j).slice(0, 300));
     return json({ error: "Le service vid\xE9o n’a pas accept\xE9 la demande. Votre cr\xE9dit est rendu.", credits: n }, 502);
   }
-  const job = { d, p: preset, s: j.status_url || "", r: j.response_url || "", t: Date.now(), st: "run" };
+  const job = { d, p: tpl || preset, s: j.status_url || "", r: j.response_url || "", t: Date.now(), st: "run" };
   await env.LICENCES.put("vidj:" + j.request_id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 });
-  await env.LICENCES.put("vidl:" + d + ":" + j.request_id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: preset, t: job.t } });
+  await env.LICENCES.put("vidl:" + d + ":" + j.request_id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: tpl || preset, t: job.t } });
   return json({ id: j.request_id, credits: n - 1 });
 }
 async function vidStatus(req, env, json) {
@@ -813,8 +897,9 @@ var worker_default = {
         return handleSmile(req, env, json);
       }
       if (path === "/ai/quota" && req.method === "POST") return handleQuota(req, env, json);
-      if (path === "/vid/credits" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); return json({ credits: await vidCredits(env, d), presets: Object.keys(VID_PRESETS) }); }
+      if (path === "/vid/credits" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); return json({ credits: await vidCredits(env, d), presets: Object.keys(VID_PRESETS), reels: Object.fromEntries(Object.entries(REELS).map(([k, v]) => [k, v.in])) }); }
       if (path === "/vid/start" && req.method === "POST") return vidStart(req, env, json);
+      if (path === "/vid/photo" && req.method === "POST") return vidPhoto(req, env, json);
       if (path === "/vid/status" && req.method === "POST") return vidStatus(req, env, json);
       if (path === "/vid/file" && req.method === "GET") return vidFile(url, env);
       if (path === "/admin" && req.method === "GET") return adminPage();
