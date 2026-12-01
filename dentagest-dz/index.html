@@ -528,6 +528,8 @@ nav.tabs a .ind{position:absolute;top:-7px;left:50%;width:28px;height:4px;margin
 .rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.rdg button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:6px;text-align:left;color:var(--ink);font:inherit}.rdg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#000;display:block}.rdg small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.25}
 .rd-pick{display:flex;align-items:center;justify-content:center;min-height:170px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;background:var(--surface2)}.rd-pick span{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);text-align:center;padding:12px}.rd-pick .i{width:34px;height:34px}.rd-pick img{max-width:100%;max-height:260px;border-radius:10px}
 .rd-big img{width:100%;border-radius:12px;background:#000;display:block}
+.lb-acts{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px;margin-bottom:14px;display:grid;gap:10px}.lb-acts.late{border:2px solid var(--crit,#C0392F)}.lb-acts .row{flex-wrap:wrap;gap:8px}
+.lb-warn{display:block;margin-top:4px;color:var(--crit,#C0392F);font-size:12.5px;font-weight:800}
 .lb-home{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border:2px solid var(--accent)}.lb-home span{flex:1}
 .pay-ask{display:flex;justify-content:center;margin:14px 0 4px}
 .pay-fb{border:2px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:14px;margin:0 0 14px}.pay-fb b{display:block;font-size:17px}.pay-fb p{margin:4px 0 10px;color:var(--muted)}.pay-fb.done{font-weight:700}
@@ -3614,7 +3616,7 @@ function createSheet(){
  '<div class="list">'+t('data-a="go" data-h="reel"','reel','Studio : tous les modèles','Galerie, filtres, modèles Premium')+t('data-a="go" data-h="photo"','photo','Studio photo','Avant/après en image, logo et filigrane')+t('data-a="ai-open"','sourire','DentaGest IA <span class="sr-prem">PREMIUM</span>','L’assistant vocal qui fait le travail pour vous')+t('data-a="rdv-new"','agenda','Rendez-vous','Planifier une consultation')+t('data-a="pat-new"','patients','Patient','Nouvelle fiche')+t('data-a="ordo-new"','ordonnances','Ordonnance','Rédiger et imprimer')+t('data-a="pers-open"','modeles','Ordonnance personnalisée','Style, couleurs et logo')+t('data-a="pay-new"','caisse','Paiement','Encaisser un acte')+t('data-a="dv-new"','caisse','Devis','Plan de traitement chiffré, en PDF')+t('data-a="fac-new"','facture','Facture','Pour le remboursement : CNAS, mutuelle, assurance')+t('data-a="lb-new"','labo','Travail labo','Prothèse envoyée au laboratoire')+t('data-a="go" data-h="labo"','labo','Prothèses & labo','Ce qui est chez le prothésiste, ce qui revient')+t('data-a="rd-new"','radio','Radio','Photo de la radio, dans le dossier du patient')+t('data-a="dp-new"','depense','Dépense','Loyer, salaires, fournitures…')+t('data-a="cert-new"','ordonnances','Certificat','Arrêt de travail, présence, soins')+t('data-a="go" data-h="attente"','attente','Salle d’attente','Arrivées et patients au fauteuil')+t('data-a="go" data-h="stats"','stats','Statistiques','Recettes et activité du cabinet')+t('data-a="go" data-h="caisse"','caisse','Caisse','Recettes et impayés')+t('data-a="go" data-h="parametres"','parametres','Paramètres','Cabinet, en-tête, données')+'</div>');
 }
 const pill=s=>'<span class="pill s-'+s+'">'+esc(STATUTS[s]||s)+'</span>';
-function rdvRow(r,withDate){const p=pat(r.patientId);return '<div class="item"><span class="time num">'+esc(r.heure)+'</span><button class="grow" data-a="rdv-edit" data-id="'+r.id+'" style="text-align:left"><b>'+esc(pname(p))+'</b><small>'+(withDate?fr(r.date)+' · ':'')+esc(r.motif||'')+(r.duree?' · '+r.duree+' min':'')+(r.note?' · '+esc(r.note):'')+'</small></button><button data-a="rdv-cycle" data-id="'+r.id+'" aria-label="Changer le statut">'+pill(r.statut)+'</button></div>'}
+function rdvRow(r,withDate){const p=pat(r.patientId);return '<div class="item"><span class="time num">'+esc(r.heure)+'</span><button class="grow" data-a="rdv-edit" data-id="'+r.id+'" style="text-align:left"><b>'+esc(pname(p))+'</b><small>'+(withDate?fr(r.date)+' · ':'')+esc(r.motif||'')+(r.duree?' · '+r.duree+' min':'')+(r.note?' · '+esc(r.note):'')+'</small>'+(lbWait(r)?'<span class="lb-warn">⚠️ Prothèse pas encore reçue du labo</span>':'')+'</button><button data-a="rdv-cycle" data-id="'+r.id+'" aria-label="Changer le statut">'+pill(r.statut)+'</button></div>'}
 const byTime=(a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure);
 
 function vAccueil(){
@@ -4105,6 +4107,10 @@ const SN_MSG=[
  {id:'first-pat',every:1,when:()=>!snReal().length,fr:()=>'On commence ? Ajoutez votre premier patient, je vous montre où.',ar:()=>'نبدأ؟ أضف مريضك الأول، سأريك أين.',btn:['Montre-moi','أرِني'],go:()=>snTour('pat-add')},
  {id:'first-rdv',every:2,when:()=>snReal().length&&!S.rdv.filter(r=>!r.ex).length,fr:()=>'Vos patients sont là. Prochaine étape : votre premier rendez-vous dans l’agenda.',ar:()=>'مرضاك هنا. الخطوة التالية: موعدك الأول في الأجندة.',btn:['Montre-moi','أرِني'],go:()=>snTour('rdv-add')},
  {id:'rappels',every:1,when:()=>new Date().getHours()>=15&&snTomorrow().length>0,fr:()=>{const n=snTomorrow().length;return n+' patient'+(n>1?'s':'')+' à rappeler pour demain. Un message WhatsApp suffit, il est déjà écrit.'},ar:()=>snTomorrow().length+' مريض للتذكير غدًا. رسالة واتساب تكفي، وهي مكتوبة مسبقًا.',btn:['Envoyer les rappels','إرسال التذكيرات'],go:()=>snTour('rappels')},
+ {id:'labo',every:1,when:()=>typeof lbLate==='function'&&(S.labo.some(lbLate)||S.labo.some(x=>x.statut==='recu')),
+  fr:()=>{const l=S.labo.filter(lbLate),r=S.labo.filter(x=>x.statut==='recu');if(l.length){const x=l[0];return 'Labo : '+x.type.toLowerCase()+' de '+pname(pat(x.patientId))+' aurait dû revenir le '+fr(x.retour)+(l.length>1?' (et '+(l.length-1)+' autre'+(l.length>2?'s':'')+')':'')+'. Je vous aide à relancer le labo ?'}return r.length+' prothèse'+(r.length>1?'s':'')+' reçue'+(r.length>1?'s':'')+' du labo, à poser. On prévient le patient ?'},
+  ar:()=>{const l=S.labo.filter(lbLate),r=S.labo.filter(x=>x.statut==='recu');if(l.length){const x=l[0];return 'المخبر: تركيبة '+pname(pat(x.patientId))+' كان يجب أن تعود يوم '+fr(x.retour)+'. نُذكّر المخبر؟'}return r.length+' تركيبة وصلت من المخبر وتنتظر التركيب. نُعلم المريض؟'},
+  btn:['Voir','عرض'],go:()=>{const l=S.labo.filter(lbLate),r=S.labo.filter(x=>x.statut==='recu'),x=l[0]||r[0];ui.lbf=l.length?'retard':'poser';location.hash='#labo';setTimeout(()=>{if(x)lbForm(x)},450)}},
  {id:'impayes',every:7,when:()=>snUnpaid().length>0,fr:()=>{const l=snUnpaid();return l.length+' paiement'+(l.length>1?'s':'')+' pas encore réglé'+(l.length>1?'s':'')+' : '+da(l.reduce((s,x)=>s+reste(x),0))+' au total.'},ar:()=>{const l=snUnpaid();return l.length+' دفعة غير مسدّدة: '+da(l.reduce((s,x)=>s+reste(x),0))+' في المجموع.'},btn:['Voir les impayés','عرضها'],go:()=>snTour('impayes')},
  {id:'backup',every:7,when:()=>Store.mode!=='cloud'&&snReal().length>=5&&Date.now()-Number(lsGet('dg_sn_bk')||0)>14*864e5,fr:()=>'Vos données sont sur ce téléphone. Une sauvegarde de temps en temps, et rien ne se perd.',ar:()=>'بياناتك موجودة على هذا الهاتف. احفظ نسخة من حين لآخر حتى لا تضيع.',btn:['Sauvegarder','حفظ نسخة'],go:()=>snTour('backup')},
  {id:'tip-rappel',every:9999,when:()=>LIC.status==='trial'&&LIC.daysLeft<=5&&snReal().length>0,fr:()=>'Astuce : les rappels WhatsApp réduisent les rendez-vous oubliés. Je vous montre ?',ar:()=>'نصيحة: تذكيرات واتساب تقلّل المواعيد المنسية. أريك؟',btn:['Montre-moi','أرِني'],go:()=>snTour('rappels')},
@@ -4888,6 +4894,10 @@ const lbSt=k=>LB_ST.find(s=>s[0]===k)||LB_ST[0];
 const lbOpen=x=>['empreinte','envoye','essayage','refaire'].includes(x.statut||'empreinte');
 const lbLate=x=>lbOpen(x)&&!!x.retour&&x.retour<today();
 const lbLabs=()=>[...new Set(S.labo.map(x=>x.labo).filter(Boolean))];
+const lbTelOf=n=>{const k=norm(n||'').trim();if(!k)return '';const l=S.labo.filter(x=>norm(x.labo||'').trim()===k&&x.labTel).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return l.length?l[0].labTel:''};
+const lbLabMsg=x=>'Bonjour, ici '+(S.config.cabinet||'le cabinet')+' ('+(S.config.praticien||'')+'). Où en est le travail : '+x.type+(x.dents?' (dent '+x.dents+')':'')+' pour '+pname(pat(x.patientId))+', envoyé le '+fr(x.envoyeLe||x.date)+(x.retour?', prévu pour le '+fr(x.retour):'')+' ? Merci.';
+const lbPatMsg=x=>{const p=pat(x.patientId)||{};return 'Bonjour'+(p.prenom?' '+p.prenom:'')+', ici '+(S.config.cabinet||'votre cabinet dentaire')+'. Bonne nouvelle : votre '+x.type.toLowerCase()+' est prête. Appelez-nous'+(S.config.tel?' au '+S.config.tel:'')+' pour fixer le rendez-vous de pose. À bientôt !'};
+const lbWait=r=>{if(!r||r.date<today()||!/pose|scell|essay|prot|couronn|bridge|facette|inlay|onlay|dentier|stellite|goutti/i.test(norm(r.motif||'')))return null;return S.labo.find(x=>x.patientId===r.patientId&&lbOpen(x))||null};
 const lbRow=x=>'<button class="item" data-a="lb-edit" data-id="'+x.id+'"><span class="av" style="border-radius:12px;background:var(--accent-soft);color:var(--accent)">'+ic('labo')+'</span><span class="grow"><b>'+esc(x.type)+(x.dents?' · dent '+esc(x.dents):'')+'</b><small>'+(route()==='patients'?'':esc(pname(pat(x.patientId)))+' · ')+(x.labo?esc(x.labo)+' · ':'')+(lbOpen(x)&&x.retour?'retour prévu le '+fr(x.retour):x.statut==='pose'?'posé le '+fr(x.poseLe||x.date):fr(x.date))+'</small></span><span class="pill '+(lbLate(x)?'crit':lbSt(x.statut)[2])+'">'+(lbLate(x)?'En retard':lbSt(x.statut)[1])+'</span></button>';
 function vLabo(){
  const f=ui.lbf||'cours',all=[...S.labo].sort((a,b)=>(a.retour||a.date||'').localeCompare(b.retour||b.date||''));
@@ -4903,17 +4913,21 @@ function lbForm(x){
  openForm(x.id?'Travail de laboratoire':'Nouveau travail de laboratoire',[
   {k:'patientId',l:'Patient',t:'select',v:x.patientId||'',o:patOptions(),req:1,full:1},
   {k:'type',l:'Prothèse',v:x.type||'',list:LB_TYPES,req:1},{k:'dents',l:'Dent(s)',v:x.dents||''},
-  {k:'labo',l:'Laboratoire',v:x.labo||'',list:lbLabs()},{k:'teinte',l:'Teinte',v:x.teinte||'',list:['A1','A2','A3','A3.5','B1','B2','C2','D2','BL2']},
+  {k:'labo',l:'Laboratoire',v:x.labo||'',list:lbLabs()},{k:'labTel',l:'Téléphone du labo (WhatsApp)',t:'tel',v:x.labTel||lbTelOf(x.labo)},{k:'teinte',l:'Teinte',v:x.teinte||'',list:['A1','A2','A3','A3.5','B1','B2','C2','D2','BL2']},
   {k:'statut',l:'Étape',t:'select',v:x.statut||'empreinte',o:LB_ST.map(s=>[s[0],s[1]])},{k:'prix',l:'Prix du labo (DA)',t:'number',v:x.prix??''},
   {k:'date',l:'Date de l’empreinte',t:'date',v:x.date||today(),req:1},{k:'retour',l:'Retour prévu du labo',t:'date',v:x.retour||addDays(today(),7)},
   {k:'note',l:'Note (facultatif)',t:'textarea',v:x.note||'',full:1}
  ],o=>{const y={...x,...o,id:x.id||newId()};if(y.statut==='recu'&&!y.recuLe)y.recuLe=today();if(y.statut==='pose'&&!y.poseLe)y.poseLe=today();if(y.statut==='envoye'&&!y.envoyeLe)y.envoyeLe=today();
   Store.save('labo',y);closeSheet();render();toast('Travail labo enregistré')});
  if(x.id){const i=LB_ST.findIndex(s=>s[0]===(x.statut||'empreinte')),nx=x.statut==='refaire'?LB_ST[1]:LB_ST[i+1];
-  $('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="lb-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button>'+(nx&&x.statut!=='pose'?'<button class="btn" data-a="lb-next" data-id="'+x.id+'">'+ic('next')+esc(nx[1])+'</button>':''))}
+  $('.sheet-f').insertAdjacentHTML('afterbegin','<button class="btn danger" data-a="lb-del" data-id="'+x.id+'" style="margin-right:auto">Supprimer</button>'+(nx&&x.statut!=='pose'?'<button class="btn" data-a="lb-next" data-id="'+x.id+'">'+ic('next')+esc(nx[1])+'</button>':''));
+  const tel=x.labTel||lbTelOf(x.labo),pt=pat(x.patientId)||{},acts=[];
+  if(lbOpen(x)&&x.statut!=='empreinte')acts.push(tel?'<a class="btn'+(lbLate(x)?' pri':'')+'" href="https://wa.me/'+waNum(tel)+'?text='+encodeURIComponent(lbLabMsg(x))+'" target="_blank" rel="noopener">'+ic('wa')+'Relancer le labo</a>':'<span class="pay-note">Ajoutez le téléphone du labo pour le relancer sur WhatsApp en 1 touche.</span>');
+  if(x.statut==='recu')acts.push((pt.tel?'<a class="btn pri" href="https://wa.me/'+waNum(pt.tel)+'?text='+encodeURIComponent(lbPatMsg(x))+'" target="_blank" rel="noopener">'+ic('wa')+'Prévenir le patient</a>':'')+'<button class="btn" data-a="lb-rdv" data-id="'+x.id+'">'+ic('calplus')+'RDV de pose</button>');
+  if(acts.length)$('#sheet-b').insertAdjacentHTML('afterbegin','<div class="lb-acts'+(lbLate(x)?' late':'')+'">'+(lbLate(x)?'<b>⚠️ En retard depuis le '+fr(x.retour)+'</b>':x.statut==='recu'?'<b>✅ Reçu du labo'+(x.recuLe?' le '+fr(x.recuLe):'')+'</b>':'')+'<div class="row">'+acts.join('')+'</div></div>')}
 }
 function lbNext(id){const x=S.labo.find(y=>y.id===id);if(!x)return;const i=LB_ST.findIndex(s=>s[0]===(x.statut||'empreinte')),nx=x.statut==='refaire'?'envoye':(LB_ST[i+1]||[])[0];if(!nx)return;
- const y={...x,statut:nx};if(nx==='envoye')y.envoyeLe=today();if(nx==='recu')y.recuLe=today();if(nx==='pose')y.poseLe=today();Store.save('labo',y);closeSheet();render();toast(lbSt(nx)[1]+' ✅')}
+ const y={...x,statut:nx};if(nx==='envoye')y.envoyeLe=today();if(nx==='recu')y.recuLe=today();if(nx==='pose')y.poseLe=today();Store.save('labo',y);closeSheet();render();toast(lbSt(nx)[1]+' ✅');if(nx==='recu')setTimeout(()=>lbForm(S.labo.find(z=>z.id===id)),350)}
 
 /* =====================================================================
    Dépenses du cabinet (le prix des travaux labo est compté à part, automatiquement)
@@ -5248,6 +5262,7 @@ const A={
  'lb-next'(d){lbNext(d.id)},
  'lb-del'(d){ask('Supprimer ce travail de laboratoire ?','Supprimer',()=>{Store.del('labo',d.id);render();toast('Supprimé')})},
  'lb-f'(d){ui.lbf=d.k;render()},
+ 'lb-rdv'(d){const x=S.labo.find(y=>y.id===d.id);if(!x)return;closeSheet();rdvForm({patientId:x.patientId,date:addDays(today(),1),motif:'Pose '+x.type.toLowerCase()+(x.dents?' (dent '+x.dents+')':''),duree:30})},
  'dp-new'(){dpForm()},
  'dp-edit'(d){dpForm(S.depenses.find(x=>x.id===d.id))},
  'dp-del'(d){ask('Supprimer cette dépense ?','Supprimer',()=>{Store.del('depenses',d.id);render();toast('Dépense supprimée')})},
@@ -5293,6 +5308,7 @@ document.addEventListener('input',e=>{
  if(DV&&t.dataset&&t.dataset.dv){dvInput(t);return}
  if(FC&&t.dataset&&t.dataset.fc){t.checked?FC.sel.add(t.dataset.fc):FC.sel.delete(t.dataset.fc);facTot();return}
  if(TF&&t.dataset&&t.dataset.tf){const r=TF[+t.dataset.i];if(r){if(t.dataset.tf==='n')r[0]=t.value;else r[1]=Number(t.value)||0}return}
+ if(t.id==='f_labo'&&formCb){const tl=$('#f_labTel'),v=lbTelOf(t.value);if(tl&&v&&!tl.value)tl.value=v;return}
  if(t.id==='f_acte'&&formCb){const m=$('#f_montant'),tp=tarifOf(t.value);if(m&&tp&&!m.value)m.value=tp;return}
  if(t.id&&t.id.indexOf('ob_')===0){if(t.id==='ob_wa')t.dataset.touched='1';if(t.id==='ob_tel'){const w=$('#ob_wa');if(w&&!w.dataset.touched)w.value=t.value}onbPrev();return}
  if(ED&&edSel()&&(t.id==='e_txt'||t.id==='e_s'||t.id==='e_w'||t.id==='e_h')){const e=edSel();if(t.id==='e_txt')e.txt=t.value;else e[{e_s:'s',e_w:'w',e_h:'h'}[t.id]]=Number(t.value);edCanvas();return}
