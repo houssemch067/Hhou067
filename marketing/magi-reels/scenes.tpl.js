@@ -18,6 +18,14 @@ function hook(t){ if(t>D) return; if(CFG.hook.length) pill(CFG.hook,260,-1,D-0.0
   if(TZ&&t>=TZ&&t<TZ+0.14){ X.save(); X.globalAlpha=0.85*(1-pr(t,TZ,TZ+0.14)); X.fillStyle='#FFFFFF'; X.fillRect(0,0,1080,1920); X.restore(); } }
 
 
+/* écran d'ordinateur (portable) pour les captures PC 1440×900 */
+const LP={w:1020,x:30,y:640};LP.h=Math.round(LP.w*900/1440);
+function laptop(im,yy,z,a,f,k){ const cx=540,cy=yy+LP.h/2; f=f||[.5,.5]; k=k||0; const fx=LP.x+f[0]*LP.w,fy=yy+f[1]*LP.h; X.save(); X.globalAlpha=a; X.translate(cx,cy+60*k); X.scale(z,z); X.translate(-(cx+(fx-cx)*k),-(cy+(fy-cy)*k));
+  const b=16,x=LP.x,y=yy,w=LP.w,h=LP.h; sh(70,28,0.5); X.fillStyle='#16181A'; rr(x-b,y-b,w+2*b,h+2*b+10,26); X.fill(); nsh();
+  X.save(); rr(x,y,w,h,8); X.clip(); X.fillStyle='#F2F4F3'; X.fillRect(x,y,w,h); if(im) X.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,x,y,w,h); X.restore();
+  const g=X.createLinearGradient(0,y+h+b+10,0,y+h+b+52); g.addColorStop(0,'#C9CDD2'); g.addColorStop(1,'#7D848B'); X.fillStyle=g;
+  X.beginPath(); X.moveTo(x-b-40,y+h+b+10); X.lineTo(x+w+b+40,y+h+b+10); X.lineTo(x+w+b+10,y+h+b+46); X.lineTo(x-b-10,y+h+b+46); X.closePath(); X.fill();
+  X.fillStyle='#5E656C'; rr(cx-90,y+h+b+10,180,12,6); X.fill(); X.restore(); }
 /* 2) La vraie appli dans un téléphone, écran par écran, avec le « tap » */
 const SW=1170,SH=1992,PH_H=1360,PH_W=Math.round(PH_H/(SH/SW)),PH={x:Math.round(540-PH_W/2),y:450,w:PH_W,h:PH_H,r:Math.round(PH_W*0.16)};
 const SEG=[];{let t=D;CFG.screens.forEach(s=>{SEG.push({...s,s:t,e:t+s.dur});t+=s.dur;});}
@@ -28,6 +36,9 @@ SCENE_LIST.push(['appBg',appBg]);
 function appScene(t){ const sg=SEG.find(s=>t>=s.s&&t<s.e)||(t>=D&&t<VEND?SEG[SEG.length-1]:null); if(!sg||t<D||t>=VEND) return;
   const im=brFrame(sg.img,0,1); if(!im) return; const first=sg===SEG[0], last=sg===SEG[SEG.length-1];
   const a=(first?ease(pr(t,D,D+0.3)):1)*(last?1-pr(t,VEND-0.15,VEND):1);
+  if(sg.pc){ const yy=LP.y+(first?(1-ease(pr(t,D,D+0.38)))*560:0), sw=first?1:ease(pr(t,sg.s,sg.s+0.3)), k=ease(pr(t,sg.s+0.45,sg.s+1.5)), z=1+0.95*k+0.05*pr(t,sg.s+1.5,sg.e);
+    laptop(im,yy+(1-sw)*120,z,a*sw,sg.f,k);
+  } else {
   const yy=PH.y+(first?(1-ease(pr(t,D,D+0.38)))*560:0), bz=Math.round(PH.w*0.032), Rr={x:PH.x+bz,y:yy+bz,w:PH.w-2*bz,h:PH.h-2*bz,r:PH.r-bz};
   X.save(); X.globalAlpha=a; sh(70,28,0.5); X.fillStyle='#111'; rr(PH.x,yy,PH.w,PH.h,PH.r); X.fill(); nsh();
   X.save(); rr(Rr.x,Rr.y,Rr.w,Rr.h,Rr.r); X.clip(); const iw=im.naturalWidth,ih=im.naturalHeight,sc=Rr.w/iw,dw=iw*sc,dh=ih*sc,dx=Rr.x,dy=Rr.y;
@@ -36,13 +47,14 @@ function appScene(t){ const sg=SEG.find(s=>t>=s.s&&t<s.e)||(t>=D&&t<VEND?SEG[SEG
   if(sg.tap){ const ph=t-(sg.s+sg.tap_at); const px=dx+sg.tap[0]*sc,py=dy+sg.tap[1]*sc;
     if(ph>-0.45&&ph<0){ const k=ease(pr(ph,-0.45,0)); X.save(); X.globalAlpha=a*0.9; X.fillStyle='rgba(255,255,255,0.85)'; X.strokeStyle='#111'; X.lineWidth=3; X.beginPath(); X.arc(px+(1-k)*90,py+(1-k)*120,24,0,7); X.fill(); X.stroke(); X.restore(); }
     if(ph>=0&&ph<0.9){ X.strokeStyle=ACC; X.lineWidth=7; X.globalAlpha=a*(1-pr(ph,0.5,0.9)); X.beginPath(); X.arc(px,py,26+ph*80,0,7); X.stroke(); X.fillStyle=ACC; X.globalAlpha=a*0.55*(1-pr(ph,0,0.5)); X.beginPath(); X.arc(px,py,24,0,7); X.fill(); } }
-  X.restore(); X.fillStyle='#111'; rr(540-PH.w*0.17,yy+bz+10,PH.w*0.34,PH.w*0.055,PH.w*0.03); X.fill(); X.restore();
+  X.restore(); X.fillStyle='#111'; rr(540-PH.w*0.17,yy+bz+10,PH.w*0.34,PH.w*0.055,PH.w*0.03); X.fill(); X.restore(); }
   /* titre de l'écran */
   const k=back(pr(t,sg.s+0.08,sg.s+0.38)); X.save(); X.globalAlpha=Math.min(1,k)*a; X.translate(540,250); X.scale(0.9+0.1*k,0.9+0.1*k);
   X.font=OF(900,66); let fs=66; while(X.measureText(sg.label).width>1000&&fs>40){fs-=2;X.font=OF(900,fs);} lt(sg.label,0,0,fs,'#FFFFFF','center',900,12);
   if(sg.sub) lt(sg.sub,0,82,40,ACC,'center',800,8); X.restore(); }
 SCENE_LIST.push(['appScene',appScene]);
 function coldOpen(t){ if(!CFG.tzApp||t>=TZ) return; const sg=SEG[SEG.length-1], im=brFrame(sg.img,0,1); if(!im) return;
+  if(sg.pc){ laptop(im,LP.y,1.95-0.05*ease(pr(t,0,TZ)),1,sg.f,1); return; }
   const z=1.22-0.1*ease(pr(t,0,TZ)), cy=PH.y+PH.h/2+40; X.save(); X.translate(540,cy); X.scale(z,z); X.translate(-540,-cy);
   const bz=Math.round(PH.w*0.032), Rr={x:PH.x+bz,y:PH.y+bz,w:PH.w-2*bz,h:PH.h-2*bz,r:PH.r-bz};
   sh(70,28,0.5); X.fillStyle='#111'; rr(PH.x,PH.y,PH.w,PH.h,PH.r); X.fill(); nsh();

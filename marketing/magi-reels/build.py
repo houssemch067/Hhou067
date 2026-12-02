@@ -18,45 +18,53 @@ TAP = {"sn_panel": [293, 579], "sn_tour": [414, 1181], "facture": [820, 1893], "
 def scr(img, dur, label, tap=None, tap_at=1.0, sub=None):
     return {"img": img, "dur": dur, "label": label, "sub": sub, "tap": TAP.get(img) if tap else None, "tap_at": tap_at}
 
+# where the camera pushes in on each PC screen (fractions of the 1440×900 shot)
+PCF = {"sn_panel": [.09, .45], "rdv_form": [.75, .5], "patient_chart": [.6, .62], "agenda": [.42, .3], "attente": [.36, .35],
+       "accueil": [.42, .45], "facture": [.47, .5], "ordo_empty": [.6, .45], "patients_search": [.38, .28], "stats": [.5, .35]}
+
+def pc(img, dur, label, sub="Aussi sur ordinateur 💻"):
+    """the same app on a computer (shots_pc/, 1440×900 @2x) shown in a laptop, with a push-in on PCF"""
+    return {"img": "pc_" + img, "dur": dur, "label": label, "sub": sub, "tap": None, "tap_at": 1.0, "pc": True, "f": PCF.get(img, [.5, .5])}
+
 R = {
  "R01": dict(tz=[3.4, .49], name="snina-salam", v=G1, t0=0.9, t1=4.68, cx=[[0, .49]], hook=["Je vous présente Snina 🦷"],
    caps=[[("سلام!", 0.95, 1.5), ("أنا", 1.82, 2.08), ("سنينة!", 2.08, 2.7)]],
-   screens=[scr("sn_panel", 2.7, "Je veux… 1 touche 👆", True, 1.3), scr("ordo_filled", 2.5, "…et c’est fait ✅")],
+   screens=[scr("sn_panel", 2.7, "Je veux… 1 touche 👆", True, 1.3), pc("sn_panel", 2.5, "Snina aussi sur PC 💻", sub="Même appli, mêmes données")],
    tag="Snina, votre aide dans l’appli", share=["📲 Envoyez-la au confrère", "qui déteste les applis 😅"], mood="quirky", seed=11),
  "R02": dict(tz=[8.6, .5], name="snina-aide", v=G1, t0=4.8, t1=9.7, cx=[[0, .5]], hook=["POV : l’appli te paraît", "compliquée 😩"],
-   screens=[scr("sn_tour", 2.7, "Snina montre où toucher", True, 1.4), scr("rdv_form", 2.5, "…ou le fait pour vous ✅")],
+   screens=[scr("sn_tour", 2.7, "Snina montre où toucher", True, 1.4), pc("rdv_form", 2.5, "…ou le fait pour vous ✅")],
    tag="Aucune formation nécessaire", share=["📲 Envoyez-la au confrère", "qui « n’a pas le temps » 😅"], mood="quirky", seed=12),
  "R03": dict(tz=[12.4, .46], name="papier", v=G1, t0=10.6, t1=14.82, cx=[[0, .46]], hook=["Ton cabinet en 2026 :", "📚📚📚📚"],
-   screens=[scr("patient", 2.6, "Tout le dossier, 1 écran"), scr("patient_chart", 2.6, "Même le schéma dentaire 🦷")],
+   screens=[scr("patient", 2.6, "Tout le dossier, 1 écran"), pc("patient_chart", 2.6, "Même le schéma dentaire 🦷")],
    tag="Le dossier patient, sans papier", share=["📲 Envoyez-la au confrère", "qui a encore des classeurs 📚"], mood="lofi", seed=13),
  "R04": dict(tz=[18.6, .43], name="rappels", v=G1, t0=14.94, t1=19.86, cx=[[0, .33], [4.9, .43]], hook=["Rappeler 20 patients", "demain ? 📞"],
-   screens=[scr("rappels", 2.8, "1 touche = WhatsApp prêt", True, 1.3), scr("agenda", 2.4, "Tout le monde est prévenu ✅")],
+   screens=[scr("rappels", 2.8, "1 touche = WhatsApp prêt", True, 1.3), pc("agenda", 2.4, "Tout le monde est prévenu ✅")],
    tag="Les rappels WhatsApp en 1 touche", share=["📲 Envoyez-la au confrère", "qui appelle encore un par un 📞"], mood="lofi", seed=14),
  "R05": dict(tz="app", name="attente", v=G1, t0=19.98, t1=24.58, cx=[[0, .52]], hook=["« C’est mon tour ? » 🙄", "×50 par jour"],
-   screens=[scr("attente", 2.8, "La salle d’attente en direct"), scr("agenda", 2.3, "Chacun sait quand c’est son tour ✅")],
+   screens=[scr("attente", 2.8, "La salle d’attente en direct"), pc("attente", 2.3, "Sur l’écran de l’accueil ✅")],
    tag="Une salle d’attente enfin calme", share=["📲 Envoyez-la au confrère", "à la salle d’attente pleine 😅"], mood="quirky", seed=15),
  "R06": dict(tz=[26.2, .5], name="snina-fete", v=G1, t0=24.7, t1=30.0, cx=[[0, .5]], hook=["Snina vous attend 🎉"],
-   screens=[scr("accueil", 2.6, "Tout votre cabinet…"), scr("sn_panel", 2.6, "…et une aide qui guide 🦷")],
+   screens=[pc("accueil", 2.6, "Tout votre cabinet…"), scr("sn_panel", 2.6, "…et une aide qui guide 🦷")],
    tag="Essayez-la 7 jours, gratuitement", share=["📲 Envoyez-la au confrère", "qui cherche une appli simple"], mood="quirky", seed=16),
  "R07": dict(tz="app", name="facture", v=G2, t0=0.32, t1=4.74, cx=[[0, .42]], hook=["Elle veut une facture", "pour l’assurance 🧾"],
    caps=[[("دكتور،", 0.2, 0.67), ("اعطيني", 0.74, 1.22), ("فاكتورة", 1.24, 1.72)], [("باش", 1.72, 1.92), ("نخلّص", 1.92, 2.24), ("من", 2.24, 2.36), ("لاسورانس", 2.36, 2.82)]],
-   screens=[scr("facture", 2.7, "Cochez les actes 👆", True, 1.4, "CNAS, CASNOS, mutuelle"), scr("facture_pdf", 2.7, "La facture PDF ✅", sub="Somme en lettres · Acquittée")],
+   screens=[pc("facture", 2.7, "Cochez les actes 👆", "CNAS, CASNOS, mutuelle"), scr("facture_pdf", 2.7, "La facture PDF ✅", sub="Somme en lettres · Acquittée")],
    tag="Nouveau : la facture assurance", share=["📲 Envoyez-la au confrère", "dont les patients demandent des factures"], mood="lofi", seed=17),
  "R08": dict(tz="app", name="ordonnance", v=G2, t0=5.3, t1=9.78, cx=[[0, .42]], hook=["21 h… encore des", "ordonnances à la main ✍️"],
-   screens=[scr("ordo_empty", 2.6, "1 touche = 1 médicament", True, 1.2), scr("ordo_filled", 2.6, "Aperçu en direct ✅")],
+   screens=[pc("ordo_empty", 2.6, "1 clic = 1 médicament"), scr("ordo_filled", 2.6, "Aperçu en direct ✅")],
    tag="L’ordonnance en 1 touche", share=["📲 Envoyez-la au confrère", "qui finit encore à 21 h 😮‍💨"], mood="suspense", seed=18, drop=4.95),
  "R09": dict(tz="app", name="rdv-manque", v=G2, t0=10.6, t1=14.98, cx=[[0, .62]], mute=[[0, 4.5]], hook=["Encore un fauteuil", "vide… 😤"],
-   screens=[scr("rappels", 2.7, "La veille : un WhatsApp", True, 1.3), scr("agenda", 2.5, "Des RDV confirmés ✅")],
+   screens=[scr("rappels", 2.7, "La veille : un WhatsApp", True, 1.3), pc("agenda", 2.5, "Des RDV confirmés ✅")],
    tag="Moins de rendez-vous manqués", share=["📲 Envoyez-la au confrère", "qui attend encore ses patients 😤"], mood="suspense", seed=19, drop=5.1),
  "R10": dict(tz="app", name="dossier", v=G2, t0=15.9, t1=19.94, cx=[[0, .56], [2.06, .56], [2.1, .74]], hook=["Le dossier", "introuvable 😩"],
    caps=[[("وين", 2.16, 2.4), ("راح", 2.4, 2.55)], [("الدوسي", 2.7, 2.95), ("تاعها؟", 2.95, 3.2)]],
-   screens=[scr("patients", 2.4, "Tapez 3 lettres…", True, 1.0), scr("patients_search", 2.6, "…trouvé ✅")],
+   screens=[scr("patients", 2.4, "Tapez 3 lettres…", True, 1.0), pc("patients_search", 2.6, "…trouvé ✅")],
    tag="Un patient retrouvé en 2 secondes", share=["📲 Envoyez-la au confrère", "qui cherche encore dans les tiroirs"], mood="lofi", seed=20),
  "R11": dict(tz="app", name="caisse", v=G2, t0=20.06, t1=24.98, cx=[[0, .3], [4.9, .4]], hook=["Fin du mois :", "j’ai encaissé combien ? 🧮"],
-   screens=[scr("stats", 2.7, "Vos chiffres en direct 📊"), scr("impayes", 2.6, "…et le reste à encaisser")],
+   screens=[pc("stats", 2.7, "Vos chiffres en direct 📊"), scr("impayes", 2.6, "…et le reste à encaisser")],
    tag="La caisse, sans calculatrice", share=["📲 Envoyez-la au confrère", "qui compte encore à la main 🧮"], mood="lofi", seed=21),
  "R12": dict(tz=[27.0, .5], name="fin-heureuse", v=G2, t0=25.1, t1=30.0, wide=True, hook=["Le cabinet après", "DentaGest 😌"],
-   screens=[scr("accueil", 2.6, "Agenda, patients, caisse…"), scr("facture_pdf", 2.6, "…ordonnances & factures ✅")],
+   screens=[pc("accueil", 2.6, "Agenda, patients, caisse…"), scr("facture_pdf", 2.6, "…ordonnances & factures ✅")],
    tag="Tout votre cabinet, 1 seule appli", share=["📲 Envoyez-la à votre équipe", "😌"], mood="lofi", seed=22),
  "N01": dict(tz=[11.0, .5], name="nouveautes-labo-radios-depenses", v=S + "/news/demo_a.mp4", t0=0.0, t1=20.9, full=True, hook=[],
    screens=[], tag="Nouveau : labo, radios, dépenses", share=["📲 Envoyez-la au confrère", "qui attend encore son labo 😅"], mood="lofi", seed=31),
@@ -120,7 +128,8 @@ def prep(k):
     sh("ffmpeg -v error -y -i %s/vid.mov -i %s/aud.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest %s/src.mov" % (W, W, W))
     # --- screens
     for s in c["screens"]:
-        sh("ffmpeg -v error -y -i %s/shots/%s.png -q:v 1 %s/broll/%s_0001.jpg" % (HERE, s["img"], W, s["img"]))
+        src = "%s/shots_pc/%s.png" % (HERE, s["img"][3:]) if s.get("pc") else "%s/shots/%s.png" % (HERE, s["img"])
+        sh("ffmpeg -v error -y -i %s -q:v 1 %s/broll/%s_0001.jpg" % (src, W, s["img"]))
     # --- captions
     segs = [{"start": L[0][1] + TZ, "end": L[-1][2] + TZ, "text": " ".join(w for w, _, _ in L),
              "words": [{"word": " " + w, "start": a + TZ, "end": b + TZ} for w, a, b in L]} for L in c.get("caps", [])]
