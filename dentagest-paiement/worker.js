@@ -786,7 +786,7 @@ async function vidStart(req, env, json) {
 var navigatorSafe = (env) => !!env.GEM;
 async function omniCreate(env, json, d, body, meta) {
   let r, j;
-  try { r = await gem(env, "v1/interactions", { method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(6e4) }); j = await r.json().catch(() => ({})); } catch (e) { r = { ok: false, status: 0 }; j = { error: String(e) }; }
+  try { r = await gem(env, "v1beta/interactions", { method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(6e4) }); j = await r.json().catch(() => ({})); } catch (e) { r = { ok: false, status: 0 }; j = { error: String(e) }; }
   const st = String(j.status || "");
   if (!r.ok || !j.id || ["failed", "cancelled", "budget_exceeded"].includes(st)) {
     const left = await vcAdd(env, d, meta.c); await vcLog(env, d, meta.c, "render_refund");
@@ -802,7 +802,7 @@ async function omniCreate(env, json, d, body, meta) {
 __name(omniCreate, "omniCreate");
 var vidId = (iid) => String(iid).replace(/[^\w-]/g, "_").slice(0, 80);
 async function vidLogErr(env, step, d, p, status, j) {
-  try { await env.LICENCES.put("vlog:" + Date.now() + ":" + d, JSON.stringify({ step, p, status, err: JSON.stringify(j && (j.error || j)).slice(0, 600) }), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  try { await env.LICENCES.put("vlog:" + Date.now() + ":" + d, JSON.stringify({ step, p, status, err: JSON.stringify(j && (j.error || (j.status ? { status: j.status, error: j.error, last: (j.steps || []).slice(-1) } : j))).slice(0, 900) }), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
   console.error("omni", step, p, status, JSON.stringify(j).slice(0, 300));
 }
 /* « Modifier avec l'IA » : une phrase, sur une vidéo déjà réussie (previous_interaction_id) */
@@ -856,7 +856,7 @@ async function vidStatus(req, env, json) {
   const save = () => env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 30 });
   const fail = async (e, detail) => { job.st = "fail"; job.e = e; await save(); const left = await vcAdd(env, d, job.c || VC_COST.hd); await vcLog(env, d, job.c || VC_COST.hd, "render_refund", job.iid); await vidLogErr(env, "status", d, job.p, 0, detail || { error: e }); return json({ status: "fail", error: e + " Vos cr\xE9dits sont rendus.", credits: left }); };
   let it = {};
-  try { const r = await gem(env, "v1/interactions/" + encodeURIComponent(job.iid), { method: "GET", signal: AbortSignal.timeout(6e4) }); it = await r.json().catch(() => ({})); } catch (e) {}
+  try { const r = await gem(env, "v1beta/interactions/" + encodeURIComponent(job.iid), { method: "GET", signal: AbortSignal.timeout(6e4) }); it = await r.json().catch(() => ({})); } catch (e) {}
   const S = String(it.status || "");
   if (S === "completed") {
     const v = omniVideo(it);

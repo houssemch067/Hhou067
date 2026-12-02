@@ -7,8 +7,8 @@ const LICENCES={async get(k,o){const v=KV.get(k);if(v==null)return null;if(o&&o.
 const calls=[];let mode={create:'ok',poll:'completed',video:'inline'};
 const GEM={async fetch(url,init){const u=new URL(url),p=u.pathname.replace('/internal/gemini/','');const body=init&&init.body?JSON.parse(init.body):null;calls.push({p,method:init.method,body,h:init.headers});
  const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
- if(p==='v1/interactions'&&init.method==='POST'){if(mode.create==='err')return J({error:{code:400,message:'bad'}},400);return J({id:'v1_'+calls.length+'abcdefgh',status:'in_progress'})}
- if(p.startsWith('v1/interactions/')){if(mode.poll==='run')return J({status:'in_progress'});if(mode.poll==='failed')return J({status:'failed',error:{message:'safety'}});if(mode.poll==='empty')return J({status:'completed',steps:[{type:'model_output',content:[{type:'text',text:'blocked'}]}]});
+ if(p==='v1beta/interactions'&&init.method==='POST'){if(mode.create==='err')return J({error:{code:400,message:'bad'}},400);return J({id:'v1_'+calls.length+'abcdefgh',status:'in_progress'})}
+ if(p.startsWith('v1beta/interactions/')){if(mode.poll==='run')return J({status:'in_progress'});if(mode.poll==='failed')return J({status:'failed',error:{message:'safety'}});if(mode.poll==='empty')return J({status:'completed',steps:[{type:'model_output',content:[{type:'text',text:'blocked'}]}]});
   const v=mode.video==='inline'?{type:'video',data:btoa('FAKEMP4DATA'),mime_type:'video/mp4'}:{type:'video',uri:'https://generativelanguage.googleapis.com/download/v1beta/files/abc:download?alt=media',mime_type:'video/mp4'};
   return J({status:'completed',steps:[{type:'user_input'},{type:'model_output',content:[v]}]})}
  if(p.startsWith('download/'))return new Response('URIMP4',{status:200});
@@ -24,7 +24,7 @@ KV.set('vid:'+D,'2');let x=await post('/vid/credits',{device:D});ok(x.j.credits=
 ok(x.j.costs.hd===20&&x.j.tier==='free'&&x.j.fhd===false,'barème et palier gratuit');
 // 2) aperçu 360p : 5 crédits, requête Omni correcte
 x=await post('/vid/start',{device:D,tpl:'live_natural_morph',images:[IMG,IMG],q:'draft'});ok(x.s===200&&x.j.credits===35,'aperçu 360p débite 5 crédits');
-let c=calls.at(-1);ok(c.p==='v1/interactions'&&c.body.model==='gemini-omni-1.2-flash'&&c.body.background===true&&c.body.response_format.resolution==='360p'&&c.body.response_format.aspect_ratio==='9:16'&&c.body.response_format.duration==='6s'&&c.body.input.length===3&&c.body.input[1].type==='image'&&c.body.input[1].mime_type==='image/jpeg'&&c.h['X-DG-Internal']==='1','corps de requête Omni (modèle, 9:16, 360p, 6 s, 2 images)');
+let c=calls.at(-1);ok(c.p==='v1beta/interactions'&&c.body.model==='gemini-omni-1.2-flash'&&c.body.background===true&&c.body.response_format.resolution==='360p'&&c.body.response_format.aspect_ratio==='9:16'&&c.body.response_format.duration==='6s'&&c.body.input.length===3&&c.body.input[1].type==='image'&&c.body.input[1].mime_type==='image/jpeg'&&c.h['X-DG-Internal']==='1','corps de requête Omni (modèle, 9:16, 360p, 6 s, 2 images)');
 const id=x.j.id;
 // 3) en cours puis terminé (vidéo inline) -> fichier servi
 mode.poll='run';x=await post('/vid/status',{device:D,id});ok(x.j.status==='run','statut en cours');

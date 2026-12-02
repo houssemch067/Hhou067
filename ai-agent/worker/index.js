@@ -772,7 +772,7 @@ export default {
       const u = new URL(request.url);
       if (u.pathname.startsWith("/internal/gemini/")) {
         const rest = u.pathname.slice("/internal/gemini/".length);
-        const okPath = /^v1\/interactions(\/[\w.-]+)?$/.test(rest) || /^v1beta\/models\/[\w.-]+:generateContent$/.test(rest) || /^(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest) || /^download\/(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest);
+        const okPath = /^(v1|v1beta)\/interactions(\/[\w.-]+)?$/.test(rest) || /^v1beta\/models\/[\w.-]+:generateContent$/.test(rest) || /^(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest) || /^download\/(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest);
         if (request.headers.get("X-DG-Internal") !== "1" || !okPath || !["GET", "POST"].includes(request.method)) return new Response("Not found", { status: 404 });
         if (!env.GEMINI_API_KEY) return new Response(JSON.stringify({ error: "GEMINI_API_KEY manquant" }), { status: 503, headers: { "Content-Type": "application/json" } });
         const target = "https://generativelanguage.googleapis.com/" + rest + u.search;
