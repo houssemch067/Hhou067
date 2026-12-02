@@ -1,4 +1,4 @@
-# DentaGest DZ — hand-off (last updated 1 Dec 2026, end of session)
+# DentaGest DZ — hand-off (last updated 2 Dec 2026, end of session)
 
 Everything a new session needs to continue the work: the app, how to deploy it, Instagram, ads,
 the content calendar and what is still to do. Secrets (admin code, PEPPER, passwords) are not written
@@ -28,7 +28,16 @@ here on purpose: the owner knows them.
 
 **Always ask the owner before**: any live deploy, spending fal/Higgsfield/ads money, publishing something new, deleting anything.
 
-## 000. NEWEST — state at the end of 1 Dec 2026 (read this first)
+## 000. NEWEST — state at the end of 2 Dec 2026 (read this first)
+
+### 2 Dec session in short
+- **LIVE (owner « Go », 1 Dec ~16:50 Algiers):** the 10 « Révélation du sourire » Studio IA tiles are now made on the phone, **no AI, no fal credit, Premium only** (preview for all, download = Premium). They take ALL case photos (avant, visage, préparations, après). Details below. Owner's rule: **these templates never use fal credits**; paid AI stays only for « dentiste en vedette », « cabinet & logo », « Avant → Après IA ».
+- **Reels R01–R12 re-cut with a PC (laptop) screen** + cover at 1.2 s (`thumb_offset`), already in the calendar 4–16 Dec (details below). The owner wants **PC demo in Reels, not only mobile**.
+- **Reel comparison « patient qui oublie » (30 Nov):** v2 edit (followers) reach 31, avg watch 6.0 s, skip 72 %; trial Reel hook « téléphone » reach 16, watch 2.3 s, skip 86 %; 0 likes/saves/shares on both. Verdict: keep the v2 style; first 3 s still the problem; don't graduate the trial Reel.
+- **Owner's IG retention screenshot (2 Dec):** ~45 % leave in 2–3 s, slow leak to 1/3, then flat ~15 %; 43 % Reels tab, 43 % feed, 4.7 % Explore; cover was the « Essai gratuit » card. Advice given: payoff at 0 s, text frame 0, a new image every 1–2 s, cover = hook frame (changeable in the IG app: ⋯ → Modifier → Modifier la couverture), share/save CTA, trial Reels. Boost only with an amount OK.
+- **Publishing:** 1 Dec 18:05 carousel « Standard ou Premium » done (IG `18170669227492836`, FB `1434772993054182_122111904249550829`). Windsor FB `create_multi_photo_post` needs `photos: [{"image_url": …}]`. IG `create_video_post` accepts `cover_url` or `thumb_offset`, and `trial_params`.
+- **Network:** the owner **declined** adding `d2ol7oe51mr4n9.cloudfront.net` to the environment → finished Reels can't be downloaded; ask him to upload source files in chat (he did for the 2 MAGI videos). `upload.higgsfield.ai` is allowed, so uploading new media to Higgsfield still works.
+
 
 ### ▶ Start here (when the owner says « read »)
 1. Read this whole file (sections 000 → 10), then `CLAUDE.md` rules. Answer in the owner's language (English/French).
