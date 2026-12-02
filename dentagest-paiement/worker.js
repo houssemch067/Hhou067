@@ -66,38 +66,9 @@ async function runWorkersAI(env, body) {
 }
 __name(runWorkersAI, "runWorkersAI");
 async function runExternal(env, body) {
-  if (!env.FAL_KEY) throw new Error("FAL_KEY missing");
-  if (!body.mask) throw new Error("mask required");
-  const r = await fetch("https://fal.run/fal-ai/flux-general/inpainting", {
-    // never leave the dentist waiting: after 60 s, give up and let the fallback answer.
-    // (fal varied from 17 s to 72 s in tests; an aborted request may still be billed by fal)
-    signal: AbortSignal.timeout(Number(env.AI_TIMEOUT_MS) || 6e4),
-    method: "POST",
-    headers: {
-      Authorization: "Key " + env.FAL_KEY,
-      "Content-Type": "application/json",
-      "X-Fal-Store-IO": "0",
-      "X-Fal-Object-Lifecycle-Preference": JSON.stringify({ expiration_duration_seconds: 600 })
-    },
-    body: JSON.stringify({
-      prompt: prompt(body.shade),
-      image_url: body.image,
-      mask_url: body.mask,
-      num_images: 1,
-      // 1000×1000 = 1 MP: fal bills per megapixel rounded up, 1024×1024 could count as 2 MP
-      image_size: { width: 1e3, height: 1e3 },
-      strength: 0.85,
-      output_format: "jpeg",
-      sync_mode: true,
-      enable_safety_checker: false
-    })
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !Array.isArray(j.images) || !j.images.length) {
-    const detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j.error || j).slice(0, 300);
-    throw new Error("external provider error " + r.status + ": " + detail);
-  }
-  return j.images.map((x) => x.url);
+  /* depuis le 2 déc. 2026 : Gemini image (plus de fal.ai). Le masque n'est plus nécessaire : la consigne protège le reste du visage. */
+  const out = await gemImage(env, prompt(body.shade) + " Edit only the teeth of this photo; keep the lips, gums, skin, face, framing and lighting exactly identical. Photorealistic, no text, no watermark.", [body.image]);
+  return [out];
 }
 __name(runExternal, "runExternal");
 async function handleSmile(req, env, json2) {
@@ -166,12 +137,6 @@ async function addPack(env, device, n) {
   return cur + n;
 }
 __name(addPack, "addPack");
-async function addVidPack(env, device, n) {
-  const cur = Math.max(0, Number(await env.LICENCES.get("vid:" + device) || 0));
-  await env.LICENCES.put("vid:" + device, String(cur + n));
-  return cur + n;
-}
-__name(addVidPack, "addVidPack");
 async function addAiPack(env, device, n) {
   const cur = Math.max(0, Number(await env.LICENCES.get("iax:" + device) || 0));
   await env.LICENCES.put("iax:" + device, String(cur + n));
@@ -201,7 +166,7 @@ async function adminIssue(req, env, h) {
   const crc = P.aiPack || P.pack || P.vidPack ? null : await crOf(env, dev), amount = crPrice(P, plan, crc);
   let out;
   if (P.vidPack) {
-    const extra = await addVidPack(env, dev, P.vidPack);
+    const extra = await addVidPack(env, dev, P.vidPack, P.vidTier);
     out = { kind: "pack", vid: true, device: dev, plan, label: P.label, amount: P.amount, n: P.vidPack, extra };
   } else if (P.aiPack) {
     const extra = await addAiPack(env, dev, P.aiPack);
@@ -243,21 +208,21 @@ async function adminHistory(env, json2) {
   try { dep = await depositCalc(env, month, ai, sales); } catch (e) { console.error("dep", e); }
   return json2({ sales: sales.slice(0, 60), count: sales.length, monthTotal, month, ai, dep });
 }
-/* Dépôts à prévoir sur fal.ai (Sourire IA + vidéos IA) et Gemini (DentaGest IA), en $.
-   Coûts unitaires modifiables sans redéployer : FAL_SR_USD, FAL_VID_USD, GEM_ACTION_USD (sinon coût réel mesuré), AI_QUOTA_MONTH, SR_QUOTA_MONTH. */
+/* Dépôts à prévoir sur Google Gemini, en $ : vidéos IA (Omni) + images IA (Nouveau sourire, portrait) d'un côté, DentaGest IA de l'autre (fal.ai retiré le 2 déc. 2026).
+   Coûts unitaires modifiables sans redéployer : IMG_USD (image), VC_USD (par crédit vidéo), GEM_ACTION_USD (sinon coût réel mesuré), AI_QUOTA_MONTH, SR_QUOTA_MONTH. */
 async function depositCalc(env, month, ai, sales) {
   const rate = Number(env.USD_DZD || 270), today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   const listAll = async (prefix) => { const out = []; let cursor; do { const r = await env.LICENCES.list({ prefix, cursor }); out.push(...r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor && out.length < 2000); return out; };
   const premiums = (await listAll("endp:")).filter((k) => String(k.metadata && k.metadata.e || "") >= today).length;
   const sumVals = async (prefix) => { let t = 0; for (const k of (await listAll(prefix)).slice(0, 400)) t += Math.max(0, Number(await env.LICENCES.get(k.name) || 0)); return t; };
-  const vidLeft = await sumVals("vid:DG-"), srLeft = await sumVals("qx:DG-"), iaLeft = await sumVals("iax:DG-");
-  const srU = Number(env.FAL_SR_USD || 0.075), vidU = Number(env.FAL_VID_USD || 0.49);
+  const vidLeft = await sumVals("vc:DG-") + 20 * await sumVals("vid:DG-"), srLeft = await sumVals("qx:DG-"), iaLeft = await sumVals("iax:DG-");
+  const srU = Number(env.IMG_USD || 0.04), vidU = Number(env.VC_USD || 0.021);
   const gemU = Number(env.GEM_ACTION_USD) || (ai && ai.perActionDA ? ai.perActionDA / rate : 7 / rate);
   const aiQ = Number(env.AI_QUOTA_MONTH || 500), srQ = Number(env.SR_QUOTA_MONTH || 30);
   const used = premiums ? Math.min(1, (ai && ai.actions || 0) / (premiums * aiQ)) : 0;
   const newPrem = sales.filter((x) => x.at.startsWith(month) && /^p(m|3|y)$/.test(x.p || "")).length;
   return { rate, premiums, newPrem, used: Math.round(used * 100), vidLeft, srLeft, iaLeft, unit: { sr: srU, vid: vidU, gem: Math.round(gemU * 10000) / 10000 }, quota: { ai: aiQ, sr: srQ },
-    links: { fal: "https://fal.ai/dashboard/billing", gemini: "https://aistudio.google.com/usage", geminiBilling: "https://console.cloud.google.com/billing" } };
+    links: { fal: "https://aistudio.google.com/usage", gemini: "https://aistudio.google.com/usage", geminiBilling: "https://console.cloud.google.com/billing" } };
 }
 __name(depositCalc, "depositCalc");
 /* Coût réel de DentaGest IA (compteurs « iau: » écrits par dentagest-ai-agent). Tarifs en $ par million de jetons,
@@ -321,9 +286,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;bord
 <button data-p="cr" style="grid-column:1/-1"><i>CR\xC9ATEUR DE CONTENU \xB7 GRATUIT</i><span>Licence cr\xE9ateur : tout Premium 1 mois, 10 actions IA</span><b>0 DA</b></button>
 <button data-p="ia100"><i>DENTAGEST IA</i><span>Pack +100 actions</span><b>1 200 DA</b></button>
 <button data-p="ia300"><i>DENTAGEST IA</i><span>Pack +300 actions</span><b>3 000 DA</b></button>
-<button data-p="vid5"><i>VID\xC9OS IA</i><span>Pack 5 vid\xE9os</span><b>2 500 DA</b></button>
-<button data-p="vid15"><i>VID\xC9OS IA</i><span>Pack 15 vid\xE9os</span><b>6 500 DA</b></button>
-<button data-p="vid40"><i>VID\xC9OS IA</i><span>Pack 40 vid\xE9os</span><b>15 000 DA</b></button>
+<button data-p="vr50"><i>VID\xC9OS IA</i><span>Recharge 50 cr\xE9dits</span><b>1 500 DA</b></button>
+<button data-p="vdec"><i>VID\xC9OS IA \xB7 1 MOIS</i><span>D\xE9couverte 100 cr\xE9dits</span><b>2 500 DA</b></button>
+<button data-p="vpro"><i>VID\xC9OS IA \xB7 1 MOIS</i><span>Cabinet Pro 260 cr. + 1080p</span><b>5 500 DA</b></button>
+<button data-p="vvip"><i>VID\xC9OS IA \xB7 1 MOIS</i><span>Clinique VIP 600 cr.</span><b>11 000 DA</b></button>
 </div>
 <p class="m" id="quote" style="margin-top:10px" hidden></p>
 <label style="margin-top:12px">Note (facultatif : cabinet, r\xE9f\xE9rence du re\xE7u)<input id="note" maxlength="120" autocomplete="off"></label>
@@ -373,23 +339,23 @@ $('#go').onclick=()=>{KEY=$('#key').value.trim();if(KEY)enter()};$('#key').onkey
 $('#dev').oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.startsWith('DG'))v=v.slice(2);v=v.slice(0,8);e.target.value=v?'DG-'+v.slice(0,4)+(v.length>4?'-'+v.slice(4):''):'';canIssue()};
 $('#plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;PLAN=b.dataset.p;document.querySelectorAll('#plans button').forEach(x=>x.classList.toggle('on',x===b));canIssue()};
 let DEP=null;const usd=n=>'$'+(Math.ceil(n*100)/100).toFixed(2);
-/* par abonn\xE9 Premium et par mois : quota DentaGest IA (Gemini) et Sourire IA (fal) \xD7 taux d'utilisation */
+/* par abonn\xE9 Premium et par mois : quota DentaGest IA (Gemini) et Sourire IA (Gemini image) \xD7 taux d'utilisation */
 function depPer(u){const d=DEP;return {gem:d.quota.ai*d.unit.gem*u,fal:d.quota.sr*d.unit.sr*u}}
 function depCalc(){const d=DEP;if(!d)return;const u=Math.min(100,Math.max(5,+$('#depu').value||30))/100,n=Math.max(0,+$('#depn').value||0),rate=+$('#depr').value||d.rate,pp=depPer(u),P=d.premiums+n;
  const gem=P*pp.gem+d.iaLeft*d.unit.gem,fal=P*pp.fal+d.srLeft*d.unit.sr+d.vidLeft*d.unit.vid,worstG=P*depPer(1).gem+d.iaLeft*d.unit.gem,worstF=P*depPer(1).fal+d.srLeft*d.unit.sr+d.vidLeft*d.unit.vid;
- $('#depsum').textContent=d.premiums+' abonn\xE9(s) Premium actif(s) ('+d.newPrem+' nouveau(x) ce mois) \xB7 utilisation r\xE9elle de DentaGest IA ce mois : '+d.used+' % du quota \xB7 non consomm\xE9 : '+d.vidLeft+' vid\xE9os IA, '+d.srLeft+' aper\xE7us Sourire IA, '+d.iaLeft+' actions IA de packs.';
+ $('#depsum').textContent=d.premiums+' abonn\xE9(s) Premium actif(s) ('+d.newPrem+' nouveau(x) ce mois) \xB7 utilisation r\xE9elle de DentaGest IA ce mois : '+d.used+' % du quota \xB7 non consomm\xE9 : '+d.vidLeft+' cr\xE9dits vid\xE9o IA, '+d.srLeft+' aper\xE7us Sourire IA, '+d.iaLeft+' actions IA de packs.';
  const row=(n,a,b,c)=>'<tr><td>'+n+'</td><td class="n"><b>'+a+'</b></td><td class="n">'+b+'</td><td class="n"><small>'+c+'</small></td></tr>';
- $('#deprows').innerHTML=row('','\xC0 d\xE9poser','\u2248 DA','Pire cas (quota complet)')+row('fal.ai (Sourire IA + vid\xE9os IA)',usd(fal),fmt(Math.round(fal*rate)),usd(worstF))+row('Gemini (DentaGest IA)',usd(gem),fmt(Math.round(gem*rate)),usd(worstG))+row('Par nouvel abonn\xE9 Premium','fal '+usd(pp.fal)+' \xB7 Gemini '+usd(pp.gem),fmt(Math.round((pp.fal+pp.gem)*rate)),'fal '+usd(depPer(1).fal)+' \xB7 Gemini '+usd(depPer(1).gem));
- $('#deplinks').innerHTML='<a href="'+d.links.fal+'" target="_blank" rel="noopener">Recharger fal.ai \u2197</a> \xB7 <a href="'+d.links.gemini+'" target="_blank" rel="noopener">Usage Gemini (AI Studio) \u2197</a> \xB7 <a href="'+d.links.geminiBilling+'" target="_blank" rel="noopener">Facturation Google Cloud \u2197</a><br><small>Co\xFBts : vid\xE9o IA $'+d.unit.vid+' \xB7 aper\xE7u Sourire IA $'+d.unit.sr+' \xB7 action DentaGest IA $'+d.unit.gem+' (mesur\xE9 ce mois).</small>'}
+ $('#deprows').innerHTML=row('','\xC0 d\xE9poser','\u2248 DA','Pire cas (quota complet)')+row('Gemini m\xE9dias (vid\xE9os + images IA)',usd(fal),fmt(Math.round(fal*rate)),usd(worstF))+row('Gemini (DentaGest IA)',usd(gem),fmt(Math.round(gem*rate)),usd(worstG))+row('Par nouvel abonn\xE9 Premium','fal '+usd(pp.fal)+' \xB7 Gemini '+usd(pp.gem),fmt(Math.round((pp.fal+pp.gem)*rate)),'fal '+usd(depPer(1).fal)+' \xB7 Gemini '+usd(depPer(1).gem));
+ $('#deplinks').innerHTML='<a href="'+d.links.fal+'" target="_blank" rel="noopener">Usage Gemini \u2197</a> \xB7 <a href="'+d.links.gemini+'" target="_blank" rel="noopener">Usage Gemini (AI Studio) \u2197</a> \xB7 <a href="'+d.links.geminiBilling+'" target="_blank" rel="noopener">Facturation Google Cloud \u2197</a><br><small>Co\xFBts : cr\xE9dit vid\xE9o IA $'+d.unit.vid+' \xB7 aper\xE7u Sourire IA $'+d.unit.sr+' \xB7 action DentaGest IA $'+d.unit.gem+' (mesur\xE9 ce mois).</small>'}
 ['depu','depn','depr'].forEach(i=>document.addEventListener('input',e=>{if(e.target&&e.target.id===i)depCalc()}));
 /* apr\xE8s un Premium : rappel du d\xE9p\xF4t \xE0 faire pour cet abonn\xE9 */
 function depNote(j){if(!DEP||!j||j.kind!=='licence'||!/^p(m|3|y)$/.test(j.plan||''))return;const m={pm:1,p3:3,py:12}[j.plan],u=Math.min(100,Math.max(5,+$('#depu').value||30))/100,pp=depPer(u),rate=+$('#depr').value||DEP.rate;
- const el=document.createElement('p');el.className='m';el.innerHTML='\uD83D\uDCB5 \xC0 d\xE9poser pour cet abonn\xE9 ('+m+' mois, '+Math.round(u*100)+' % d\u2019utilisation) : <b>fal.ai '+usd(pp.fal*m)+'</b> + <b>Gemini '+usd(pp.gem*m)+'</b> (\u2248 '+fmt(Math.round((pp.fal+pp.gem)*m*rate))+'). <a href="'+DEP.links.fal+'" target="_blank" rel="noopener">fal.ai \u2197</a> \xB7 <a href="'+DEP.links.geminiBilling+'" target="_blank" rel="noopener">Google Cloud \u2197</a>';$('#rinfo').after(el);setTimeout(()=>{DEP.premiums++;depCalc()},0)}
+ const el=document.createElement('p');el.className='m';el.innerHTML='\uD83D\uDCB5 \xC0 d\xE9poser pour cet abonn\xE9 ('+m+' mois, '+Math.round(u*100)+' % d\u2019utilisation) : <b>Gemini m\xE9dias '+usd(pp.fal*m)+'</b> + <b>Gemini '+usd(pp.gem*m)+'</b> (\u2248 '+fmt(Math.round((pp.fal+pp.gem)*m*rate))+'). <a href="'+DEP.links.fal+'" target="_blank" rel="noopener">Usage Gemini \u2197</a> \xB7 <a href="'+DEP.links.geminiBilling+'" target="_blank" rel="noopener">Google Cloud \u2197</a>';$('#rinfo').after(el);setTimeout(()=>{DEP.premiums++;depCalc()},0)}
 let MSG='';
 $('#issue').onclick=async()=>{const e=$('#ierr');e.hidden=true;const btn=$('#issue');btn.disabled=true;btn.textContent='\u2026';
  try{const j=await call('/admin/api/issue',{device:$('#dev').value.trim(),plan:PLAN,note:$('#note').value.trim()});setTimeout(()=>depNote(j),50);
-  if(j.kind==='pack'&&j.vid){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' vid\xE9os IA ajout\xE9es (solde : '+j.extra+'). Rien \xE0 envoyer : elles apparaissent dans le Studio.';$('#code').hidden=true;
-   MSG='Bonjour, votre pack de '+j.n+' vid\xE9os IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Studio \u2192 Vid\xE9os de cas \u2192 Plan IA. Bonne cr\xE9ation !'}
+  if(j.kind==='pack'&&j.vid){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' cr\xE9dits vid\xE9o IA ajout\xE9s (solde : '+j.extra+' cr\xE9dits). Rien \xE0 envoyer : ils apparaissent dans le Studio IA.';$('#code').hidden=true;
+   MSG='Bonjour, vos '+j.n+' cr\xE9dits vid\xE9o IA ont \xE9t\xE9 ajout\xE9s \xE0 DentaGest DZ (appareil '+j.device+'). Studio \u2192 Studio IA. Bonne cr\xE9ation !'}
   else if(j.kind==='pack'&&j.ai){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.n+' actions DentaGest IA ajout\xE9es (solde des packs : '+j.extra+'). Rien \xE0 envoyer : elles sont disponibles tout de suite.';$('#code').hidden=true;
    MSG='Bonjour, votre pack de '+j.n+' actions DentaGest IA a \xE9t\xE9 ajout\xE9 \xE0 DentaGest DZ (appareil '+j.device+'). Bonne utilisation !'}
   else if(j.kind==='pack'){$('#rtitle').textContent='Pack cr\xE9dit\xE9';$('#rinfo').textContent=j.device+' : '+j.extra+' aper\xE7us Sourire IA suppl\xE9mentaires. Rien \xE0 envoyer : ils apparaissent dans l\u2019application.';$('#code').hidden=true;
@@ -416,12 +382,14 @@ var PRICES = {
   // Coût Gemini max ≈ 7 DA par action (plafond d'appels côté agent).
   ia100: { amount: 1200, aiPack: 100, label: "Pack +100 actions DentaGest IA" },
   ia300: { amount: 3e3, aiPack: 300, label: "Pack +300 actions DentaGest IA" },
-  // one-time pack: +20 Sourire IA previews (no licence change). Cost ≈ 405 DA at fal prices.
+  // one-time pack: +20 Sourire IA previews (no licence change). Cost ≈ 20 × 0,04 $ ≈ 216 DA with Gemini image.
   pk20: { amount: 700, pack: 20, label: "Pack +20 aper\xE7us Sourire IA" },
-  // packs Vidéos IA (Studio) : plans cinématiques image→vidéo via fal (compteur vid:<appareil>, sans expiration). Coût fal : 0,49 $ le plan de 5 s (≈ 132 DA à 270 DA/$).
-  vid5: { amount: 2500, vidPack: 5, label: "Pack 5 vid\xE9os IA" },
-  vid15: { amount: 6500, vidPack: 15, label: "Pack 15 vid\xE9os IA" },
-  vid40: { amount: 15e3, vidPack: 40, label: "Pack 40 vid\xE9os IA" }
+  // crédits Vidéos IA (Gemini Omni, 2 déc. 2026) : compteur vc:<appareil>, sans expiration ; les packs mensuels donnent en plus 31 jours d'avantages (vtier:)
+  // coût Google ≈ 0,07 $/s en 720p : 6 s ≈ 0,42 $ ≈ 113 DA pour 20 crédits ; 360p 6 s ≈ 0,14 $ pour 5 crédits ; 1080p 6 s ≈ 0,62 $ pour 35 crédits
+  vr50: { amount: 1500, vidPack: 50, label: "Recharge Express \xB7 50 cr\xE9dits vid\xE9o IA" },
+  vdec: { amount: 2500, vidPack: 100, vidTier: "decouverte", label: "Pack D\xE9couverte (1 mois) \xB7 100 cr\xE9dits vid\xE9o IA" },
+  vpro: { amount: 5500, vidPack: 260, vidTier: "pro", label: "Pack Cabinet Pro (1 mois) \xB7 260 cr\xE9dits + 1080p + ortho" },
+  vvip: { amount: 11e3, vidPack: 600, vidTier: "vip", label: "Pack Clinique VIP (1 mois) \xB7 600 cr\xE9dits + 1080p + ortho" }
 };
 var DEV2 = /^DG-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 var cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
@@ -660,11 +628,22 @@ function creatorPage(code, c, s) {
 }
 __name(creatorPage, "creatorPage");
 
-/* ---------- Vidéos IA (Studio) : image → vidéo via fal, crédits par pack ----------
-   L'IA anime la photo du dentiste (mouvement de caméra, lumière, instrument) ; elle ne doit jamais modifier les dents :
-   le résultat clinique vient toujours des vraies photos. Prompts fixés ici (pas de prompt libre sur le crédit fal). */
-var VID_KEEP = " Keep the teeth, gums and lips exactly as in the photo: same shape, same shade, same alignment. Photorealistic, high detail, no text, no logo, no watermark.";
-var VID_NEG = "changing teeth shape, changing teeth color, extra teeth, missing teeth, deformed teeth, deformed lips, blur, low quality, text, watermark, cartoon";
+/* ---------- Vidéos IA (Studio) : Gemini Omni 1.2 Flash (depuis le 2 déc. 2026, fal.ai retiré) ----------
+   La clé Gemini reste dans dentagest-ai-agent : ce Worker l'appelle par la liaison privée GEM (route /internal/gemini/…).
+   Crédits par appareil (KV vc:<appareil>), débités AVANT l'appel et rendus automatiquement en cas d'échec.
+   Les anciens soldes « vid: » (en vidéos) sont convertis à 1 vidéo = 20 crédits à la première lecture.
+   Les prompts sont fixés ici (pas de prompt libre facturé, sauf « Modifier avec l'IA », limité à 300 caractères). */
+var OMNI_MODEL = (env) => env.OMNI_MODEL || "gemini-omni-1.2-flash";
+var IMG_MODEL = (env) => env.IMG_MODEL || "gemini-3.1-flash-image";
+var REC_MODEL = (env) => env.REC_MODEL || "gemini-3.6-flash";
+/* coût en crédits (barème du propriétaire, 2 déc.) */
+var VC_COST = { draft: 5, hd: 20, ext: 30, fhd: 35, edit: 15 };
+var VC_PER_OLD_VIDEO = 20;
+/* packs : crédits + avantages 31 jours (1080p, mode ortho multi-étapes) */
+var VC_TIERS = { decouverte: { fhd: false, ortho: false }, pro: { fhd: true, ortho: true }, vip: { fhd: true, ortho: true } };
+var VID_KEEP = " Keep the teeth, gums, lips and face exactly as in the photos: same shape, same shade, same alignment. Photorealistic, high detail, vertical 9:16, no on-screen text, no logo, no watermark.";
+var FL = "Use the first image as the starting frame and the last image as the final frame. ";
+/* plans IA de « Vidéos de cas » (1 photo animée) */
 var VID_PRESETS = {
   dolly: "Slow cinematic dolly-in on this smile, soft studio key light, shallow depth of field, a subtle light sweep across the teeth.",
   orbit: "Slow parallax orbit around this smile, gentle 3D camera motion, premium beauty commercial look, soft rim light.",
@@ -687,116 +666,185 @@ var VID_PRESETS = {
   reveal: "Soft white light bloom slowly fades in and reveals this smile, clean bright premium look, slow push-in.",
   zoom: "Smooth slow zoom from the whole smile to a detailed macro view of the front teeth, crisp clinical lighting."
 };
-var VID_MODEL = (env) => env.VID_MODEL || "fal-ai/kling-video/v2.1/pro/image-to-video";
-
-/* Reels IA (inspirés des « AI Reels » de Dentiphoto) : 1) Nano Banana compose la scène à partir de la photo du dentiste,
-   2) Kling anime la scène (5 s), avec une image de fin pour les révélations avant → après.
-   in : smile (photo du sourire) · ba (avant + après) · face (visage) · dentist (photo du dentiste) · clinic (cabinet) · logo */
-var REEL_KEEPS = "Keep the person's face, teeth, gums and lips exactly identical to the photo (same shape, same shade). Photorealistic, vertical 9:16, no extra text except what is asked, no watermark.";
-var REEL_SWAP = "Image 1 is a finished scene. Replace only the smile/teeth photo that appears inside the scene with the smile from image 2, keeping the same position, framing, perspective and lighting. Everything else stays pixel-identical.";
+/* Reels IA. in : ba (avant + après) · ortho (3 à 6 photos dans l'ordre) · smile · face · dentist · clinic · logo
+   ba/ortho = interpolation image de départ → image de fin (3 à 10 s) ; les autres = la photo sert de référence. */
 var REELS = {
-  magazine: { in: "smile", scene: "Turn this smile photo into the full-page cover photo of a glossy luxury dental magazine titled SMILE, lying on a white marble table, soft daylight, product photography.", move: "Slow cinematic push-in toward the glossy magazine, a hand gently lifts and turns the cover page, soft light reflections slide over the paper." },
-  polaroid: { in: "smile", scene: "A vintage white instant camera on a light wooden table ejecting a polaroid print; the photo on the polaroid is this smile, studio lighting.", move: "The polaroid print slides out of the camera and the image develops from white to full color, gentle camera dolly-in." },
-  rideau: { in: "smile", scene: "A classic theater stage, heavy red velvet curtains slightly open, a large framed print of this smile standing on stage under a spotlight.", move: "The red velvet curtains slowly open, the spotlight brightens on the framed smile, dust particles float in the light beam." },
-  scanner: { in: "face", scene: "Same photo of this person, with a glowing green 3D face-scan wireframe grid projected over the face.", move: "A green laser scanning grid sweeps down the face, then fades away to reveal the bright natural smile; the person smiles slightly and blinks." },
-  calendrier: { in: "ba", scene: "A paper wall calendar hanging on a clean white wall; the calendar photo is this smile.", tail: REEL_SWAP, move: "A hand tears off the calendar page with a quick motion, revealing the next page with the new smile." },
-  laptop: { in: "ba", scene: "A silver laptop on a minimal desk; the laptop screen displays this smile photo full screen, soft office light.", tail: REEL_SWAP, move: "A hand peels a protective film off the laptop screen, revealing the new smile underneath, the camera slowly pushes in." },
-  sticker: { in: "ba", scene: "A large glossy printed sticker of this smile stuck on a clean white surface, studio light.", tail: REEL_SWAP, move: "Fingers peel the sticker away from one corner, revealing the new smile underneath, smooth slow motion." },
-  plastifieuse: { in: "smile", scene: "A gloved hand feeding a printed photo of this smile into a modern green office laminator machine on a white desk.", move: "The photo glides into the laminator and comes out glossy, the gloved hand lifts it toward the camera." },
-  affiche: { in: "smile", scene: "A huge illuminated city billboard at dusk displaying this smile, modern city street below.", move: "Slow drone shot rising toward the billboard, city traffic and headlights moving below, lights turning on." },
-  fresque: { in: "smile", scene: "A giant mural painted on the side of a building showing this smile, sunny street, people on the sidewalk.", move: "The camera tracks along the sunny street toward the giant smile mural while people walk past." },
-  musee: { in: "smile", scene: "An elegant museum gallery; this smile is a large framed painting on the wall, a visitor seen from behind looking at it, warm gallery lights.", move: "The visitor steps closer while the camera glides smoothly toward the framed smile, warm light." },
-  tele: { in: "ba", scene: "A cozy living room with a retro television; the TV screen shows this smile.", tail: REEL_SWAP, move: "The television flickers with a quick burst of static and switches to the new smile, the camera slowly pushes in." },
-  miroir: { in: "smile", scene: "A hand holding a round vintage hand mirror; the mirror reflects this smile, soft bathroom light.", move: "The hand mirror tilts toward the camera, a light glint sweeps across the reflected smile." },
-  maillage: { in: "smile", scene: "This same smile photo with thin glowing white 3D wireframe mesh lines drawn over the teeth.", move: "The white 3D wireframe mesh glows and dissolves into the real teeth, a soft light sweep passes across the smile." },
-  bullet: { in: "dentist", scene: null, move: "Bullet-time shot: time is frozen, the camera orbits smoothly around the dentist while dental instruments float suspended in the air." },
-  heros: { in: "dentist", scene: "The same dentist in a heroic pose in a modern clinic, opening the scrub top to reveal a superhero suit with a large white tooth emblem on the chest, keep the face identical.", move: "Heroic slow motion: the dentist opens the scrub top revealing the tooth emblem, a cape flows behind, dramatic light." },
-  trophee: { in: "dentist", scene: "The same dentist on the stage of an elegant awards ceremony, holding a golden tooth-shaped trophy, spotlights, audience in the background, keep the face identical.", move: "Golden confetti falls, the audience applauds, the dentist raises the golden tooth trophy and smiles, slow push-in." },
-  rue: { in: "dentist", scene: "The same dentist in scrubs walking on a sunny modern city street toward the camera, a modern dental clinic with glass doors behind, keep the face identical.", move: "The dentist walks confidently toward the camera, then turns and enters the dental clinic through the glass doors." },
-  dentgeante: { in: "dentist", scene: "The same dentist in a bright studio cleaning a giant white tooth twice their height with a giant toothbrush, keep the face identical.", move: "The dentist scrubs the giant tooth with the giant toothbrush, foam bubbles fly, sparkles appear on the clean enamel." },
-  orbite: { in: "dentist", scene: null, move: "Dental instruments (mirror, probe, handpiece) float and slowly orbit around the dentist in slow motion, soft light, the dentist smiles." },
-  vol: { in: "clinic", scene: null, move: "Smooth FPV drone flight through this dental clinic, gliding past the dental chair and equipment, cinematic, steady." },
-  drones: { in: "logo", scene: "Create a photo of a night city skyline. In the dark sky above the buildings, this exact logo is drawn with hundreds of small glowing white light dots, like a drone light show.", move: "The glowing drones move into formation and the logo lights up brightly in the night sky, the camera tilts up slowly." },
-  broderie: { in: "logo", scene: "Macro shot of a white dental scrub with this exact logo embroidered on the chest in colored thread.", move: "Macro: an embroidery needle stitches the last threads of the logo, the fabric moves slightly, soft light." },
-  helico: { in: "logo", scene: "A helicopter flying over a sunny coastal city towing a large banner printed with this exact logo.", move: "The helicopter flies across the sky, the banner with the logo waves in the wind, aerial tracking shot." },
-  neon: { in: "logo", scene: "This exact logo as a glowing neon sign on a dark brick wall at night.", move: "The neon sign flickers on, the glow pulses and reflects on the wet ground, slow push-in." },
-  anime: { in: "face", scene: null, move: "The person smiles naturally, blinks and turns the head very slightly, natural subtle movement." },
-  avap: { in: "ba", scene: null, tail: "raw", move: "A smooth, natural transformation from the first smile to the second smile, same framing, soft light, no camera shake." }
+  /* Transitions live sourire & visage */
+  live_3d_laser_scan: { in: "ba", p: FL + "A thin glowing green 3D laser scanning line sweeps slowly down over the smile, leaving a fine digital wireframe mesh on the teeth; as the line passes, the teeth become the new smile of the final frame. Clean clinical sci-fi look, slow push-in." },
+  live_mirror_reveal: { in: "ba", p: FL + "The patient holds a round hand mirror and looks at the reflection; a soft light glint sweeps across the mirror and the smile in it becomes the new smile of the final frame; natural emotional reaction, soft bathroom light." },
+  live_uv_cure_whitening: { in: "ba", p: FL + "A dental blue curing / whitening lamp glows softly in front of the smile, bathing the teeth in blue light; the light fades and reveals the brighter new smile of the final frame. Clinical, satisfying, slow motion." },
+  live_peel_off_smile: { in: "ba", p: FL + "A thin glossy film is peeled away from one corner across the smile like a screen protector, revealing the new smile of the final frame underneath; smooth satisfying slow motion, macro." },
+  live_curtain_reveal: { in: "ba", p: FL + "Two red velvet theater curtains close over the smile, then open again under a spotlight to reveal the new smile of the final frame; dust particles float in the light beam." },
+  live_natural_morph: { in: "ba", p: FL + "A smooth, natural, continuous transformation from the first smile to the final smile, same framing and lighting, no camera shake, subtle soft light." },
+  /* Orthodontie */
+  ortho_arch_timelapse: { in: "ortho", ext: true, p: "These photos are the stages of an orthodontic treatment, in chronological order. Create a smooth time-lapse where the teeth move gradually from the first photo to the last one, passing through each intermediate stage in order. Use the first image as the starting frame and the last image as the final frame. Fixed framing, clinical light." },
+  aligner_snap_transform: { in: "ba", p: FL + "A clear aligner tray is placed onto the teeth with a satisfying snap; the moment it clicks, the teeth become the aligned new smile of the final frame and the tray disappears. Macro, crisp clinical light." },
+  bracket_debond_reveal: { in: "ba", p: FL + "Debonding day: the braces and wire come off the teeth in a quick satisfying motion, revealing the straight new smile of the final frame; a soft light sparkle passes over the teeth." },
+  /* Cas cliniques */
+  dsd_blueprint_sketch: { in: "ba", p: FL + "Digital smile design: thin white blueprint lines, measurements and tooth outlines are drawn over the smile like a technical sketch, then the drawing fills in and becomes the real new smile of the final frame." },
+  implant_crown_assembly: { in: "ba", p: FL + "Clean 3D-style animation: a titanium implant, abutment and crown assemble into the gap in the smile, then the result blends into the real new smile of the final frame. Educational, precise, soft studio light." },
+  studio_monitor_wipe: { in: "ba", p: FL + "The smile is displayed on a large studio monitor in a modern dental clinic; a vertical light bar wipes across the screen from left to right revealing the new smile of the final frame; slow camera push-in toward the monitor." },
+  xray_to_reality_scan: { in: "ba", p: FL + "The smile starts as a glowing dental X-ray style image; a scanning light passes over it and the X-ray turns into the real photo, then into the new smile of the final frame." },
+  phone_zoom_case_reveal: { in: "ba", p: FL + "A hand holds a smartphone showing the first smile on screen; the camera zooms into the phone screen, a swipe changes the photo, and the new smile of the final frame fills the whole frame." },
+  /* Reels viraux (accessoires) */
+  polaroid_develop_reveal: { in: "ba", p: FL + "A polaroid photo of the smile slowly develops; as the image appears, the smile on the print becomes the new smile of the final frame; vintage warm light, gentle dolly-in." },
+  magazine_flip_reveal: { in: "ba", p: FL + "A glossy luxury magazine shows the smile on its cover; a hand flips the cover page and the next page shows the new smile of the final frame in full; soft daylight, premium product shot." },
+  laminator_smile_upgrade: { in: "ba", p: FL + "A printed photo of the smile is fed into a modern office laminator; it comes out the other side glossy, showing the new smile of the final frame; a gloved hand lifts it toward the camera." },
+  tv_remote_transformation: { in: "ba", p: FL + "A hand presses a TV remote; the television shows the smile, flickers with a burst of static and switches channel to the new smile of the final frame; cozy living room, slow push-in." },
+  /* Avant → Après (existants) */
+  calendrier: { in: "ba", p: FL + "A paper wall calendar whose photo is the smile; a hand tears off the page with a quick motion, revealing the next page with the new smile of the final frame." },
+  laptop: { in: "ba", p: FL + "A silver laptop displays the smile full screen; a hand peels a protective film off the screen, revealing the new smile of the final frame underneath; the camera slowly pushes in." },
+  sticker: { in: "ba", p: FL + "A large glossy sticker of the smile on a white surface; fingers peel it away from one corner, revealing the new smile of the final frame underneath; smooth slow motion." },
+  avap: { in: "ba", p: FL + "A smooth, natural transformation from the first smile to the final smile, same framing, soft light, no camera shake." },
+  /* Le dentiste en vedette */
+  bullet: { in: "dentist", p: "Bullet-time shot of this dentist (keep the face identical): time is frozen, the camera orbits smoothly around the dentist while dental instruments float suspended in the air." },
+  heros: { in: "dentist", p: "This same dentist (keep the face identical) in a modern clinic opens the scrub top in heroic slow motion to reveal a superhero suit with a large white tooth emblem on the chest; a cape flows behind, dramatic light." },
+  trophee: { in: "dentist", p: "This same dentist (keep the face identical) on the stage of an elegant awards ceremony raises a golden tooth-shaped trophy and smiles; golden confetti falls, the audience applauds, slow push-in." },
+  rue: { in: "dentist", p: "This same dentist (keep the face identical) in scrubs walks confidently toward the camera on a sunny modern city street, then turns and enters a modern dental clinic through glass doors." },
+  dentgeante: { in: "dentist", p: "This same dentist (keep the face identical) in a bright studio scrubs a giant white tooth twice their height with a giant toothbrush; foam bubbles fly, sparkles appear on the clean enamel." },
+  orbite: { in: "dentist", p: "Dental instruments (mirror, probe, handpiece) float and slowly orbit around this dentist in slow motion (keep the face identical); soft light, the dentist smiles." },
+  /* Cabinet & logo */
+  vol: { in: "clinic", p: "Smooth FPV drone flight through this dental clinic, gliding past the dental chair and equipment, cinematic and steady." },
+  drones: { in: "logo", p: "A night city skyline; in the dark sky above the buildings, hundreds of glowing drones move into formation and draw this exact logo, which lights up brightly; the camera tilts up slowly. Keep the logo exactly identical." },
+  broderie: { in: "logo", p: "Macro shot of a white dental scrub: an embroidery needle stitches the last threads of this exact logo on the chest; the fabric moves slightly, soft light. Keep the logo exactly identical." },
+  helico: { in: "logo", p: "A helicopter flies over a sunny coastal city towing a large banner printed with this exact logo; the banner waves in the wind, aerial tracking shot. Keep the logo exactly identical." },
+  neon: { in: "logo", p: "This exact logo as a neon sign on a dark brick wall at night; it flickers on, the glow pulses and reflects on the wet ground, slow push-in. Keep the logo exactly identical." },
+  /* outil « Animer une photo » */
+  anime: { in: "face", p: "The person in this photo (keep the face and teeth identical) smiles naturally, blinks and turns the head very slightly; natural subtle movement, soft light." }
 };
-async function falEdit(env, prompt, urls) {
-  const r = await fetch("https://fal.run/fal-ai/nano-banana/edit", { method: "POST", signal: AbortSignal.timeout(9e4), headers: { Authorization: "Key " + env.FAL_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ prompt, image_urls: urls, num_images: 1, output_format: "jpeg" }) });
+var REEL_NAMES = Object.keys(REELS);
+/* ---- appel à Gemini par la liaison privée (la clé n'est jamais ici) ---- */
+async function gem(env, path, init) {
+  if (!env.GEM) throw new Error("liaison GEM absente");
+  return env.GEM.fetch("https://gem.internal/internal/gemini/" + path.replace(/^\/+/, ""), { ...(init || {}), headers: { "Content-Type": "application/json", "X-DG-Internal": "1", ...((init || {}).headers || {}) } });
+}
+var b64of = (dataUrl) => { const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(dataUrl || ""); return m ? { mime_type: m[1], data: m[2] } : null; };
+/* image (portrait studio, Nouveau sourire) : Gemini image, renvoie une data URL */
+async function gemImage(env, prompt, dataUrls) {
+  const parts = [{ text: prompt }];
+  for (const u of dataUrls) { const b = b64of(u); if (!b) throw new Error("image invalide"); parts.push({ inline_data: b }); }
+  const r = await gem(env, "v1beta/models/" + IMG_MODEL(env) + ":generateContent", { method: "POST", signal: AbortSignal.timeout(9e4),
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["IMAGE"] } }) });
   const j = await r.json().catch(() => ({}));
-  const u = j && j.images && j.images[0] && j.images[0].url;
-  if (!r.ok || !u) throw new Error("edit " + r.status + " " + JSON.stringify(j).slice(0, 200));
-  return u;
+  const ps = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
+  const img = ps.map((p) => p.inline_data || p.inlineData).find((x) => x && x.data);
+  if (!r.ok || !img) throw new Error("gemini image " + r.status + " " + JSON.stringify(j.error || j.promptFeedback || j).slice(0, 240));
+  return "data:" + (img.mime_type || img.mimeType || "image/png") + ";base64," + img.data;
 }
-__name(falEdit, "falEdit");
-/* Portrait studio (photo) : réservé aux abonnés Premium, 20 par mois inclus (coût fal ≈ 0,039 $ l'image) */
-var PORTRAIT_BG = { noir: "seamless matte black", blanc: "seamless pure white", gris: "seamless soft grey" };
-async function vidPhoto(req, env, json) {
-  if (!env.FAL_KEY) return json({ error: "Indisponible pour le moment." }, 503);
-  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), img = String(b.image || ""), bg = PORTRAIT_BG[b.bg] ? b.bg : "noir";
-  if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
-  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ error: "Photo invalide ou trop lourde" }, 400);
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), pe = await env.LICENCES.get("endp:" + d);
-  if (!pe || pe < today) return json({ error: "Le portrait studio fait partie de l\u2019abonnement Premium.", code: "premium" }, 402);
-  const k = "php:" + d + ":" + today.slice(0, 7), used = Number(await env.LICENCES.get(k) || 0), cap = Number(env.PORTRAIT_MONTH || 20);
-  if (used >= cap) return json({ error: "Vous avez utilis\xE9 vos " + cap + " portraits du mois.", code: "cap" }, 429);
-  await env.LICENCES.put(k, String(used + 1), { expirationTtl: 60 * 60 * 24 * 40 });
-  try {
-    const u = await falEdit(env, "Professional studio portrait of this same person, head and shoulders, " + PORTRAIT_BG[bg] + " background, soft studio key light and rim light, sharp focus, 85mm lens, vertical 4:5. Keep the face identity, expression, smile and teeth exactly identical. No text, no watermark.", [img]);
-    const r = await fetch(u), buf = await r.arrayBuffer();
-    let bin = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 32768) bin += String.fromCharCode.apply(null, a.subarray(i, i + 32768));
-    return json({ image: "data:image/jpeg;base64," + btoa(bin), left: cap - used - 1 });
-  } catch (e) {
-    await env.LICENCES.put(k, String(used), { expirationTtl: 60 * 60 * 24 * 40 });
-    console.error("portrait", String(e).slice(0, 300));
-    return json({ error: "Le portrait n\u2019a pas pu \xEAtre cr\xE9\xE9. R\xE9essayez." }, 502);
+__name(gemImage, "gemImage");
+/* ---- crédits ---- */
+async function vidCredits(env, d) {
+  const raw = await env.LICENCES.get("vc:" + d);
+  if (raw != null) return Math.max(0, Number(raw) || 0);
+  const old = Math.max(0, Number(await env.LICENCES.get("vid:" + d) || 0));
+  if (old > 0) { await env.LICENCES.put("vc:" + d, String(old * VC_PER_OLD_VIDEO)); await env.LICENCES.delete("vid:" + d); return old * VC_PER_OLD_VIDEO; }
+  return 0;
+}
+async function vcAdd(env, d, n) { const v = Math.max(0, (await vidCredits(env, d)) + n); await env.LICENCES.put("vc:" + d, String(v)); return v; }
+async function vcLog(env, d, delta, reason, job) { try { await env.LICENCES.put("vcl:" + d + ":" + Date.now() + ":" + Math.random().toString(36).slice(2, 6), JSON.stringify({ delta, reason, job: job || null }), { expirationTtl: 60 * 60 * 24 * 400 }); } catch (e) {} }
+async function vcTier(env, d) {
+  const t = JSON.parse(await env.LICENCES.get("vtier:" + d) || "null"), today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return t && t.e >= today && VC_TIERS[t.t] ? { t: t.t, e: t.e, ...VC_TIERS[t.t] } : { t: "free", e: null, fhd: false, ortho: false };
+}
+/* pack acheté : crédits + palier 31 jours (prolongé si déjà actif) */
+async function addVidPack(env, device, n, tier) {
+  const extra = await vcAdd(env, device, n); await vcLog(env, device, n, "pack_purchase");
+  if (tier && VC_TIERS[tier]) {
+    const cur = await vcTier(env, device), base = cur.t !== "free" && cur.e ? new Date(cur.e + "T00:00:00Z") : /* @__PURE__ */ new Date();
+    base.setUTCDate(base.getUTCDate() + 31);
+    const rank = { decouverte: 1, pro: 2, vip: 3 }, t = cur.t !== "free" && rank[cur.t] > rank[tier] ? cur.t : tier;
+    await env.LICENCES.put("vtier:" + device, JSON.stringify({ t, e: base.toISOString().slice(0, 10) }));
   }
+  return extra;
 }
-__name(vidPhoto, "vidPhoto");
-async function vidCredits(env, d) { return Math.max(0, Number(await env.LICENCES.get("vid:" + d) || 0)); }
+__name(addVidPack, "addVidPack");
+/* ---- démarrage d'une vidéo ---- */
+var okImg = (x) => /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 4e6;
 async function vidStart(req, env, json) {
-  if (!env.FAL_KEY) return json({ error: "Vid\xE9os IA indisponibles pour le moment." }, 503);
-  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), preset = String(b.preset || ""), tpl = String(b.tpl || ""), img = String(b.image || ""), img2 = String(b.image2 || "");
-  const T = tpl ? REELS[tpl] : null, okImg = (x) => /^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 4e6;
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), preset = String(b.preset || ""), tpl = String(b.tpl || "");
+  let imgs = Array.isArray(b.images) ? b.images.map(String) : [b.image, b.image2].filter(Boolean).map(String);
+  const T = tpl ? REELS[tpl] : null;
   if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
   if (tpl ? !T : !VID_PRESETS[preset]) return json({ error: "Style inconnu" }, 400);
-  if (!okImg(img)) return json({ error: "Photo invalide ou trop lourde" }, 400);
-  if (T && T.in === "ba" && !okImg(img2)) return json({ error: "Ajoutez la photo apr\xE8s" }, 400);
+  if (!imgs.length || !imgs.every(okImg)) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  const tier = await vcTier(env, d), kind = T ? T.in : "one";
+  if (kind === "ba" && imgs.length < 2) return json({ error: "Ajoutez la photo apr\xE8s" }, 400);
+  if (kind === "ortho") { if (imgs.length < 3 || imgs.length > 6) return json({ error: "Ajoutez 3 \xE0 6 photos du traitement, dans l’ordre" }, 400); if (!tier.ortho) return json({ error: "Le mode ortho multi-\xE9tapes fait partie des packs Cabinet Pro et Clinique VIP.", code: "tier" }, 402); }
+  else imgs = imgs.slice(0, kind === "ba" ? 2 : 1);
+  let q = String(b.q || "hd"); if (!["draft", "hd", "fhd"].includes(q)) q = "hd";
+  if (q === "fhd" && !tier.fhd) return json({ error: "La 1080p fait partie des packs Cabinet Pro et Clinique VIP.", code: "tier" }, 402);
+  const ext = !!(T && T.ext) && q !== "draft", cost = q === "draft" ? VC_COST.draft : ext ? VC_COST.ext : q === "fhd" ? VC_COST.fhd : VC_COST.hd;
+  const dur = ext ? 10 : 6, res = q === "draft" ? "360p" : q === "fhd" ? "1080p" : "720p";
+  if (!navigatorSafe(env)) return json({ error: "Vid\xE9os IA indisponibles pour le moment." }, 503);
   const n = await vidCredits(env, d);
-  if (n < 1) return json({ error: "Plus de vid\xE9os IA : achetez un pack.", code: "no_credits", credits: 0 }, 402);
-  await env.LICENCES.put("vid:" + d, String(n - 1));
-  let body;
-  if (T) {
-    /* étape 1 : la scène (et l'image de fin) ; en cas d'échec, le crédit est rendu */
-    let first = img, tail = null;
-    try {
-      if (T.scene) first = await falEdit(env, T.scene + " " + REEL_KEEPS, [img]);
-      if (T.tail === "raw") tail = img2;
-      else if (T.tail) tail = await falEdit(env, T.tail + " " + REEL_KEEPS, [first, img2]);
-    } catch (e) {
-      console.error("reel edit", tpl, String(e).slice(0, 300));
-      await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1));
-      return json({ error: "La pr\xE9paration de la sc\xE8ne a \xE9chou\xE9. Votre cr\xE9dit est rendu.", credits: n, detail: String(e).slice(0, 240) }, 502);
-    }
-    body = { prompt: T.move + " " + (T.in === "logo" ? "Keep the logo exactly identical." : "Keep the face and teeth natural and identical."), image_url: first, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
-    if (tail) body.tail_image_url = tail;
-  } else body = { prompt: VID_PRESETS[preset] + VID_KEEP, image_url: img, duration: "5", negative_prompt: VID_NEG, cfg_scale: 0.5 };
+  if (n < cost) return json({ error: "Plus assez de cr\xE9dits : rechargez.", code: "no_credits", credits: n, need: cost }, 402);
+  await env.LICENCES.put("vc:" + d, String(n - cost));
+  const prompt = (T ? T.p : "Animate this photo. " + VID_PRESETS[preset]) + (kind === "logo" ? " Photorealistic, vertical 9:16, no watermark." : VID_KEEP);
+  const input = [{ type: "text", text: prompt }, ...imgs.map((u) => ({ type: "image", ...b64of(u) }))];
+  return omniCreate(env, json, d, { model: OMNI_MODEL(env), background: true, store: true, input, response_format: { type: "video", aspect_ratio: "9:16", duration: dur + "s", resolution: res } }, { p: tpl || preset, c: cost, q, n });
+}
+var navigatorSafe = (env) => !!env.GEM;
+async function omniCreate(env, json, d, body, meta) {
   let r, j;
-  try {
-    r = await fetch("https://queue.fal.run/" + VID_MODEL(env), { method: "POST", headers: { Authorization: "Key " + env.FAL_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    j = await r.json().catch(() => ({}));
-  } catch (e) { j = {}; r = { ok: false, status: 0 }; }
-  if (!r.ok || !j.request_id) {
-    await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1));
-    console.error("vid start", r.status, JSON.stringify(j).slice(0, 300));
-    return json({ error: "Le service vid\xE9o n’a pas accept\xE9 la demande. Votre cr\xE9dit est rendu.", credits: n }, 502);
+  try { r = await gem(env, "v1/interactions", { method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(6e4) }); j = await r.json().catch(() => ({})); } catch (e) { r = { ok: false, status: 0 }; j = { error: String(e) }; }
+  const st = String(j.status || "");
+  if (!r.ok || !j.id || ["failed", "cancelled", "budget_exceeded"].includes(st)) {
+    const left = await vcAdd(env, d, meta.c); await vcLog(env, d, meta.c, "render_refund");
+    await vidLogErr(env, "start", d, meta.p, r.status, j);
+    return json({ error: "Le service vid\xE9o n’a pas accept\xE9 la demande. Vos cr\xE9dits sont rendus.", credits: left }, 502);
   }
-  const job = { d, p: tpl || preset, s: j.status_url || "", r: j.response_url || "", t: Date.now(), st: "run" };
-  await env.LICENCES.put("vidj:" + j.request_id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 });
-  await env.LICENCES.put("vidl:" + d + ":" + j.request_id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: tpl || preset, t: job.t } });
-  return json({ id: j.request_id, credits: n - 1 });
+  await vcLog(env, d, -meta.c, "video_render", j.id);
+  const id = vidId(j.id), job = { d, p: meta.p, iid: j.id, c: meta.c, q: meta.q, t: Date.now(), st: "run" };
+  await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 30 });
+  await env.LICENCES.put("vidl:" + d + ":" + id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: meta.p, t: job.t, q: meta.q } });
+  return json({ id, credits: meta.n - meta.c });
+}
+__name(omniCreate, "omniCreate");
+var vidId = (iid) => String(iid).replace(/[^\w-]/g, "_").slice(0, 80);
+async function vidLogErr(env, step, d, p, status, j) {
+  try { await env.LICENCES.put("vlog:" + Date.now() + ":" + d, JSON.stringify({ step, p, status, err: JSON.stringify(j && (j.error || j)).slice(0, 600) }), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  console.error("omni", step, p, status, JSON.stringify(j).slice(0, 300));
+}
+/* « Modifier avec l'IA » : une phrase, sur une vidéo déjà réussie (previous_interaction_id) */
+async function vidRefine(req, env, json) {
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), id = String(b.id || ""), text = String(b.text || "").trim().slice(0, 300);
+  if (!DEV2.test(d) || !/^[\w-]{8,80}$/.test(id) || text.length < 3) return json({ error: "Demande invalide" }, 400);
+  const raw = await env.LICENCES.get("vidj:" + id), job = raw ? JSON.parse(raw) : null;
+  if (!job || job.d !== d || job.st !== "done" || !job.iid) return json({ error: "Vid\xE9o introuvable" }, 404);
+  const n = await vidCredits(env, d), cost = VC_COST.edit;
+  if (n < cost) return json({ error: "Plus assez de cr\xE9dits : rechargez.", code: "no_credits", credits: n, need: cost }, 402);
+  await env.LICENCES.put("vc:" + d, String(n - cost));
+  const res = job.q === "draft" ? "360p" : job.q === "fhd" ? "1080p" : "720p";
+  return omniCreate(env, json, d, { model: OMNI_MODEL(env), background: true, store: true, previous_interaction_id: job.iid,
+    input: [{ type: "text", text: "Edit the previous video: " + text + " Keep everything else the same, and keep the teeth and faces exactly identical." }],
+    response_format: { type: "video", aspect_ratio: "9:16", resolution: res } }, { p: job.p, c: cost, q: job.q, n });
+}
+__name(vidRefine, "vidRefine");
+/* « Recommandation IA » : choisit le modèle le plus adapté aux photos avant/après (gratuit, 15 par jour) */
+async function vidRecommend(req, env, json) {
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), imgs = (Array.isArray(b.images) ? b.images : []).slice(0, 2).map(String);
+  if (!DEV2.test(d) || imgs.length < 2 || !imgs.every(okImg)) return json({ error: "Ajoutez la photo avant et la photo apr\xE8s" }, 400);
+  const k = "vrec:" + d + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), used = Number(await env.LICENCES.get(k) || 0);
+  if (used >= 15) return json({ error: "Limite du jour atteinte" }, 429);
+  await env.LICENCES.put(k, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+  const list = REEL_NAMES.filter((x) => REELS[x].in === "ba");
+  const parts = [{ text: "You help a dentist pick the best viral Instagram Reel transition for a before/after case. Image 1 is BEFORE, image 2 is AFTER. Identify the treatment (orthodontics/aligners, whitening, veneers/crowns, implant, other) and choose the single best template id from this list: " + list.join(", ") + ". Answer only JSON: {\"id\":\"<template id>\",\"treatment\":\"<treatment in French>\",\"why\":\"<one short sentence in French>\"}" }, ...imgs.map((u) => ({ inline_data: b64of(u) }))];
+  try {
+    const r = await gem(env, "v1beta/models/" + REC_MODEL(env) + ":generateContent", { method: "POST", signal: AbortSignal.timeout(3e4), body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }) });
+    const j = await r.json().catch(() => ({})), txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map((p) => p.text || "").join("");
+    const o = JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim());
+    if (!list.includes(o.id)) throw new Error("id " + o.id);
+    return json({ id: o.id, treatment: String(o.treatment || "").slice(0, 60), why: String(o.why || "").slice(0, 200) });
+  } catch (e) { await vidLogErr(env, "recommend", d, "", 0, { error: String(e) }); return json({ id: "live_natural_morph", treatment: "", why: "" }); }
+}
+__name(vidRecommend, "vidRecommend");
+/* sortie vidéo d'une interaction terminée : dernier bloc « video » du dernier pas model_output (ou outputs[]) */
+function omniVideo(it) {
+  const steps = Array.isArray(it.steps) ? it.steps : [];
+  for (let i = steps.length - 1; i >= 0; i--) { const s = steps[i]; if (s.type === "model_output" && Array.isArray(s.content)) for (let j = s.content.length - 1; j >= 0; j--) if (s.content[j].type === "video") return s.content[j]; }
+  const outs = Array.isArray(it.outputs) ? it.outputs : [];
+  for (let j = outs.length - 1; j >= 0; j--) if (outs[j] && outs[j].type === "video") return outs[j];
+  return it.output_video || null;
 }
 async function vidStatus(req, env, json) {
   const b = await req.json().catch(() => ({})), id = String(b.id || ""), d = String(b.device || "").toUpperCase();
@@ -805,31 +853,62 @@ async function vidStatus(req, env, json) {
   const job = JSON.parse(raw); if (job.d !== d) return json({ error: "Vid\xE9o introuvable" }, 404);
   if (job.st === "done") return json({ status: "done" });
   if (job.st === "fail") return json({ status: "fail", error: job.e || "\xC9chec de la g\xE9n\xE9ration" });
-  const H = { Authorization: "Key " + env.FAL_KEY };
-  const fail = async (e) => { job.st = "fail"; job.e = e; await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 }); await env.LICENCES.put("vid:" + d, String(await vidCredits(env, d) + 1)); return json({ status: "fail", error: e + " Votre cr\xE9dit est rendu." }); };
-  let st = {};
-  try { st = await (await fetch(job.s || ("https://queue.fal.run/" + VID_MODEL(env) + "/requests/" + id + "/status"), { headers: H })).json(); } catch (e) {}
-  const S = String(st.status || "").toUpperCase();
-  if (S === "COMPLETED") {
-    let out = {};
-    try { out = await (await fetch(job.r || ("https://queue.fal.run/" + VID_MODEL(env) + "/requests/" + id), { headers: H })).json(); } catch (e) {}
-    const u = out && out.video && out.video.url;
-    if (!u) return fail("La vid\xE9o n’a pas pu \xEAtre r\xE9cup\xE9r\xE9e.");
-    job.st = "done"; job.u = u; await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 3 });
+  const save = () => env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 30 });
+  const fail = async (e, detail) => { job.st = "fail"; job.e = e; await save(); const left = await vcAdd(env, d, job.c || VC_COST.hd); await vcLog(env, d, job.c || VC_COST.hd, "render_refund", job.iid); await vidLogErr(env, "status", d, job.p, 0, detail || { error: e }); return json({ status: "fail", error: e + " Vos cr\xE9dits sont rendus.", credits: left }); };
+  let it = {};
+  try { const r = await gem(env, "v1/interactions/" + encodeURIComponent(job.iid), { method: "GET", signal: AbortSignal.timeout(6e4) }); it = await r.json().catch(() => ({})); } catch (e) {}
+  const S = String(it.status || "");
+  if (S === "completed") {
+    const v = omniVideo(it);
+    if (!v || !v.data && !v.uri) return fail("L’IA n’a pas pu cr\xE9er cette vid\xE9o (photo refus\xE9e par le filtre de s\xE9curit\xE9 ?).", it);
+    let bytes;
+    try {
+      if (v.data) { const s = atob(v.data); bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); }
+      else { const u = new URL(v.uri), r = u.hostname.endsWith("googleapis.com") ? await gem(env, u.pathname.slice(1) + u.search, { method: "GET" }) : await fetch(v.uri); if (!r.ok) throw new Error("download " + r.status); bytes = new Uint8Array(await r.arrayBuffer()); }
+    } catch (e) { return fail("La vid\xE9o n’a pas pu \xEAtre r\xE9cup\xE9r\xE9e.", { error: String(e) }); }
+    await env.LICENCES.put("vidb:" + id, bytes, { expirationTtl: 60 * 60 * 24 * 30 });
+    job.st = "done"; job.mime = v.mime_type || "video/mp4"; await save();
     return json({ status: "done" });
   }
-  if (S === "FAILED" || S === "ERROR" || st.error) return fail("La g\xE9n\xE9ration a \xE9chou\xE9.");
-  if (Date.now() - job.t > 20 * 60 * 1e3) return fail("La g\xE9n\xE9ration a pris trop de temps.");
-  return json({ status: "run", queue: st.queue_position ?? null });
+  if (["failed", "cancelled", "budget_exceeded", "incomplete"].includes(S)) return fail("La g\xE9n\xE9ration a \xE9chou\xE9.", it);
+  if (Date.now() - job.t > 25 * 60 * 1e3) return fail("La g\xE9n\xE9ration a pris trop de temps.", it);
+  return json({ status: "run" });
 }
 async function vidFile(url, env) {
   const id = url.searchParams.get("id") || "", d = String(url.searchParams.get("d") || "").toUpperCase();
   const raw = /^[\w-]{8,80}$/.test(id) ? await env.LICENCES.get("vidj:" + id) : null, job = raw ? JSON.parse(raw) : null;
-  if (!job || job.d !== d || job.st !== "done" || !job.u) return new Response("Introuvable", { status: 404 });
-  const r = await fetch(job.u);
-  if (!r.ok) return new Response("Indisponible", { status: 502 });
-  return new Response(r.body, { headers: { "Content-Type": "video/mp4", "Cache-Control": "private, max-age=86400", ...cors } });
+  if (!job || job.d !== d || job.st !== "done") return new Response("Introuvable", { status: 404 });
+  const buf = await env.LICENCES.get("vidb:" + id, { type: "arrayBuffer" });
+  if (!buf) return new Response("Expir\xE9e", { status: 410 });
+  return new Response(buf, { headers: { "Content-Type": job.mime || "video/mp4", "Cache-Control": "private, max-age=86400", ...cors } });
 }
+/* historique « Mes vidéos IA » (30 jours) */
+async function vidList(env, d) {
+  const r = await env.LICENCES.list({ prefix: "vidl:" + d + ":" });
+  return r.keys.map((k) => ({ id: k.name.split(":").slice(2).join(":"), p: k.metadata && k.metadata.p, q: k.metadata && k.metadata.q, t: k.metadata && k.metadata.t })).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 40);
+}
+/* Portrait studio (photo) : réservé aux abonnés Premium, 20 par mois inclus (Gemini image ≈ 0,04 $ l'image) */
+var PORTRAIT_BG = { noir: "seamless matte black", blanc: "seamless pure white", gris: "seamless soft grey" };
+async function vidPhoto(req, env, json) {
+  if (!env.GEM) return json({ error: "Indisponible pour le moment." }, 503);
+  const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), img = String(b.image || ""), bg = PORTRAIT_BG[b.bg] ? b.bg : "noir";
+  if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ error: "Photo invalide ou trop lourde" }, 400);
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), pe = await env.LICENCES.get("endp:" + d);
+  if (!pe || pe < today) return json({ error: "Le portrait studio fait partie de l’abonnement Premium.", code: "premium" }, 402);
+  const k = "php:" + d + ":" + today.slice(0, 7), used = Number(await env.LICENCES.get(k) || 0), cap = Number(env.PORTRAIT_MONTH || 20);
+  if (used >= cap) return json({ error: "Vous avez utilis\xE9 vos " + cap + " portraits du mois.", code: "cap" }, 429);
+  await env.LICENCES.put(k, String(used + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+  try {
+    const out = await gemImage(env, "Professional studio portrait of this same person, head and shoulders, " + PORTRAIT_BG[bg] + " background, soft studio key light and rim light, sharp focus, 85mm lens, vertical 4:5. Keep the face identity, expression, smile and teeth exactly identical. No text, no watermark.", [img]);
+    return json({ image: out, left: cap - used - 1 });
+  } catch (e) {
+    await env.LICENCES.put(k, String(used), { expirationTtl: 60 * 60 * 24 * 40 });
+    await vidLogErr(env, "portrait", d, "", 0, { error: String(e) });
+    return json({ error: "Le portrait n’a pas pu \xEAtre cr\xE9\xE9. R\xE9essayez." }, 502);
+  }
+}
+__name(vidPhoto, "vidPhoto");
 var api = /* @__PURE__ */ __name((env) => env.CHARGILY_MODE === "live" ? "https://pay.chargily.net/api/v2" : "https://pay.chargily.net/test/api/v2", "api");
 var worker_default = {
   async fetch(req, env, ctx) {
@@ -842,7 +921,7 @@ var worker_default = {
         const P = PRICES[plan];
         if (!DEV2.test(device || "") || !P) return json({ error: "Demande invalide" }, 400);
         if (P.creator) return json({ error: "Demande invalide" }, 400);
-        const crc = P.aiPack || P.pack ? null : await crOf(env, device), amount = crPrice(P, plan, crc);
+        const crc = P.aiPack || P.pack || P.vidPack ? null : await crOf(env, device), amount = crPrice(P, plan, crc);
         const r = await fetch(api(env) + "/checkouts", {
           method: "POST",
           headers: { Authorization: "Bearer " + env.CHARGILY_SECRET, "Content-Type": "application/json" },
@@ -874,8 +953,9 @@ var worker_default = {
         const meta = JSON.parse(await env.LICENCES.get("co:" + co.id) || "null") || co.metadata || {};
         const P = PRICES[meta.plan];
         if (!P || !DEV2.test(meta.device || "") || Number(co.amount) < (Number(meta.amount) || P.amount)) return new Response("ignored");
-        if (P.aiPack || P.pack) {
-          if (P.aiPack) await addAiPack(env, meta.device, P.aiPack);
+        if (P.aiPack || P.pack || P.vidPack) {
+          if (P.vidPack) await addVidPack(env, meta.device, P.vidPack, P.vidTier);
+          else if (P.aiPack) await addAiPack(env, meta.device, P.aiPack);
           else await addPack(env, meta.device, P.pack);
           await env.LICENCES.put("done:" + co.id, iso(/* @__PURE__ */ new Date()));
           return new Response("ok");
@@ -897,8 +977,11 @@ var worker_default = {
         return handleSmile(req, env, json);
       }
       if (path === "/ai/quota" && req.method === "POST") return handleQuota(req, env, json);
-      if (path === "/vid/credits" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); return json({ credits: await vidCredits(env, d), presets: Object.keys(VID_PRESETS), reels: Object.fromEntries(Object.entries(REELS).map(([k, v]) => [k, v.in])) }); }
+      if (path === "/vid/credits" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); const tier = await vcTier(env, d); return json({ credits: await vidCredits(env, d), tier: tier.t, tierEnd: tier.e, fhd: tier.fhd, ortho: tier.ortho, costs: VC_COST, presets: Object.keys(VID_PRESETS), reels: Object.fromEntries(Object.entries(REELS).map(([k, v]) => [k, v.in])) }); }
       if (path === "/vid/start" && req.method === "POST") return vidStart(req, env, json);
+      if (path === "/vid/refine" && req.method === "POST") return vidRefine(req, env, json);
+      if (path === "/vid/recommend" && req.method === "POST") return vidRecommend(req, env, json);
+      if (path === "/vid/list" && req.method === "POST") { const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(); if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400); return json({ videos: await vidList(env, d) }); }
       if (path === "/vid/photo" && req.method === "POST") return vidPhoto(req, env, json);
       if (path === "/vid/status" && req.method === "POST") return vidStatus(req, env, json);
       if (path === "/vid/file" && req.method === "GET") return vidFile(url, env);

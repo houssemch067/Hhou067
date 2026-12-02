@@ -765,6 +765,20 @@ function normalizeAlgerianPhone(raw) {
 
 export default {
   async fetch(request, env, ctx) {
+    // Relais privé vers l'API Gemini pour dentagest-paiement (vidéos Omni + images), via la liaison de service GEM.
+    // Ce Worker n'a pas d'URL publique et l'app ne relaie que /api/agent/* : cette route n'est joignable que par liaison.
+    // La clé reste ici ; seuls quelques chemins sont permis.
+    {
+      const u = new URL(request.url);
+      if (u.pathname.startsWith("/internal/gemini/")) {
+        const rest = u.pathname.slice("/internal/gemini/".length);
+        const okPath = /^v1\/interactions(\/[\w.-]+)?$/.test(rest) || /^v1beta\/models\/[\w.-]+:generateContent$/.test(rest) || /^(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest) || /^download\/(v1|v1beta)\/files\/[\w.-]+(:download)?$/.test(rest);
+        if (request.headers.get("X-DG-Internal") !== "1" || !okPath || !["GET", "POST"].includes(request.method)) return new Response("Not found", { status: 404 });
+        if (!env.GEMINI_API_KEY) return new Response(JSON.stringify({ error: "GEMINI_API_KEY manquant" }), { status: 503, headers: { "Content-Type": "application/json" } });
+        const target = "https://generativelanguage.googleapis.com/" + rest + u.search;
+        return fetch(target, { method: request.method, headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: request.method === "POST" ? request.body : undefined });
+      }
+    }
     const corsHeaders = getCorsHeaders(request, env);
 
     if (request.method === "OPTIONS") {
