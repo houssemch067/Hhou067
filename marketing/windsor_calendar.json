@@ -151,7 +151,13 @@
     "instagram",
     "facebook"
    ],
-   "status": "todo"
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18170669227492836",
+    "instagram_first_comment_id": "17973782565206433",
+    "facebook_post_id": "1434772993054182_122111904249550829",
+    "note": "FB multi-photo needs photos=[{image_url}] (published late, after a worker restart)"
+   }
   },
   {
    "date": "2026-12-02",
