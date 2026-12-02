@@ -42,10 +42,18 @@ def live_page():
     return subprocess.run(["curl", "-s", LIVE + "/?nocache=%d" % os.getpid()], capture_output=True).stdout
 
 
+def protected():
+    """anti-copy (2 Dec 2026): the live app is the minified/obfuscated build of index.html (tools/protect.js)"""
+    if not os.path.isdir(os.path.join(HERE, "tools", "node_modules", "terser")):
+        subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=os.path.join(HERE, "tools"), check=True, capture_output=True)
+    subprocess.run(["node", os.path.join(HERE, "tools", "protect.js")], check=True)
+    return os.path.join(HERE, "build", "index.html")
+
+
 def check():
-    local = open(os.path.join(HERE, "index.html"), "rb").read()
+    local = open(protected(), "rb").read()
     same = live_page() == local
-    print("live page == index.html" if same else "live page differs from index.html")
+    print("live page == index.html (protected build)" if same else "live page differs from index.html (protected build)")
     return same
 
 
@@ -104,7 +112,7 @@ def deploy():
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,
               "-F", "server.js=@%s;type=application/javascript+module" % os.path.join(HERE, "server.js"),
-              "-F", "app-index.html=@%s;filename=app-index.html;type=text/plain" % os.path.join(HERE, "index.html"),
+              "-F", "app-index.html=@%s;filename=app-index.html;type=text/plain" % protected(),
               "-F", "installer-android.html=@%s;filename=installer-android.html;type=text/plain" % os.path.join(HERE, "installer-android.html"),
               "-F", "decouvrir.html=@%s;filename=decouvrir.html;type=text/plain" % os.path.join(HERE, "decouvrir.html")]
              + sum([["-F", "%s=@%s;filename=%s;type=text/plain" % (m, os.path.join(PUBLIC, *k.strip("/").split("/")), m)] for k, m in WORKER_FILES.items()], [])
