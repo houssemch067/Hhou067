@@ -174,7 +174,13 @@
     "instagram",
     "facebook"
    ],
-   "status": "todo"
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18088033148687902",
+    "instagram_first_comment_id": "18653789614038680",
+    "facebook_video_id": "1673171221258185",
+    "facebook_post_id": "1434772993054182_122112004131550829"
+   }
   },
   {
    "date": "2026-12-02",
