@@ -69,6 +69,11 @@ here on purpose: the owner knows them.
 - Owner: these Studio IA tiles asked for 1 photo only (no transformation) and don't need fal credits. The 10 tiles (magazine, polaroid, rideau, scanner, maillage, miroir, plastifieuse, affiche, fresque, musee) now open the free case-video screen (`rvOpen`, templates `rv-*` in `CVM`, scene `CVX.rv`, effects `rvBox`/`rvReveal`/`rvDeco`): all the case photos in order (avant, visage, préparations, après), slow zoom on the teeth, a per-style reveal between photos, then the « monend » before/after screen. Tiles say « Premium » with a live canvas preview; anyone can preview, the download (`vs-dl`) needs Premium (owner's rule: no AI / no fal credit, Premium only). 0 fal call. Test: `tests/rvtest.js`.
 - The paid AI reels stay for « dentiste en vedette », « cabinet & logo » and « Avant → Après » (these need a real AI scene). Worker `REELS` entries for the 10 are now unused (no paiement deploy needed).
 
+### Reels R01–R12 re-cut with a PC screen (2 Dec, owner « apply the new ones, use PC demo »)
+- Owner's IG retention screenshot: ~45 % leave in the first 2–3 s, slow leak to 1/3, cover = « Essai gratuit » card. Rules kept: 0.7 s cold open, text from frame 0, cut slow starts.
+- Each MAGI Reel now has one app screen on a **laptop** (`pc()` in `marketing/magi-reels/build.py`, captures `shots_pc/` via `cap_pc.js`, push-in on the useful zone `PCF`). New links in `marketing/reels-dec.json` (old ones kept as `url_v1`) and in the calendar slots `magi-r01…r12`, which also carry `thumb_offset: 1200` (cover = AI scene + hook text, not the first frame). N01 unchanged (its source recording isn't in the repo).
+- Sources: the owner's 2 MAGI videos (`v014847` Snina, `v015151` dentist) — ask him to re-upload them in a new session.
+
 ### Sales situation (1 Dec)
 27 trials, **0 real sales** (the 3–4 « sales » are the owner's own devices), only 1 contact left before the fix. The owner **refused giving extra trial days** — don't propose it again. Next step: read `/suivi` (reasons + usage) after a few days and fix the top reason. Ideas not yet proposed in detail: Click-to-WhatsApp ads (needs budget OK), direct outreach to dentists, referral.
 
@@ -141,7 +146,7 @@ here on purpose: the owner knows them.
 - Scheduled tasks fire into this session at 10:05 (`trig_01YEtEzuM4F1som1AbxV81ja`), 18:05 (`trig_01KUtbLvUUBiFFq4SXURNYxG`) and 3 Dec 13:05 (`trig_01MofRdvJbUP33Ly2S9wATws`); the daily ones disable themselves after 16 Dec. **Publication via Windsor**, per slot:
   1. Find today's slot at this time with `status` todo.
   2. `source: metricool`: read the post (getScheduledPosts, its date). If a provider is already PUBLISHED, set `status: skipped`. Otherwise use its text, media and firstCommentText.
-  3. Instagram (account 17841430174265201): video → `create_video_post` (share_to_feed true); carousel → `create_carousel_post` (image_urls); image → `create_image_post`. Then `create_comment` on the new media_id with the first comment.
+  3. Instagram (account 17841430174265201): video → `create_video_post` (share_to_feed true; pass `thumb_offset` from the slot when present = cover frame in ms); carousel → `create_carousel_post` (image_urls); image → `create_image_post`. Then `create_comment` on the new media_id with the first comment.
   4. Facebook (Page 1434772993054182): video → `create_reel` (description); carousel → `create_multi_photo_post`; image → `create_photo_post`. In the text, replace « lien dans la bio » with « 👉 dentagestdz.com ».
   5. Write the media ids and `status: done` (or the error) into the slot, then commit and push.
 - New Reels (4, owner's AI presenter clips + real app screens + dentagestdz.com end card, caption says « Vidéo réalisée avec l’IA »): `marketing/make_presenter_reels.py` (+ `presenter_gfx.cjs`, `music_bed.js`), files on Higgsfield CloudFront. New carousels (5) in `carousels2.json` (series windsor-dec); public JPEGs in `marketing/publish/` served by raw.githubusercontent.com (the repo is public).
