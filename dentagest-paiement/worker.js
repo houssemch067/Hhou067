@@ -990,16 +990,18 @@ async function vidStart2(req, env, json) {
     }
   } catch (e) { return refund("La pr\xE9paration des photos a \xE9chou\xE9.", { error: String(e) }); }
   const make = (s) => ({ model: OMNI_MODEL(env), background: true, store: true, input: [{ type: "image", ...b64of(s.a) }, ...(s.z ? [{ type: "image", ...b64of(s.z) }] : []), { type: "text", text: s.p }], response_format: { type: "video", delivery: "uri", aspect_ratio: "9:16", duration: s.dur + "s", resolution: res } });
-  const out = [];
+  const out = [], bodies = [];
   for (const s of segs) {
-    let r, j;
-    try { r = await gem(env, "v1beta/interactions", { method: "POST", body: JSON.stringify(make(s)), signal: AbortSignal.timeout(6e4) }); j = await r.json().catch(() => ({})); } catch (e) { r = { ok: false, status: 0 }; j = { error: String(e) }; }
+    let r, j; const body = JSON.stringify(make(s)); bodies.push(body);
+    try { r = await gem(env, "v1beta/interactions", { method: "POST", body, signal: AbortSignal.timeout(6e4) }); j = await r.json().catch(() => ({})); } catch (e) { r = { ok: false, status: 0 }; j = { error: String(e) }; }
     if (!r.ok || !j.id || ["failed", "cancelled", "budget_exceeded"].includes(String(j.status || ""))) return refund("Le service vid\xE9o n’a pas accept\xE9 la demande.", j, r.status);
     out.push({ iid: j.id, st: "run", dur: s.dur });
   }
   await vcLog(env, d, -cost, "video_render", out[0].iid);
   const id = vidId(out[0].iid), job = { v: 2, d, p: tpl, c: cost, q, t: Date.now(), st: "run", iid: out.length === 1 ? out[0].iid : null, segs: out };
   await env.LICENCES.put("vidj:" + id, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 30 });
+  /* demande gardée 1 jour : si Google échoue sans raison, le serveur relance une fois, sans frais */
+  for (let i = 0; i < bodies.length; i++) await env.LICENCES.put("vidr:" + id + ":" + i, bodies[i], { expirationTtl: 60 * 60 * 24 });
   await env.LICENCES.put("vidl:" + d + ":" + id, String(job.t), { expirationTtl: 60 * 60 * 24 * 30, metadata: { p: tpl, t: job.t, q, n: out.length } });
   return json({ id, credits: n - cost, segments: out.length });
 }
@@ -1023,6 +1025,12 @@ async function vidStatus2(env, json, id, d, job) {
       } catch (e) { return fail("La vid\xE9o n’a pas pu \xEAtre r\xE9cup\xE9r\xE9e.", { error: String(e) }); }
       await env.LICENCES.put("vidb:" + id + ":" + i, bytes, { expirationTtl: 60 * 60 * 24 * 30 });
       s.st = "done"; s.mime = v.mime_type || "video/mp4"; await save();
+    } else if (["failed", "incomplete"].includes(S) && !s.rt) {
+      /* échec passager côté Google : une seule relance automatique, sans frais */
+      s.rt = 1; let ok = false;
+      try { const body = await env.LICENCES.get("vidr:" + id + ":" + i); if (body) { const r = await gem(env, "v1beta/interactions", { method: "POST", body, signal: AbortSignal.timeout(6e4) }), j = await r.json().catch(() => ({})); if (r.ok && j.id) { await vidLogErr(env, "retry2", d, job.p, 0, { error: { status: S, old: s.iid, new: j.id } }); s.iid = j.id; ok = true; } } } catch (e) {}
+      if (!ok) return fail("La g\xE9n\xE9ration a \xE9chou\xE9.", it);
+      await save();
     } else if (["failed", "cancelled", "budget_exceeded", "incomplete"].includes(S)) return fail("La g\xE9n\xE9ration a \xE9chou\xE9.", it);
   }
   if (job.segs.every((s) => s.st === "done")) { job.st = "done"; job.mime = job.segs[0].mime; await save(); return json({ status: "done", segments: job.segs.length, durs: job.segs.map((s) => s.dur) }); }

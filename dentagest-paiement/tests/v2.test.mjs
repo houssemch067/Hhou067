@@ -2,10 +2,11 @@
 import W from '../worker.js';
 const KV=new Map(),meta=new Map();
 const LICENCES={async get(k,o){const v=KV.get(k);if(v==null)return null;if(o&&o.type==='arrayBuffer')return v instanceof Uint8Array?v.buffer:new TextEncoder().encode(v).buffer;return v instanceof Uint8Array?'[bin]':v},async put(k,v,o){KV.set(k,v);if(o&&o.metadata)meta.set(k,o.metadata)},async delete(k){KV.delete(k)},async list({prefix}){return {keys:[...KV.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name,metadata:meta.get(name)})),list_complete:true}}};
-const calls=[];let n=0;
+const calls=[];let n=0;const FAILS=new Set();
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
 const GEM={async fetch(url,init){const p=new URL(url).pathname.replace('/internal/gemini/','');const body=init.body?JSON.parse(init.body):null;calls.push({p,body});
  if(p==='v1beta/interactions')return J({id:'v1_seg'+(++n)+'abcdefgh',status:'in_progress'});
+ if(p.startsWith('v1beta/interactions/')&&FAILS.has(p.split('/').pop()))return J({status:'failed',steps:[]});
  if(p.startsWith('v1beta/interactions/'))return J({status:'completed',steps:[{type:'model_output',content:[{type:'video',data:btoa('MP4-'+p.split('/').pop()),mime_type:'video/mp4'}]}]});
  if(p.includes(':generateContent')){if(body.generationConfig.responseModalities)return J({candidates:[{content:{parts:[{inline_data:{mime_type:'image/png',data:'U1RBR0U='}}]}}]});
   const t=body.contents[0].parts[0].text;if(t.includes('photogrammetry'))return J({candidates:[{content:{parts:[{text:'{"leftPupil":{"x":400,"y":370},"rightPupil":{"x":600,"y":372},"eyePrivacyBox":{"yMin":330,"xMin":320,"yMax":410,"xMax":680}}'}]}}]});
@@ -56,4 +57,10 @@ x=await post('/vid/ocr',{device:D,image:IMG});ok(x.j.patients&&x.j.patients[0].f
 ok(!calls.some(z=>z.body&&z.body.generationConfig&&'temperature' in z.body.generationConfig),'aucun paramètre temperature envoyé');
 const IMG2='data:image/jpeg;base64,'+'B'.repeat(200);c=since();await post('/vid/v2/start',{device:D,tpl:'work_laser_gum_contour',photos:[IMG,IMG2]});ok(/smooth stabilized/i.test(c().find(z=>z.p==='v1beta/interactions').body.input[2].text),'angles différents détectés automatiquement');
 c=since();await post('/vid/v2/start',{device:D,tpl:'work_laser_gum_contour',photos:[IMG,IMG]});ok(!/smooth stabilized/i.test(c().find(z=>z.p==='v1beta/interactions').body.input[2].text),'même angle : caméra fixe');
+// échec passager de Google : 1 relance automatique sans frais, puis remboursement si ça échoue encore
+{let cr0=(await post('/vid/v2/start',{device:D,tpl:'work_laser_gum_contour',photos:[IMG,IMG]})).j;const iid0='v1_seg'+n+'abcdefgh';FAILS.add(iid0);
+ let c=since();let x=await post('/vid/status',{device:D,id:cr0.id});ok(x.j.status==='run'&&c().filter(z=>z.p==='v1beta/interactions').length===1,'échec sans raison : relancé automatiquement');
+ x=await post('/vid/status',{device:D,id:cr0.id});ok(x.j.status==='done','la relance donne la vidéo');
+ let cr1=(await post('/vid/v2/start',{device:D,tpl:'work_laser_gum_contour',photos:[IMG,IMG]})).j;FAILS.add('v1_seg'+n+'abcdefgh');FAILS.add('v1_seg'+(n+1)+'abcdefgh');
+ await post('/vid/status',{device:D,id:cr1.id});x=await post('/vid/status',{device:D,id:cr1.id});ok(x.j.status==='fail'&&x.j.credits===cr1.credits+20,'2e échec : crédits rendus, pas de 2e relance')}
 console.log(fails?fails+' ÉCHEC(S)':'TOUT EST OK');process.exit(fails?1:0);
