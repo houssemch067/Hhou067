@@ -15,9 +15,9 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','ia');fs.mkdi
   await p.screenshot({path:OUT+'/'+name+'_1_accueil.png'});
   R[name]={card:await p.evaluate(()=>!!document.querySelector('.ia-home')),navIa:await p.evaluate(()=>{const a=document.querySelector('#nav a[href="#ia"]');return a&&getComputedStyle(a).display!=='none'})};
   await p.click('.ia-home');await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/'+name+'_2_page.png'});
-  R[name].page=await p.evaluate(()=>({route:route(),tiles:document.querySelectorAll('#view .va-tile').length,cred:($('#view .va-cred')||{}).innerText}));
-  await p.evaluate(()=>document.querySelector('#view [data-a="va-cat"][data-k="ortho"]').click());await p.waitForTimeout(500);R[name].tab=await p.evaluate(()=>({route:route(),tiles:document.querySelectorAll('#view .va-tile').length,sheet:!!document.querySelector('.sheet')}));
-  await p.evaluate(()=>document.querySelector('#view [data-a="va-open"][data-k="aligner_snap_transform"]').click());await p.waitForTimeout(600);await p.screenshot({path:OUT+'/'+name+'_3_tpl.png'});
+  R[name].page=await p.evaluate(()=>({route:route(),cards:document.querySelectorAll('#view .s2-card').length,cred:($('#view .va-cred')||{}).innerText}));
+  await p.evaluate(()=>document.querySelector('#view [data-a="s2-all"]').click());await p.waitForTimeout(500);R[name].all=await p.evaluate(()=>({route:route(),tiles:document.querySelectorAll('#view .va-tile').length,sheet:!!document.querySelector('.sheet')}));
+  await p.evaluate(()=>document.querySelector('#view [data-a="s2-open"][data-k="aligner_snap_transform"]').click());await p.waitForTimeout(600);await p.screenshot({path:OUT+'/'+name+'_3_tpl.png'});
   await p.click('[data-a="ia-hub"]').catch(()=>{});await p.evaluate(()=>{closeSheet();createSheet()});await p.waitForTimeout(500);R[name].creer=await p.evaluate(()=>document.querySelector('.sheet .list .item b').innerText);await p.screenshot({path:OUT+'/'+name+'_4_creer.png'});
   await ctx.close()}
  console.log(JSON.stringify(R,null,1));console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(0)})();
