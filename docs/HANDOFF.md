@@ -28,6 +28,19 @@ here on purpose: the owner knows them.
 
 **Always ask the owner before**: any live deploy, spending fal/Higgsfield/ads money, publishing something new, deleting anything.
 
+## 0000. NEWEST — 5 Dec 2026 (read this before 000)
+- **LIVE 5 Dec (owner: « deploy the site live »), tests passed (sntest, feattest, iostest, s2test, eyetest), live == index.html, SW `dg-premium-6`:**
+  - Studio IA v2 (42 templates, menu « Studio IA », 6 essentials + « Tous les modèles »), DSD Cinéma VIP 4 photos → 3 shots, « Importer mes patients » (Excel/CSV, photo OCR, contacts).
+  - Server `dentagest-paiement`: `/vid/v2/start`, `/vid/landmarks`, `/vid/ocr`; automatic angle check (`sameAngle`, gemini-3.6-flash) → camera bridge; one free automatic retry when Omni fails without reason (`vidr:` keys, 1 day); refund on 2nd failure. Rollback: `dentagest-paiement/worker.live-2026-12-05.js` (the 2 Dec Omni version). App rollback: git commit 3cb5e18.
+  - **Masquer les yeux** for every template with a person (not clinic/logo): Bandeau noir, Flou, Mosaïque, Lunettes noires, Bandeau + nom du cabinet. Eyes found per photo by `/vid/landmarks` (`eyesVisible:false` → photo left untouched). Applied to the photo before upload/local render; original kept (P.img0).
+  - « Quoi de neuf ? » sheet shown once per version (`NEWS_V='2026-12-05'`, localStorage `dg_news`), button → `#ia`. For the next update: change NEWS_V and the NEWS list (only real features).
+  - `/demo/v2/*.jpg` served as binary modules from server.js (static upload is blocked from the cloud session), like `/demo/cas`.
+  - Legal folded block on /decouvrir (points 1–4) is live with this deploy.
+- Example previews: 41/42 templates have a video (S2_PREV, CloudFront Higgsfield). Missing: `street_to_clinic_hyperlapse` (needs 2 photos; Higgsfield out of credits).
+- Realism rules for Omni: vertical 9:16 photos, images first then the pack prompt + realism text, one shot, ortho 10 s.
+- Instagram: publishing triggers still paused (owner: « Dont post anything on Instagram now »). 24 new AI videos sent to the owner (zip) for manual posting; label AI examples as such.
+- Waiting for owner: Higgsfield top-up or 2 photos for the street template; pack price conflict (2900/5900/11900 vs live 2500/5500/11000); make GitHub repo private.
+
 ## 000. NEWEST — state at the end of 2 Dec 2026 (read this first)
 
 ### 2 Dec session in short
