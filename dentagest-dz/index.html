@@ -250,6 +250,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .s2-q{position:absolute;left:6px;right:6px;bottom:6px;font-style:normal;font-size:11.5px;font-weight:700;border-radius:10px;padding:4px 6px;text-align:center}.s2-q.ok{background:rgba(22,101,52,.85);color:#fff}.s2-q.warn{background:rgba(180,83,9,.9);color:#fff}.s2-q span{text-decoration:underline;cursor:pointer}.s2-slots .va-photo{position:relative}
 .s2-chips{display:flex;flex-wrap:wrap;gap:8px}.s2-chips button{min-height:48px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14.5px/1.15 inherit;font-family:inherit;display:grid;text-align:left}.s2-chips button small{font-size:11.5px;color:var(--muted);font-family:Outfit,Arial,sans-serif}.s2-chips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.s2-chips button.on small{color:inherit;opacity:.8}
 .s2-chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;min-height:44px}.s2-chk input{width:22px;height:22px;flex:none;margin-top:1px}.s2-more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.news{display:grid;gap:12px}.news-i{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}.news-i>span{font-size:24px;line-height:1.1}.news-i b{display:block;font-size:15px}.news-i small{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:2px}
 .s2-eyeprev{display:grid;justify-items:center;gap:8px}.s2-eyeprev canvas{width:180px;border-radius:14px;background:#000}.s2-cv{width:180px;justify-self:center;border-radius:14px;background:#000;margin-top:12px}.s2-job{justify-items:center}
 .s2-form{display:grid;gap:12px}.s2-colors{display:flex;flex-wrap:wrap;gap:8px}.s2-colors button,.s2-pick{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px inherit;font-family:inherit}.s2-colors button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}.s2-colors i{width:22px;height:22px;border-radius:50%;border:1px solid #999}.s2-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.s2-pos button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px inherit;font-family:inherit}.s2-pos button.on{background:var(--ink);color:var(--bg)}
 .s2-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}.s2-vid{display:grid;gap:6px;padding:10px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface)}.s2-vid b{font-size:15px}.s2-vid small{color:var(--muted);font-size:12.5px}.s2-poster{position:relative;aspect-ratio:9/16;border-radius:14px;background:#111 center/cover no-repeat}.s2-fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px}.s2-fav.on{color:#fbbf24}
@@ -5065,6 +5066,18 @@ async function snEnd(run){
  const hm=snHome();await snFly(hm.x,hm.y);e.classList.remove('tour');snMood('happy',1800);snMood('wave',1400);
  if($('#modal').children.length)return;snBubble('<p style="margin:0">'+esc(snTx('bye'))+'</p>',{near:1});setTimeout(()=>{if(!SN.tour&&!SN.open){const b=$('#sn-bub');if(b&&!b.querySelector('button'))b.remove()}},2200);
 }
+/* ---------- Nouveautés : affichées une fois après chaque mise à jour (seulement ce qui existe vraiment dans l'app) ---------- */
+const NEWS_V='2026-12-05',NEWS=[
+ ['🎬','Studio IA : plus de 40 modèles vidéo','Menu « Studio IA » : choisissez un modèle, ajoutez vos photos avant / après, l’IA crée la vidéo. Chaque modèle montre un exemple. Les 6 essentiels s’affichent d’abord, « Tous les modèles » montre le reste.','استوديو الذكاء الاصطناعي: أكثر من 40 نموذج فيديو'],
+ ['✨','Transformation DSD Cinéma VIP','4 photos (visage et sourire, avant / après) → une vidéo cinéma en 3 plans avec l’analyse du sourire.',''],
+ ['🕶️','Masquer les yeux du patient','Bandeau noir, flou, mosaïque, lunettes noires ou bandeau au nom de votre cabinet. Les yeux sont trouvés automatiquement sur chaque photo.','إخفاء عيون المريض تلقائياً'],
+ ['📐','Photos prises sous des angles différents','L’application le détecte toute seule : la caméra de la vidéo passe en douceur d’une photo à l’autre.',''],
+ ['🔁','Moins d’échecs','Si le service vidéo échoue, l’application relance une fois toute seule, sans frais. Si ça échoue encore, vos crédits sont rendus.',''],
+ ['📥','Importer mes patients','Patients → « Importer mes patients » : fichier Excel / CSV, photo d’une fiche papier ou de l’écran de l’ancien logiciel, ou vos contacts.','استيراد المرضى من Excel أو صورة البطاقة أو جهات الاتصال']];
+function newsShow(){if(!S.config.onboarded||lsGet('dg_news')===NEWS_V)return;if($('#onb')||$('#guide')||$('#dgi.on')||($('#modal')&&$('#modal').children.length)){setTimeout(newsShow,8000);return}
+ lsSet('dg_news',NEWS_V);lsSet('dg_sn_last',String(Date.now()));
+ sheet('Quoi de neuf ? · الجديد','<div class="news">'+NEWS.map(([e,t,d,ar])=>'<div class="news-i"><span>'+e+'</span><div><b>'+esc(t)+'</b><small>'+esc(d)+'</small>'+(ar?'<small lang="ar" dir="rtl">'+esc(ar)+'</small>':'')+'</div></div>').join('')+'</div>',
+  '<button class="btn" data-a="close">Plus tard</button><button class="btn pri" data-a="news-go">🎬 Découvrir le Studio IA</button>')}
 /* ---------- Messages automatiques ---------- */
 function snSeen(){try{return JSON.parse(lsGet('dg_sn_seen')||'{}')}catch(e){return {}}}
 function snPick(){
@@ -5121,7 +5134,7 @@ function snBoot(){
  if(A.backup){const ob=A.backup;A.backup=function(){lsSet('dg_sn_bk',String(Date.now()));return ob.apply(this,arguments)}}
  snLife();
  document.body.classList.add('sn-on');if(lsGet('dg_sn_hide')){SN.hidden=true;document.body.classList.remove('sn-on');e.classList.add('peek');snReflow()}else setTimeout(()=>snFly(h.x,h.y).then(()=>snMood('wave',1400)),400);
- setTimeout(snMessage,3500);setInterval(snMessage,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(snMessage,2500)});
+ setTimeout(newsShow,2200);setTimeout(snMessage,3500);setInterval(snMessage,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(snMessage,2500)});
 }
 /* démarrage : quand les données sont chargées */
 setTimeout(function snWaitReady(){if(typeof ui!=='undefined'&&ui.ready)snBoot();else setTimeout(snWaitReady,1000)},2500);
@@ -6175,7 +6188,7 @@ function s2Draw(){const I=s2Info(V2.tpl),L=s2Slots(I),n=V2.ph.filter(Boolean).le
  const ex=S2_CASES[S2_EX[I.id]];sheet(I.nom,'<div class="va s2-ed">'+(!n&&ex?'<div class="s2-expair">'+(ex.length===4?[[0,'Visage avant'],[1,'Visage après'],[2,'Sourire avant'],[3,'Sourire après']]:[[0,'Avant'],[1,'Après']]).map(([k,t])=>'<figure><img src="'+s2ExUrl(ex[k])+'" alt=""><figcaption>'+t+'</figcaption></figure>').join('')+'</div><button class="btn s2-big" data-a="s2-tryex">🧪 Essayer avec cet exemple</button><p class="vs-tip" style="margin:0">Cas d’exemple (photos IA) pour découvrir le modèle. Pour publier, utilisez vos propres photos.</p>':'')+(pv?'<div class="va-tile big solo" style="--c1:#111;--c2:#3f3f46"><video muted loop playsinline autoplay src="'+pv+'" onloadeddata="this.parentNode.classList.add(\'vid\')" onerror="this.remove()"></video><span class="va-em">🎬</span><i>Exemple</i></div>':'')+
   '<div class="va-slots s2-slots">'+L.map(([nm,k],i)=>{const P=V2.ph[i];P&&(P.i=i);return '<label class="va-photo'+(P?' has':'')+'"'+(P?' style="background-image:url('+P.th+')"':'')+'><span>'+(P?'':'📷<br>')+nm+'</span><input type="file" id="s2_f'+i+'" accept="image/*'+(clin?',video/*':'')+'" hidden>'+s2Q(P)+'</label>'}).join('')+'</div>'+
   (I.st.length&&I.mode==='first_last_frame'?'<details class="s2-more"'+(V2.stages.length?' open':'')+'><summary>+ Ajouter des photos d’étapes cliniques (facultatif)</summary><p class="vs-tip">'+(I.an?'Sans photo d’étape, l’IA la prépare à partir de votre photo avant.':'Facultatif : rend la vidéo encore plus fidèle à votre soin.')+'</p><div class="va-slots">'+I.st.map((lab,i)=>{const P=V2.stages[i];return '<label class="va-photo'+(P?' has':'')+'"'+(P?' style="background-image:url('+P.th+')"':'')+'><span>'+(P?'':'📷<br>')+esc(lab||'Étape '+(i+1))+'</span><input type="file" id="s2_st'+i+'" accept="image/*" hidden></label>'}).join('')+'</div></details>':'')+
-  (vip?'<p class="lbl">Masquer les yeux du patient</p><div class="s2-chips">'+[['none','Visible'],['obsidian_bar','Bandeau noir chic'],['frosted_blur','Flou doux']].map(([k,n])=>'<button data-a="s2-eye" data-k="'+k+'" class="'+(V2.eye===k?'on':'')+'">'+n+'</button>').join('')+'</div>'+(V2.eye!=='none'&&V2.ph[0]?'<div class="s2-eyeprev"><canvas id="s2_eyecv" width="270" height="480"></canvas><div class="s2-chips"><button data-a="s2-eyeadj" data-k="-1">⬆ Monter</button><button data-a="s2-eyeadj" data-k="1">⬇ Descendre</button></div></div>':''):'')+
+  (s2EyeOk(I)?'<p class="lbl">Masquer les yeux du patient (anonymat)</p><div class="s2-chips">'+S2_EYES.map(([k,n])=>'<button data-a="s2-eye" data-k="'+k+'" class="'+(V2.eye===k?'on':'')+'">'+n+'</button>').join('')+'</div>'+(V2.eye!=='none'&&V2.ph.some(Boolean)?'<div class="s2-eyeprev"><canvas id="s2_eyecv" width="270" height="480"></canvas><small id="s2_eyemsg" class="vs-tip" style="margin:0"></small><div class="s2-chips"><button data-a="s2-eyeadj" data-k="-1">⬆ Monter</button><button data-a="s2-eyeadj" data-k="1">⬇ Descendre</button></div></div>':''):'')+
   (clin?'<label class="s2-chk"><input type="checkbox" data-a="s2-walk"'+(V2.walk?' checked':'')+'> Ajouter le dentiste qui arrive et salue (facultatif)</label>':'')+
   (I.mode==='local_ffmpeg_1080p_dissolve'?'<p class="lbl">Durée de la vidéo</p><div class="s2-chips">'+[10,15,20,30,60].map(s=>'<button data-a="s2-dur" data-k="'+s+'" class="'+(V2.odfDur===s?'on':'')+'">'+s+' s</button>').join('')+'</div>'+(V2.odfDur>=15&&n<4?'<p class="vs-tip">Pour '+V2.odfDur+' s, ajoutez au moins 4 photos de visites.</p>':''):'')+
   (I.mode==='local_canvas_ffmpeg_5act'?'<label class="f">Le cas en une phrase<input id="s2_callout" maxlength="60" value="'+esc(V2.callout)+'" placeholder="Ex. : 4 facettes en 2 séances"></label>':'')+
@@ -6187,7 +6200,7 @@ function s2Draw(){const I=s2Info(V2.tpl),L=s2Slots(I),n=V2.ph.filter(Boolean).le
    '<div class="va-go2"><button class="btn s2-big" data-a="s2-go" data-q="draft"'+(ok?'':' disabled')+'>👁️ Aperçu rapide <small>('+I.cd+' crédits)</small></button><button class="btn pri s2-big" data-a="s2-go" data-q="'+(fhd?'fhd':'hd')+'"'+(ok?'':' disabled')+'>✨ Créer ma vidéo <small>('+cost+' crédits)</small></button></div>'+
    '<label class="va-fhd'+(VA.fhd?'':' off')+'"><input type="checkbox" data-a="s2-fhd"'+(fhd?' checked':'')+(VA.fhd?'':' disabled')+'> Qualité Full HD'+(VA.fhd?' ('+(I.cf||I.c+15)+' crédits)':' · packs Pro et VIP')+'</label>')+
   '<p class="vs-tip">'+(c!=null&&!loc?'Solde : '+c+' crédits. ':'')+'Conseil : faites d’abord l’aperçu rapide. Votre signature et la carte du cabinet sont ajoutées automatiquement.</p></div>');
- $('.sheet').classList.add('wide');if(vip&&V2.eye!=='none')s2EyePreview()}
+ $('.sheet').classList.add('wide');if(s2EyeOk(I)&&V2.eye!=='none')s2EyePreview()}
 /* remplit les cases avec le cas d'exemple (et la photo d'étape s'il y en a une) */
 async function s2TryEx(){const I=s2Info(V2.tpl),ex=S2_CASES[S2_EX[I.id]];if(!ex)return;toast('Chargement de l’exemple…');try{const get=async n=>{const r=await fetch(s2ExUrl(n));const b=await r.blob();return s2Read(new File([b],n+'.jpg',{type:'image/jpeg'}))};
  const m=I.mode;let list=[];if(m==='flagship_4photo_3segment_dsd')list=ex;else if(m==='single_image'||m==='reverse_empty_room_to_real_clinic')list=[ex[ex.length===4?1:1]];else list=[ex[0],ex[1]];
@@ -6204,25 +6217,42 @@ function s2Brighten(P){const im=P.img,c=document.createElement('canvas');c.width
    ne gardait que 4 incisives grossies et rendait la vidéo irréaliste (retour du propriétaire, 5 déc.). Seul le DSD Cinéma garde le 9:16 (repères). */
 function s2Full(P){const im=P.img,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.9)}
 function s2Frame(P,kind,crop){return crop?vaFrame(P,kind==='face'||kind==='clinic'?'face':'ba'):s2Full(P)}
-/* masquage des yeux (bandeau ou flou) sur la photo, avant l'envoi */
-function s2EyeBox(){const lm=V2.lm&&V2.lm.face0;const b=lm&&lm.eyePrivacyBox||{yMin:300,xMin:220,yMax:400,xMax:780},dy=V2.eyeAdj*15;return {x:b.xMin/1000,y:(b.yMin+dy)/1000,w:(b.xMax-b.xMin)/1000,h:(b.yMax-b.yMin)/1000}}
-function s2Mask(dataUrl,mode){return new Promise(res=>{if(mode==='none'){res(dataUrl);return}const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const b=s2EyeBox(),X=b.x*c.width,Y=b.y*c.height,W=b.w*c.width,H=b.h*c.height;
- if(mode==='obsidian_bar'){x.fillStyle='rgba(10,10,12,.98)';rlRR(x,X,Y,W,H,Math.min(18,H/3));x.fill()}else{x.save();rlRR(x,X,Y,W,H,H/2);x.clip();try{x.filter='blur(16px)'}catch(e){}x.drawImage(c,0,0);x.restore();x.fillStyle='rgba(255,255,255,.12)';rlRR(x,X,Y,W,H,H/2);x.fill()}
- res(c.toDataURL('image/jpeg',0.9))};im.src=dataUrl})}
-async function s2EyePreview(){const cv=$('#s2_eyecv');if(!cv||!V2.ph[0])return;const fr=s2Frame(V2.ph[0],'face',true);if(!V2.lm||!V2.lm.face0){if(!V2.lmBusy&&navigator.onLine!==false){V2.lmBusy=1;try{const r=await fetch('/api/vid/landmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),image:fr,kind:'face'})}),j=await r.json();if(j.lm){V2.lm=V2.lm||{};V2.lm.face0=j.lm}}catch(e){}V2.lmBusy=0}}
- const m=await s2Mask(fr,V2.eye),im=new Image();im.onload=()=>{const c=$('#s2_eyecv');if(c)c.getContext('2d').drawImage(im,0,0,c.width,c.height)};im.src=m}
+/* masquage des yeux du patient (anonymat) sur toutes les photos où des yeux sont visibles, avant toute création :
+   la position des yeux est trouvée par l'IA (gratuit), les photos sans yeux (gros plan des dents) ne sont pas touchées */
+const S2_EYES=[['none','Visibles'],['obsidian_bar','Bandeau noir'],['frosted_blur','Flou'],['pixel','Mosaïque'],['shades','Lunettes noires'],['named','Bandeau + nom du cabinet']];
+function s2EyeOk(I){return I&&(I.cat!=='viral_clinic_branding'||I.id==='street_to_clinic_hyperlapse')}
+async function s2EyeFind(P){if(P.eb!==undefined)return P.eb;const im=P.img0||P.img;if(navigator.onLine===false)return null;
+ try{const r=await fetch('/api/vid/landmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),image:s2Full({img:im}),kind:'face'})}),j=await r.json();const lm=j.lm;
+  if(!lm)return null;const b=lm.eyePrivacyBox;P.eb=lm.eyesVisible===false||!b||!(b.xMax>b.xMin&&b.yMax>b.yMin)?false:b;return P.eb}catch(e){return null}}
+function s2MaskImg(im,b,mode){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const dy=V2.eyeAdj*0.015*h,pw=(b.xMax-b.xMin)/1000*w,ph=(b.yMax-b.yMin)/1000*h,X=b.xMin/1000*w-pw*.04,W=pw*1.08,H=Math.max(ph,h*.035)*1.12,Y=b.yMin/1000*h+dy-(H-ph)/2;
+ if(mode==='obsidian_bar'||mode==='named'){x.fillStyle='rgba(10,10,12,.98)';rlRR(x,X,Y,W,H,Math.min(18,H/3));x.fill();
+  if(mode==='named'){const t=String((S.config.cabinet||'DentaGest DZ')).toUpperCase().slice(0,34);let fs=H*.42;x.font='700 '+fs+'px system-ui,sans-serif';while(x.measureText(t).width>W*.86&&fs>6){fs-=1;x.font='700 '+fs+'px system-ui,sans-serif'}x.fillStyle='#e8d5a3';x.textAlign='center';x.textBaseline='middle';x.fillText(t,X+W/2,Y+H/2)}}
+ else if(mode==='pixel'){const n=7,t=document.createElement('canvas');t.width=n;t.height=Math.max(2,Math.round(n*H/W*1.6));t.getContext('2d').drawImage(c,X,Y,W,H,0,0,t.width,t.height);x.save();x.imageSmoothingEnabled=false;rlRR(x,X,Y,W,H,Math.min(10,H/4));x.clip();x.drawImage(t,0,0,t.width,t.height,X,Y,W,H);x.restore()}
+ else if(mode==='shades'){const cy=Y+H/2,lw=W*.42,lh=H*.95;x.fillStyle='#0b0b0d';[X+W*.03,X+W*.55].forEach(lx=>{x.beginPath();x.ellipse(lx+lw/2,cy,lw/2,lh/2,0,0,Math.PI*2);x.fill()});x.strokeStyle='#0b0b0d';x.lineWidth=Math.max(3,H*.12);x.beginPath();x.moveTo(X+W*.03+lw,cy-lh*.15);x.quadraticCurveTo(X+W/2,cy-lh*.35,X+W*.55,cy-lh*.15);x.stroke();
+  x.fillStyle='rgba(255,255,255,.16)';[X+W*.03,X+W*.55].forEach(lx=>{x.beginPath();x.ellipse(lx+lw*.33,cy-lh*.18,lw*.16,lh*.12,-.4,0,Math.PI*2);x.fill()})}
+ else{x.save();rlRR(x,X,Y,W,H,H/2);x.clip();try{x.filter='blur('+Math.max(10,Math.round(H/5))+'px)'}catch(e){}x.drawImage(c,0,0);x.drawImage(c,0,0);x.restore();x.fillStyle='rgba(255,255,255,.10)';rlRR(x,X,Y,W,H,H/2);x.fill()}
+ c.naturalWidth=w;c.naturalHeight=h;return c}
+function s2Thumb(im){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=240/Math.max(w,h),t=document.createElement('canvas');t.width=Math.round(w*k);t.height=Math.round(h*k);t.getContext('2d').drawImage(im,0,0,t.width,t.height);return t.toDataURL('image/jpeg',0.75)}
+/* applique le style choisi à une photo (en gardant l'original pour pouvoir changer d'avis) */
+async function s2EyeOne(P){if(!P)return 0;if(!P.img0){P.img0=P.img;P.th0=P.th}if(V2.eye==='none'){P.img=P.img0;P.th=P.th0;return 0}
+ const b=await s2EyeFind(P);if(!b){P.img=P.img0;P.th=P.th0;return b===null?-1:0}P.img=s2MaskImg(P.img0,b,V2.eye);P.th=s2Thumb(P.img);return 1}
+async function s2EyesAll(){const I=s2Info(V2.tpl);if(!s2EyeOk(I))return;const L=V2.ph.concat(V2.stages).filter(Boolean);V2.eyeBusy=1;let n=0,fail=0;for(const P of L){const r=await s2EyeOne(P);if(r>0)n++;if(r<0)fail++}V2.eyeBusy=0;V2.eyeN=n;V2.eyeFail=fail;return n}
+async function s2EyePreview(){const cv=$('#s2_eyecv'),msg=$('#s2_eyemsg');if(!cv)return;if(msg)msg.textContent='Recherche des yeux sur vos photos…';await s2EyesAll();
+ const P=V2.ph.concat(V2.stages).find(P=>P&&P.img!==P.img0)||V2.ph.find(Boolean);const c=$('#s2_eyecv');if(!c||!P)return;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);s2Img(x,P,0,0,c.width,c.height);
+ const m=$('#s2_eyemsg');if(m)m.textContent=V2.eyeFail?'Connexion requise pour trouver les yeux : réessayez.':V2.eyeN?'Yeux masqués sur '+V2.eyeN+' photo'+(V2.eyeN>1?'s':'')+'. Les photos des dents seules ne sont pas modifiées.':'Aucun œil visible sur ces photos : rien à masquer.';
+ document.querySelectorAll('.s2-slots .va-photo').forEach((el,i)=>{const Q=V2.ph[i];if(Q&&Q.th)el.style.backgroundImage='url('+Q.th+')'})}
 /* photos prises sous des angles ou des lumières différentes : la caméra de l'IA fait le lien (adaptPromptForCameraAlignment) */
 function s2Mismatch(){const a=V2.ph[0],b=V2.ph[V2.ph.length-1];if(!a||!b||a===b)return false;const w=P=>P.img.naturalWidth||P.img.width,h=P=>P.img.naturalHeight||P.img.height,dx=Math.abs(a.f.x/w(a)-b.f.x/w(b)),dy=Math.abs(a.f.y/h(a)-b.f.y/h(b)),dl=Math.abs((a.q&&a.q.avg||128)-(b.q&&b.q.avg||128)),ar=Math.abs(w(a)/h(a)-w(b)/h(b));return dx>0.08||dy>0.08||dl>28||ar>0.15}
 /* ---------- création ---------- */
 async function s2Go(q){const I=s2Info(V2.tpl);V2.pat=($('#s2_pat')||{}).value||V2.pat;V2.consent=!!($('#s2_consent')||{}).checked;V2.callout=(($('#s2_callout')||{}).value||'').trim();
  if(q==='local'){if(!isPremium()){PAYSEL='pm';payOpen();toast('Ce modèle fait partie de l’abonnement Premium');return}V2.res={q:'local',segs:[],msg:0};s2DrawJob(I);try{const out=await s2RenderLocal(I);await s2Finish(I,out,[])}catch(e){console.warn(e);toast('La vidéo n’a pas pu être créée sur ce téléphone');V2.res=null;s2Draw()}return}
  if(licLocked()){payOpen(true);return}if(navigator.onLine===false){toast('Connexion internet requise pour créer une vidéo IA');return}
- const L=s2Slots(I),photos=[],stages=[];V2.res={q,msg:0};s2DrawJob(I);
+ const L=s2Slots(I),photos=[],stages=[];V2.res={q,msg:0};s2DrawJob(I);if(s2EyeOk(I)&&V2.eye!=='none')await s2EyesAll();
  try{const vip=I.mode==='flagship_4photo_3segment_dsd';for(let i=0;i<V2.ph.length;i++){const P=V2.ph[i];if(!P)continue;photos.push(s2Frame(P,(L[i]||[0,'ba'])[1],vip))}
   V2.stages.forEach(P=>{if(P)stages.push(s2Frame(P,'ba'))});
   if(I.mode==='flagship_4photo_3segment_dsd'){V2.lm=V2.lm||{};const lmk=async(img,kind)=>{try{const r=await fetch('/api/vid/landmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:licDevice(),image:img,kind})}),j=await r.json();return j.lm||null}catch(e){return null}};
-   if(!V2.lm.face0)V2.lm.face0=await lmk(photos[0],'face');V2.lm.teeth=await lmk(photos[3],'teeth');
-   if(V2.eye!=='none'){photos[0]=await s2Mask(photos[0],V2.eye);const keep=V2.lm.face0;V2.lm.face0=(await lmk(photos[1],'face'))||keep;photos[1]=await s2Mask(photos[1],V2.eye);V2.lm.face0=keep}}
+   const P0=V2.ph[0];if(!V2.lm.face0)V2.lm.face0=await lmk(s2Frame(P0.img0?{...P0,img:P0.img0}:P0,'face',true),'face');V2.lm.teeth=await lmk(photos[3],'teeth')}
   const P0=V2.ph[0],wide=!vip&&P0&&(P0.img.naturalWidth||P0.img.width)>(P0.img.naturalHeight||P0.img.height)*1.1;const body={device:licDevice(),tpl:I.id,q,photos,stages,wide,walkin:V2.walk,mismatched:I.mode!=='flagship_4photo_3segment_dsd'&&s2Mismatch()};
   const r=await fetch('/api/vid/v2/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
   if(j.code==='no_credits'){VA.credits=j.credits;V2.res=null;CVBACK=s2Draw;cvPacks();return}if(j.code==='tier'){V2.res=null;toast(j.error);CVPACK='vpro';CVBACK=s2Draw;cvPacks();return}
@@ -6351,9 +6381,9 @@ Object.assign(A,{
  's2-resign'(d){s2Resign(d.k)},
  's2-del'(d){ask('Supprimer cette vidéo de ce téléphone ?','Supprimer',async()=>{await s2DelV(d.k);V2.vids=null;await s2Count();s2MesFill()})},
  's2-go'(d){s2Go(d.q)},
- 's2-tryex'(){s2TryEx()},'s2-eye'(d){V2.eye=d.k;s2Draw()},'s2-eyeadj'(d){V2.eyeAdj+=Number(d.k);s2EyePreview()},
+ 's2-tryex'(){s2TryEx()},'news-go'(){closeSheet();location.hash='#ia'},'s2-eye'(d){V2.eye=d.k;if(d.k==='none')s2EyesAll().then(s2Draw);else s2Draw()},'s2-eyeadj'(d){V2.eyeAdj+=Number(d.k);s2EyePreview()},
  's2-walk'(d,el){V2.walk=!!(el&&el.checked)},'s2-fhd'(d,el){V2.q=el&&el.checked?'fhd':'hd';s2Draw()},'s2-dur'(d){V2.odfDur=+d.k;s2Draw()},
- 's2-bright'(d){const i=+d.i;if(V2.ph[i]){V2.ph[i]=s2Brighten(V2.ph[i]);s2Draw()}},
+ 's2-bright'(d){const i=+d.i,P=V2.ph[i];if(P){V2.ph[i]=s2Brighten(P.img0?{...P,img:P.img0}:P);if(P.eb!==undefined)V2.ph[i].eb=P.eb;s2Draw()}},
  's2-rdl'(){const R=V2.res;if(R&&R.blob)saveFile('video-'+(V2.tpl||'ia')+'-'+today()+'.'+s2Ext(R.mime),()=>R.blob)},
  async 's2-rshare'(){const R=V2.res;if(R&&R.id){const v=await s2Item(R.id);if(v)s2Share(v)}},
  async 's2-rcap'(){const R=V2.res;const v=R&&R.id&&await s2Item(R.id);if(v){try{await navigator.clipboard.writeText(s2Caption(v));toast('Légende copiée ✓')}catch(e){}}},

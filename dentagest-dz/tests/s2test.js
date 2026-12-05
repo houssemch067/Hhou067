@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','s2');fs.mkdi
 const MP4=path.join(root,'..','marketing','tests-ia','plan-ia-glint-test.mp4');
 (async()=>{setTimeout(()=>{console.log('global timeout');process.exit(1)},280000);
  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}});
+ await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()));localStorage.setItem('dg_news','2026-12-05')}catch(e){}});
  const sent=[];
  await p.route('**/*',async rt=>{const u=new URL(rt.request().url()),J=(o,s=200)=>rt.fulfill({status:s,body:JSON.stringify(o),contentType:'application/json'});
   if(u.pathname==='/api/vid/credits')return J({credits:300,tier:'pro',tierEnd:'2026-12-31',fhd:true,ortho:true});

@@ -30,6 +30,8 @@ WORKER_FILES = {"/sw.js": "sw.txt", "/ai/dentagest-agent-widget.js": "ai-widget.
                 "/manifest.webmanifest": "manifest.txt"}
 # example photos of the « Vidéos de cas », embedded as binary modules (imports listed in server.js, CAS block)
 BIN_FILES = {"/demo/cas/" + f: "cas-" + f[:-4] + ".bin" for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "demo", "cas"))) if f.endswith(".jpg")}
+# example photos of the AI Studio v2 (same reason: static upload blocked from the cloud session)
+BIN_FILES.update({"/demo/v2/" + f: "v2-" + f[:-4] + ".bin" for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "demo", "v2"))) if f.endswith(".jpg")})
 PUBLIC = os.path.join(HERE, "public")
 
 
@@ -107,7 +109,7 @@ def deploy():
                          {"type": "service", "name": "PAY", "service": "dentagest-paiement", "environment": "production"}],
             "keep_bindings": ["secret_text"],
             "assets": {"jwt": jwt, "config": {"html_handling": "auto-trailing-slash", "not_found_handling": "none",
-                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest", "/demo/cas/*"]}}}
+                       "run_worker_first": ["/", "/index.html", "/installer-android", "/installer-android.html", "/decouvrir", "/decouvrir.html", "/suivi", "/api/*", "/sw.js", "/ai/*", "/manifest.webmanifest", "/demo/cas/*", "/demo/v2/*"]}}}
     fd, metaf = tempfile.mkstemp(suffix=".json"); os.write(fd, json.dumps(meta).encode()); os.close(fd)
     r = curl(["-X", "PUT", API,
               "-F", "metadata=<%s;type=application/json" % metaf,

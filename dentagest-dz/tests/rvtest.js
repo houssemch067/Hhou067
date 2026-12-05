@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright');const fs=require('fs'),path=requi
 const root=path.join(__dirname,'..'),OUT=path.join(__dirname,'out','rv');fs.mkdirSync(OUT,{recursive:true});
 (async()=>{setTimeout(()=>{console.log('global timeout');process.exit(1)},240000);
  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}});
+ await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_sn_last',String(Date.now()));localStorage.setItem('dg_news','2026-12-05')}catch(e){}});
  const vid=[];
  await p.route('**/*',async rt=>{const u=new URL(rt.request().url());
   if(u.pathname.startsWith('/api/vid/')){vid.push(u.pathname);return rt.fulfill({status:200,body:'{"credits":0}',contentType:'application/json'})}

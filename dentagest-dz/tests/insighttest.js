@@ -10,7 +10,7 @@ const root='/home/user/Hhou067/dentagest-dz',OUT=__dirname+'/sales';fs.mkdirSync
    rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
   await p.goto('http://app.test/index.html');await p.waitForTimeout(2500);return p};
  const old=new Date(Date.now()-10*864e5).toISOString();
- const init=new Function("try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_src','ad');localStorage.setItem('dg_t0','"+old+"');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}");
+ const init=new Function("try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_src','ad');localStorage.setItem('dg_t0','"+old+"');localStorage.setItem('dg_sn_last',String(Date.now()));localStorage.setItem('dg_news','2026-12-05')}catch(e){}");
  const c=await mk(init);
  await c.evaluate(old=>{['onb','dgi'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Salim',cabinet:'Cabinet B',tel:'0550 11 22 33',ville:'Sétif',onboarded:true,trialStart:old});Store.saveConfig();
   Store.save('patients',{id:'p1',nom:'A',prenom:'B'});Store.save('patients',{id:'p2',nom:'C',prenom:'D'});Store.save('ordos',{id:'o1',patientId:'p1',date:today(),lignes:[{med:'x'}],num:1})},old);

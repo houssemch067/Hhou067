@@ -28,6 +28,33 @@ import CAS_ODF_1 from "./cas-odf-1.bin";
 import CAS_ODF_2 from "./cas-odf-2.bin";
 import CAS_ODF_3 from "./cas-odf-3.bin";
 import CAS_ODF_4 from "./cas-odf-4.bin";
+// photos d'exemple du Studio IA v2
+import V2_AESTHETIC_VENEERS_AFTER from "./v2-aesthetic_veneers_after.bin";
+import V2_AESTHETIC_VENEERS_BEFORE from "./v2-aesthetic_veneers_before.bin";
+import V2_CARIES_COMPOSITE_AFTER from "./v2-caries_composite_after.bin";
+import V2_CARIES_COMPOSITE_BEFORE from "./v2-caries_composite_before.bin";
+import V2_CARIES_MID_PREPARED_CAVITY from "./v2-caries_mid_prepared_cavity.bin";
+import V2_CLINIC_BOUTIQUE_READY_AFTER from "./v2-clinic_boutique_ready_after.bin";
+import V2_CLINIC_EMPTY_ROOM_BEFORE from "./v2-clinic_empty_room_before.bin";
+import V2_FLAGSHIP_DSD_FACE_AFTER from "./v2-flagship_dsd_face_after.bin";
+import V2_FLAGSHIP_DSD_FACE_BEFORE from "./v2-flagship_dsd_face_before.bin";
+import V2_FLAGSHIP_DSD_MOUTH_AFTER from "./v2-flagship_dsd_mouth_after.bin";
+import V2_FLAGSHIP_DSD_MOUTH_BEFORE from "./v2-flagship_dsd_mouth_before.bin";
+import V2_FULL_ARCH_CROWNS_AFTER from "./v2-full_arch_crowns_after.bin";
+import V2_FULL_ARCH_CROWNS_BEFORE from "./v2-full_arch_crowns_before.bin";
+import V2_LASER_GINGIVECTOMY_AFTER from "./v2-laser_gingivectomy_after.bin";
+import V2_LASER_GINGIVECTOMY_BEFORE from "./v2-laser_gingivectomy_before.bin";
+import V2_LED_BLEACHING_AFTER from "./v2-led_bleaching_after.bin";
+import V2_LED_BLEACHING_BEFORE from "./v2-led_bleaching_before.bin";
+import V2_ODF_BRACKETS_AFTER from "./v2-odf_brackets_after.bin";
+import V2_ODF_BRACKETS_BEFORE from "./v2-odf_brackets_before.bin";
+import V2_ODF_ENCOMBREMENT_FRONTAL_AFTER from "./v2-odf_encombrement_frontal_after.bin";
+import V2_ODF_ENCOMBREMENT_FRONTAL_BEFORE from "./v2-odf_encombrement_frontal_before.bin";
+import V2_ORTHO_ARCH_AFTER from "./v2-ortho_arch_after.bin";
+import V2_ORTHO_ARCH_BEFORE from "./v2-ortho_arch_before.bin";
+import V2_TARTAR_SCALING_AFTER from "./v2-tartar_scaling_after.bin";
+import V2_TARTAR_SCALING_BEFORE from "./v2-tartar_scaling_before.bin";
+import V2_WHITENING_MID_BARRIER_GEL from "./v2-whitening_mid_barrier_gel.bin";
 // CAS-END
 /* fichiers servis par le Worker (et non par les assets) : service worker + assistant DentaGest IA */
 // CASMAP-BEGIN
@@ -51,7 +78,33 @@ var CAS = {
   "/demo/cas/odf-1.jpg": CAS_ODF_1,
   "/demo/cas/odf-2.jpg": CAS_ODF_2,
   "/demo/cas/odf-3.jpg": CAS_ODF_3,
-  "/demo/cas/odf-4.jpg": CAS_ODF_4
+  "/demo/cas/odf-4.jpg": CAS_ODF_4,
+  "/demo/v2/aesthetic_veneers_after.jpg": V2_AESTHETIC_VENEERS_AFTER,
+  "/demo/v2/aesthetic_veneers_before.jpg": V2_AESTHETIC_VENEERS_BEFORE,
+  "/demo/v2/caries_composite_after.jpg": V2_CARIES_COMPOSITE_AFTER,
+  "/demo/v2/caries_composite_before.jpg": V2_CARIES_COMPOSITE_BEFORE,
+  "/demo/v2/caries_mid_prepared_cavity.jpg": V2_CARIES_MID_PREPARED_CAVITY,
+  "/demo/v2/clinic_boutique_ready_after.jpg": V2_CLINIC_BOUTIQUE_READY_AFTER,
+  "/demo/v2/clinic_empty_room_before.jpg": V2_CLINIC_EMPTY_ROOM_BEFORE,
+  "/demo/v2/flagship_dsd_face_after.jpg": V2_FLAGSHIP_DSD_FACE_AFTER,
+  "/demo/v2/flagship_dsd_face_before.jpg": V2_FLAGSHIP_DSD_FACE_BEFORE,
+  "/demo/v2/flagship_dsd_mouth_after.jpg": V2_FLAGSHIP_DSD_MOUTH_AFTER,
+  "/demo/v2/flagship_dsd_mouth_before.jpg": V2_FLAGSHIP_DSD_MOUTH_BEFORE,
+  "/demo/v2/full_arch_crowns_after.jpg": V2_FULL_ARCH_CROWNS_AFTER,
+  "/demo/v2/full_arch_crowns_before.jpg": V2_FULL_ARCH_CROWNS_BEFORE,
+  "/demo/v2/laser_gingivectomy_after.jpg": V2_LASER_GINGIVECTOMY_AFTER,
+  "/demo/v2/laser_gingivectomy_before.jpg": V2_LASER_GINGIVECTOMY_BEFORE,
+  "/demo/v2/led_bleaching_after.jpg": V2_LED_BLEACHING_AFTER,
+  "/demo/v2/led_bleaching_before.jpg": V2_LED_BLEACHING_BEFORE,
+  "/demo/v2/odf_brackets_after.jpg": V2_ODF_BRACKETS_AFTER,
+  "/demo/v2/odf_brackets_before.jpg": V2_ODF_BRACKETS_BEFORE,
+  "/demo/v2/odf_encombrement_frontal_after.jpg": V2_ODF_ENCOMBREMENT_FRONTAL_AFTER,
+  "/demo/v2/odf_encombrement_frontal_before.jpg": V2_ODF_ENCOMBREMENT_FRONTAL_BEFORE,
+  "/demo/v2/ortho_arch_after.jpg": V2_ORTHO_ARCH_AFTER,
+  "/demo/v2/ortho_arch_before.jpg": V2_ORTHO_ARCH_BEFORE,
+  "/demo/v2/tartar_scaling_after.jpg": V2_TARTAR_SCALING_AFTER,
+  "/demo/v2/tartar_scaling_before.jpg": V2_TARTAR_SCALING_BEFORE,
+  "/demo/v2/whitening_mid_barrier_gel.jpg": V2_WHITENING_MID_BARRIER_GEL
 };
 // CASMAP-END
 var FILES = {

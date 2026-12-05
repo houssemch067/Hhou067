@@ -18,7 +18,7 @@ const root='/home/user/Hhou067/dentagest-dz',OUT=__dirname+'/sales';fs.mkdirSync
  console.log('A prefilled WA =',JSON.stringify(wa),'| leads so far',JSON.stringify(leads),'| errors',JSON.stringify(a.errs));
  // B) trial expired 10 days ago
  const old=new Date(Date.now()-10*864e5).toISOString();
- const c=await mk(new Function("try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_t0','"+old+"');localStorage.setItem('dg_sn_last',String(Date.now()))}catch(e){}"));
+ const c=await mk(new Function("try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1');localStorage.setItem('dg_guide_seen','1');localStorage.setItem('dg_t0','"+old+"');localStorage.setItem('dg_sn_last',String(Date.now()));localStorage.setItem('dg_news','2026-12-05')}catch(e){}"));
  await c.evaluate(old=>{['onb','dgi'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});Object.assign(S.config,{praticien:'Dr Salim',cabinet:'Cabinet B',tel:'0550 11 22 33',ville:'Sétif',onboarded:true,trialStart:old});Store.saveConfig()},old);
  await c.evaluate(()=>licRefresh());await c.waitForTimeout(500);
  const st1=await c.evaluate(()=>LIC.status);
