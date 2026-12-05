@@ -22,8 +22,8 @@ ok(x.s===200&&x.j.segments===1&&x.j.credits===280,'blanchiment : 1 plan, 20 cré
 const id1=x.j.id;
 // 2. composite (étape auto) : image d'étape + 2 plans
 c=since();x=await post('/vid/v2/start',{device:D,tpl:'work_composite_sculpt_cure',photos:[IMG,IMG]});
-const cc=c();ok(x.j.segments===2&&cc.some(z=>z.p.includes(':generateContent'))&&cc.filter(z=>z.p==='v1beta/interactions').length===2,'composite : étape créée + 2 plans');
-ok(cc.filter(z=>z.p==='v1beta/interactions')[0].body.input.length===3,'chaque plan : texte + image départ + image fin');
+const cc=c();ok(x.j.segments===1&&!cc.some(z=>z.p.includes(':generateContent')),'composite : plus d’étape inventée (1 plan direct)');
+ok(cc.filter(z=>z.p==='v1beta/interactions')[0].body.input.length===3&&/Fixed camera/.test(cc.filter(z=>z.p==='v1beta/interactions')[0].body.input[0].text),'consigne courte : texte + image départ + image fin');
 // 3. étapes fournies par le dentiste : pas d'image générée
 c=since();x=await post('/vid/v2/start',{device:D,tpl:'work_composite_sculpt_cure',photos:[IMG,IMG],stages:[IMG]});ok(x.j.segments===2&&!c().some(z=>z.p.includes(':generateContent')),'étape du dentiste : aucune image générée');
 // 4. aperçu : pas d'étape générée
@@ -42,7 +42,7 @@ x=await post('/vid/v2/start',{device:D,tpl:'live_animate_smile_talk',photos:[IMG
 // 8. modèles faits sur le téléphone refusés côté serveur
 x=await post('/vid/v2/start',{device:D,tpl:'viral_5act_case_breakdown',photos:[IMG,IMG]});ok(x.s===400,'modèle sur téléphone : pas d\'appel serveur');
 // 9. angles différents : caméra qui fait le lien
-c=since();await post('/vid/v2/start',{device:D,tpl:'work_whitening_gel_uv',photos:[IMG,IMG],mismatched:true});ok(/smooth stabilized handheld/.test(c()[0].body.input[0].text)&&!/locked-camera/.test(c()[0].body.input[0].text),'angles différents : prompt adapté');
+c=since();await post('/vid/v2/start',{device:D,tpl:'work_whitening_gel_uv',photos:[IMG,IMG],mismatched:true});ok(/smooth stabilized/i.test(c()[0].body.input[0].text)&&!/Fixed camera/.test(c()[0].body.input[0].text),'angles différents : prompt adapté');
 // 10. suivi multi-plans + fichiers par plan
 x=await post('/vid/status',{device:D,id:idF});ok(x.j.status==='done'&&x.j.segments===3&&x.j.durs.join()==='6,8,6','DSD Cinéma : 3 plans prêts');
 let r=await W.fetch(new Request('https://pay.test/vid/file?id='+idF+'&d='+D+'&s=1'),env,{});ok((await r.text()).startsWith('MP4-v1_seg'),'fichier du plan 2');

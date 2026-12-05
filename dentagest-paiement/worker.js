@@ -899,25 +899,54 @@ var TPL2_QUICKFIX = [{"id":"complete_smile_faster","fr":"Compléter le sourire p
    un cas avec des étapes devient une suite de plans (avant → étape → après), assemblés ensuite dans l'app.
    Étape intermédiaire absente et modèle « an » : elle est créée à partir de la vraie photo AVANT (Gemini image).
    « Cabinet qui se construit » : la pièce vide est créée à partir de la vraie photo du cabinet. */
+/* Consignes cliniques courtes (5 déc. 2026, retour du propriétaire : les longues consignes « caméra 85 mm, salive… » rendaient les vidéos
+   moins réalistes que l'app Gemini). Règle : caméra fixe, même bouche, seul le geste clinique change, fin exacte sur la photo APRÈS. */
+var CLEAN_BASE = "Use the first image as the starting frame and the second image as the final frame. Fixed camera, no zoom, no cut: the same patient, the same cheek retractors, lips, gums and lighting from start to end. ";
+var CLEAN_END = " Every tooth keeps its own shape, size and number unless the treatment changes it. Hold 1 second on the first image and 2 seconds on the final image. No text, no logo.";
+var ORTHO_CLEAN = CLEAN_BASE + "Realistic orthodontic time-lapse: the crowded and rotated teeth move slowly and progressively, a little at a time, along natural paths, until they reach exactly the alignment of the final image. Only the tooth positions change; no hands and no instruments." + CLEAN_END;
+var TPL2_CLEAN = {
+  odf_encombrement_timelapse: ORTHO_CLEAN, work_ortho_active_shift: ORTHO_CLEAN, ortho_arch_timelapse: ORTHO_CLEAN,
+  braces_journey_4stage: CLEAN_BASE + "Realistic orthodontic progression between two visits: the teeth move slowly and progressively into the positions of the final image, brackets and archwire stay attached to the teeth as they appear in each image. No hands, no instruments." + CLEAN_END,
+  aligner_snap_transform: CLEAN_BASE + "Gloved fingers place a thin clear aligner over the teeth; beneath it the teeth move slowly and progressively into alignment; the aligner is then removed to reveal exactly the final image." + CLEAN_END,
+  braces_system_debond: CLEAN_BASE + "Debonding appointment: the dentist removes the brackets one by one with debonding pliers, the archwire is taken out, and the teeth are polished, ending exactly on the final image without brackets." + CLEAN_END,
+  work_whitening_gel_uv: CLEAN_BASE + "In-office whitening: a blue gingival barrier is applied along the gum line, whitening gel is spread on the teeth, a whitening lamp lights them, then the gel is suctioned away and the teeth appear exactly as in the final image. Tooth shape does not change, only the shade." + CLEAN_END,
+  live_uv_cure_whitening: CLEAN_BASE + "A whitening lamp shines blue light on the teeth, then switches off and the teeth appear exactly as in the final image. Tooth shape does not change, only the shade." + CLEAN_END,
+  work_composite_sculpt_cure: CLEAN_BASE + "Composite restoration: the decayed areas are cleaned with a dental handpiece, tooth-colored composite is placed and shaped with a hand instrument, a curing light is applied, and the teeth appear exactly as in the final image." + CLEAN_END,
+  work_ultrasonic_scaling: CLEAN_BASE + "Scaling: an ultrasonic scaler tip with a fine water spray removes the tartar along the gum line tooth by tooth, a suction tip clears the water, and the teeth appear exactly as in the final image." + CLEAN_END,
+  work_prophy_polish_shine: CLEAN_BASE + "Professional cleaning: a rotating prophylaxis cup with polishing paste and an air-polishing spray clean the stains tooth by tooth, then rinsing, ending exactly on the final image." + CLEAN_END,
+  work_veneer_snap_on: CLEAN_BASE + "Veneer placement: thin ceramic veneers are placed one by one on the front teeth and light-cured, ending exactly on the final image." + CLEAN_END,
+  work_turbine_prep_crown: CLEAN_BASE + "Crown treatment: the teeth are prepared with a high-speed dental handpiece and water spray, then the final crowns are seated, ending exactly on the final image." + CLEAN_END,
+  implant_vision_assembly: CLEAN_BASE + "Implant crown: in the gap, a crown is seated onto the implant abutment with a gloved hand and adjusted, ending exactly on the final image. Neighboring teeth do not move." + CLEAN_END,
+  work_laser_gum_contour: CLEAN_BASE + "Laser gingivectomy: a dental diode laser tip with a small red aiming light gently reshapes the gum line around the front teeth, ending exactly on the final image." + CLEAN_END
+};
 var STAGE_IMG_MODEL = (env) => env.STAGE_IMG_MODEL || env.IMG_MODEL || "gemini-3.1-flash-image";
 var LOCAL_MODES = { local_ffmpeg_1080p_dissolve: 1, local_canvas_ffmpeg_5act: 1 };
 var ORBIT = "smooth stabilized handheld clinical macro camera gently arcing, leveling, and adjusting exposure from the starting angle and lighting of the first image into the exact framing and lighting of the second image (zero hard cuts, zero jump-cuts)";
 /* photos prises sous des angles différents : la caméra fait le lien au lieu d'être fixe (adaptPromptForCameraAlignment) */
 function adaptForAlignment(p, on) {
   if (!on) return p;
-  const r = p.replace(/fixed locked macro camera[^.,;]*/gi, ORBIT).replace(/fixed locked camera/gi, ORBIT).replace(/locked-camera/gi, ORBIT).replace(/locked-tripod/gi, ORBIT);
+  const r = p.replace(/Fixed camera, no zoom, no cut/g, "Smooth stabilized camera that gently adjusts from the angle and lighting of the first image to those of the final image, no cut").replace(/fixed locked macro camera[^.,;]*/gi, ORBIT).replace(/fixed locked camera/gi, ORBIT).replace(/locked-camera/gi, ORBIT).replace(/locked-tripod/gi, ORBIT);
   return r !== p ? r : "Perform a " + ORBIT + ". " + p;
 }
 async function stageImage(env, prompt, src) { return gemImageModel(env, STAGE_IMG_MODEL(env), prompt + " Preserve the exact camera angle, framing, lighting, lips and face of the photo. Photorealistic clinical photograph, no text, no watermark.", [src]); }
-async function gemImageModel(env, model, prompt, dataUrls) {
+async function gemImageModel(env, model, prompt, dataUrls, aspect) {
   const parts = [{ text: prompt }];
   for (const u of dataUrls) { const b = b64of(u); if (!b) throw new Error("image invalide"); parts.push({ inline_data: b }); }
-  const r = await gem(env, "v1beta/models/" + model + ":generateContent", { method: "POST", signal: AbortSignal.timeout(9e4), body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["IMAGE"] } }) });
+  const r = await gem(env, "v1beta/models/" + model + ":generateContent", { method: "POST", signal: AbortSignal.timeout(9e4), body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["IMAGE"], ...(aspect ? { imageConfig: { aspectRatio: aspect } } : {}) } }) });
   const j = await r.json().catch(() => ({}));
   const ps = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
   const img = ps.map((p) => p.inline_data || p.inlineData).find((x) => x && x.data);
   if (!r.ok || !img) throw new Error("gemini image " + r.status + " " + JSON.stringify(j.error || j.promptFeedback || j).slice(0, 240));
   return "data:" + (img.mime_type || img.mimeType || "image/png") + ";base64," + img.data;
+}
+/* photos horizontales : on les prolonge en 9:16 (lèvres, peau, écarteurs) sans toucher aux dents, l'APRÈS calé sur l'AVANT,
+   sinon l'IA recadre au centre et ne montre que 4 incisives (retour du propriétaire, 5 déc.) */
+var OUT1 = "Extend this intraoral dental photograph into a vertical 9:16 portrait image. Keep the original photo exactly unchanged in the center (same teeth, gums, cheek retractors, lips and lighting) and naturally continue the lips, cheek retractors and surrounding skin above and below it. Photorealistic clinical photo, no text, no border.";
+var OUT2 = "Image 1 is an intraoral dental photograph. Image 2 is the same patient already extended into a vertical 9:16 frame. Produce image 1 extended into exactly the same vertical 9:16 framing as image 2: identical lips, cheek retractors, skin and position as image 2, with the teeth and gums of image 1 kept exactly unchanged. Photorealistic, no text, no border.";
+async function outpaintPair(env, frames) {
+  const first = await gemImageModel(env, STAGE_IMG_MODEL(env), OUT1, [frames[0]], "9:16"), out = [first];
+  for (let i = 1; i < frames.length; i++) out.push(await gemImageModel(env, STAGE_IMG_MODEL(env), OUT2, [frames[i], first], "9:16"));
+  return out;
 }
 async function vidStart2(req, env, json) {
   const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), tpl = String(b.tpl || ""), T = TPL2[tpl];
@@ -937,7 +966,7 @@ async function vidStart2(req, env, json) {
   if (n < cost) return json({ error: "Plus assez de cr\xE9dits : rechargez.", code: "no_credits", credits: n, need: cost }, 402);
   await env.LICENCES.put("vc:" + d, String(n - cost));
   const refund = async (msg, detail, status) => { const left = await vcAdd(env, d, cost); await vcLog(env, d, cost, "render_refund"); await vidLogErr(env, "start2", d, tpl, status || 0, detail || { error: msg }); return json({ error: msg + " Vos cr\xE9dits sont rendus.", credits: left }, 502); };
-  const mis = !!b.mismatched, P = (p) => adaptForAlignment(p, mis), segs = [];
+  const mis = !!b.mismatched, P = (p) => adaptForAlignment(p, mis), segs = [], TP = TPL2_CLEAN[tpl] || T.p;
   try {
     if (T.m === "flagship_4photo_3segment_dsd") {
       const [fb, fa, mb, ma] = photos, s = T.seg || {}, k = Object.keys(s);
@@ -946,12 +975,13 @@ async function vidStart2(req, env, json) {
       const empty = await stageImage(env, T.er, photos[0]);
       segs.push({ p: T.p + (b.walkin && T.wk ? T.wk : ""), a: empty, z: photos[0], dur: Math.min(10, T.d || 8) });
     } else if (T.m === "single_image") {
-      segs.push({ p: T.p, a: photos[0], dur: Math.min(10, T.d || 5) });
+      segs.push({ p: TP, a: photos[0], dur: Math.min(10, T.d || 5) });
     } else {
       let frames = T.m === "multi_stage_or_first_last" ? photos.slice(0, 6) : [photos[0], ...stages, photos[photos.length - 1]];
-      if (T.m === "first_last_frame" && !stages.length && T.an && T.st && T.st.length && q !== "draft") frames = [photos[0], await stageImage(env, T.st[0].nb, photos[0]), photos[photos.length - 1]];
+      if (env.STAGE_AUTO === "1" && T.m === "first_last_frame" && !stages.length && T.an && T.st && T.st.length && q !== "draft") frames = [photos[0], await stageImage(env, T.st[0].nb, photos[0]), photos[photos.length - 1]];
       const per = frames.length > 2 ? Math.max(4, Math.min(8, Math.round((T.d || 8) / (frames.length - 1)) + 1)) : Math.min(10, Math.max(3, T.d || 8));
-      for (let i = 0; i < frames.length - 1; i++) segs.push({ p: P(T.p), a: frames[i], z: frames[i + 1], dur: per });
+      if (b.wide && T.m !== "flagship_4photo_3segment_dsd") frames = await outpaintPair(env, frames);
+      for (let i = 0; i < frames.length - 1; i++) segs.push({ p: P(TP), a: frames[i], z: frames[i + 1], dur: per });
     }
   } catch (e) { return refund("La pr\xE9paration des photos a \xE9chou\xE9.", { error: String(e) }); }
   const make = (s) => ({ model: OMNI_MODEL(env), background: true, store: true, input: [{ type: "text", text: s.p }, { type: "image", ...b64of(s.a) }, ...(s.z ? [{ type: "image", ...b64of(s.z) }] : [])], response_format: { type: "video", aspect_ratio: "9:16", duration: s.dur + "s", resolution: res } });
