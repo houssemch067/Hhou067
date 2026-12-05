@@ -1,0 +1,339 @@
+[
+ {
+  "id": "phrases",
+  "date": "2026-11-25",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 1.5,
+    "kind": "title",
+    "emoji": "😭",
+    "text": "Les phrases qu’on entend TOUS les jours au cabinet",
+    "sub": "Dentistes, vous allez vous reconnaître…",
+    "th": 0
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 1,
+    "emoji": "🥲",
+    "text": "« Docteur, j’ai pas mal… »",
+    "sub": "(il ne dort plus depuis 3 nuits)",
+    "th": 1
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 2,
+    "emoji": "🤥",
+    "text": "« Je me brosse 3 fois par jour »",
+    "sub": "La plaque dentaire : 👀",
+    "th": 2
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 3,
+    "emoji": "😰",
+    "text": "« Bechwiya docteur, ana nkhaf »",
+    "sub": "(doucement, j’ai peur)",
+    "th": 3
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 4,
+    "emoji": "⏱️",
+    "text": "« Juste un petit détartrage rapide »",
+    "sub": "1h15 plus tard…",
+    "th": 4
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 5,
+    "emoji": "💸",
+    "text": "« Bch7al ? … Ghali bezaf ! »",
+    "sub": "(combien ? … c’est trop cher !)",
+    "th": 0
+   },
+   {
+    "d": 1.7,
+    "kind": "line",
+    "n": 6,
+    "emoji": "😂",
+    "text": "« Nwelli la semaine prochaine »",
+    "sub": "Il revient… 2 ans plus tard",
+    "th": 1
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "👇",
+    "text": "Tague un confrère qui vit ça chaque jour",
+    "sub": "Et dis-nous ta phrase préférée en commentaire",
+    "th": 2
+   }
+  ]
+ },
+ {
+  "id": "flash",
+  "date": "2026-11-26",
+  "kind": "studio",
+  "tpl": "mo-flash",
+  "img": "demo/sourire-3.jpg",
+  "mood": "energie",
+  "hook": "Attendez la fin 😳"
+ },
+ {
+  "id": "quiz",
+  "date": "2026-11-27",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 1.6,
+    "kind": "title",
+    "emoji": "🦷",
+    "text": "Quel dentiste es-tu ?",
+    "sub": "Réponds 1, 2, 3 ou 4 en commentaire 👇",
+    "th": 3
+   },
+   {
+    "d": 2.0,
+    "kind": "option",
+    "n": 1,
+    "emoji": "🔍",
+    "text": "Le perfectionniste",
+    "sub": "1h30 pour un composite. Mais il est PARFAIT.",
+    "th": 0
+   },
+   {
+    "d": 2.0,
+    "kind": "option",
+    "n": 2,
+    "emoji": "⚡",
+    "text": "Le speedrunner",
+    "sub": "12 patients avant midi, café compris.",
+    "th": 1
+   },
+   {
+    "d": 2.0,
+    "kind": "option",
+    "n": 3,
+    "emoji": "🛋️",
+    "text": "Le psy",
+    "sub": "20 min de discussion, 5 min de soin.",
+    "th": 4
+   },
+   {
+    "d": 2.0,
+    "kind": "option",
+    "n": 4,
+    "emoji": "📒",
+    "text": "Celui qui cherche encore le cahier",
+    "sub": "« Il était là ce matin… »",
+    "th": 2
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "👇",
+    "text": "Alors, 1, 2, 3 ou 4 ?",
+    "sub": "Tague le confrère qui est clairement le n°3 😂",
+    "th": 0
+   }
+  ]
+ },
+ {
+  "id": "pov",
+  "date": "2026-11-28",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 2.2,
+    "kind": "title",
+    "emoji": "🕕",
+    "text": "POV : un patient arrive à 17h59",
+    "sub": "« Juste une petite douleur, docteur »",
+    "th": 1
+   },
+   {
+    "d": 1.6,
+    "kind": "line",
+    "emoji": "🙂",
+    "text": "Toi à 18h00",
+    "th": 0
+   },
+   {
+    "d": 1.6,
+    "kind": "line",
+    "emoji": "🦷",
+    "text": "Toi à 18h40",
+    "sub": "« Bon… on ouvre la dent. »",
+    "th": 2
+   },
+   {
+    "d": 1.6,
+    "kind": "line",
+    "emoji": "💀",
+    "text": "Toi à 20h15",
+    "th": 4
+   },
+   {
+    "d": 1.8,
+    "kind": "line",
+    "emoji": "👀",
+    "text": "La salle d’attente",
+    "sub": "Encore 3 « urgences »…",
+    "th": 3
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "😅",
+    "text": "Ça t’est déjà arrivé ?",
+    "sub": "Raconte ta pire fin de journée en commentaire",
+    "th": 0
+   }
+  ]
+ },
+ {
+  "id": "soleil",
+  "date": "2026-11-29",
+  "kind": "studio",
+  "tpl": "re-soleil",
+  "img": "demo/visage-2.jpg",
+  "mood": "elegant",
+  "hook": "Le même sourire… 5 secondes plus tard ✨"
+ },
+ {
+  "id": "vs",
+  "date": "2026-11-30",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 1.6,
+    "kind": "title",
+    "emoji": "📒",
+    "text": "Ton cabinet en 2026…",
+    "sub": "Cahier ou téléphone ?",
+    "th": 1
+   },
+   {
+    "d": 6.4,
+    "kind": "vs",
+    "title": "Cahier vs DentaGest",
+    "left": "📒 Cahier",
+    "right": "📱 DentaGest",
+    "rows": [
+     [
+      "Retrouver un dossier",
+      "15 minutes",
+      "2 secondes"
+     ],
+     [
+      "Rappeler les patients",
+      "1 h au téléphone",
+      "1 clic WhatsApp"
+     ],
+     [
+      "Une ordonnance",
+      "À la main",
+      "PDF en 1 clic"
+     ],
+     [
+      "Les impayés",
+      "« Je sais plus… »",
+      "Tout est noté"
+     ]
+    ],
+    "th": 2
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "🤔",
+    "text": "Et toi, tu es plutôt cahier ou téléphone ?",
+    "sub": "7 jours d’essai gratuit : lien dans la bio",
+    "th": 0
+   }
+  ]
+ },
+ {
+  "id": "pixels",
+  "date": "2026-12-01",
+  "kind": "studio",
+  "tpl": "mo-pixels",
+  "img": "demo/sourire-1.jpg",
+  "mood": "energie",
+  "hook": "Regarde bien le sourire 👀"
+ },
+ {
+  "id": "traduction",
+  "date": "2026-11-24",
+  "mood": "energie",
+  "scenes": [
+   {
+    "d": 1.6,
+    "kind": "title",
+    "emoji": "🧠",
+    "text": "Ce que dit le patient… et ce qu’il veut dire",
+    "sub": "Traduction officielle pour dentistes 😂",
+    "th": 0
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 1,
+    "emoji": "🙂",
+    "text": "« Ça fait un peu mal »",
+    "sub": "Traduction : je n’ai pas dormi depuis une semaine",
+    "th": 1
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 2,
+    "emoji": "🍬",
+    "text": "« Je mange très peu de sucre »",
+    "sub": "Traduction : 3 cafés bien sucrés par jour",
+    "th": 2
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 3,
+    "emoji": "📅",
+    "text": "« Je vous appelle pour le rendez-vous »",
+    "sub": "Traduction : à la prochaine rage de dents",
+    "th": 3
+   },
+   {
+    "d": 1.9,
+    "kind": "line",
+    "n": 4,
+    "emoji": "💸",
+    "text": "« Ndir el baqi la semaine prochaine »",
+    "sub": "Traduction : le reste à payer… on verra 👀",
+    "th": 4
+   },
+   {
+    "d": 2.4,
+    "kind": "cta",
+    "emoji": "👇",
+    "text": "Et toi, quelle phrase tu traduirais ?",
+    "sub": "Écris-la en commentaire et tague un confrère",
+    "th": 0
+   }
+  ]
+ },
+ {
+  "id": "mystere",
+  "date": "2026-11-24",
+  "kind": "studio",
+  "tpl": "mo-mystere",
+  "img": "demo/visage-1.jpg",
+  "mood": "energie",
+  "hook": "Devinez l’après 🤫"
+ }
+]

@@ -1,0 +1,11 @@
+{
+  "name": "dentagest-ai-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev --env preview",
+    "deploy:preview": "npx wrangler deploy --env preview",
+    "deploy:production": "echo 'Accord du propriétaire requis' && npx wrangler deploy"
+  }
+}

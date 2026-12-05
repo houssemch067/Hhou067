@@ -1,0 +1,777 @@
+{
+ "_readme": "Calendrier de publication via Windsor (Metricool bloqué par la limite du forfait). Chaque tâche planifiée (10:05, 13:05 le 3 déc, 18:05, heure d'Alger) publie le créneau du jour : voir docs/HANDOFF.md « Publication via Windsor ». source=new : tout est ici. source=metricool : texte, médias et 1er commentaire viennent du post Metricool (metricool_uuid) ; sauter s'il est déjà PUBLISHED. Sur Facebook, remplacer « lien dans la bio » par « 👉 dentagestdz.com ».",
+ "slots": [
+  {
+   "date": "2026-11-29",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "meme-sourire",
+   "metricool_uuid": "5424575905854210262",
+   "note": "07:00 Metricool post failed (plan limit); the owner wanted it kept",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "result": {
+    "instagram_media_id": "17970521841228914",
+    "instagram_first_comment_id": "17941239150125486",
+    "facebook_post_id": "1434772993054182_122110801965550829",
+    "facebook_video_id": "1129761979677460",
+    "published_at": "2026-11-29T10:07+01:00"
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "ia-phrases",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-11-29-ia-phrases/6.jpg"
+   ],
+   "caption": "4 phrases. 4 tâches faites. ✨\n\nDentaGest IA, c’est l’assistant vocal inclus dans DentaGest Premium : vous parlez en français, en darja ou en arabe, et il agit dans l’application avec vos vraies données.\n\n1️⃣ Rendez-vous + rappel WhatsApp en darja\n2️⃣ Ordonnance depuis vos modèles (alerte allergie)\n3️⃣ Paiement noté, reste à payer calculé\n4️⃣ Vidéo avant/après prête pour Instagram\n\nVous relisez, vous validez. 500 actions par mois incluses.\n\n🎁 Découvrez tout sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez ce post · 📲 Envoyez-le à un confrère qui court après le temps\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Laquelle de ces 4 phrases vous ferait gagner le plus de temps ? 1, 2, 3 ou 4 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "result": {
+    "instagram_media_id": "17916830055506432",
+    "instagram_first_comment_id": "18108645677196596",
+    "published_at": "2026-11-29T18:07+01:00",
+    "facebook_post_id": "1434772993054182_122110947669550829"
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-ordonnance",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/ff064422-9079-4cc6-88ca-78428f95b95f.mp4"
+   ],
+   "caption": "Stop ✋ Vous écrivez encore vos ordonnances à la main ?\n\nAvec DentaGest DZ :\n1️⃣ 18 modèles prêts (abcès, extraction, dent de sagesse, enfant…)\n2️⃣ Une alerte rouge si le patient est allergique, avant d’imprimer\n3️⃣ Ou dites-le simplement à DentaGest IA (Premium)\n\nUn PDF propre avec votre en-tête, en 3 touches.\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la au confrère qui écrit encore tout à la main\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien d’ordonnances écrivez-vous encore à la main par jour ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "instagram": {
+    "media_id": "18599600887071385",
+    "first_comment_id": "18080464073601559"
+   },
+   "facebook": {
+    "post_id": "1434772993054182_122111201493550829",
+    "video_id": "1464273915259788"
+   },
+   "published_at": "2026-11-30T10:15 Africa/Algiers"
+  },
+  {
+   "date": "2026-11-30",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "allergie",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/0f85dd0f8b717292e553144c086f5624cba4e786/marketing/publish/2026-11-30-allergie/6.jpg"
+   ],
+   "caption": "L’erreur de prescription que DentaGest bloque ⚠️\n\nPatiente allergique aux pénicillines, abcès, fin de journée… et l’amoxicilline part sur l’ordonnance. Ça arrive aux meilleurs.\n\nAvec DentaGest DZ, les allergies et les antécédents sont dans le dossier : l’ordonnance affiche une alerte rouge avant d’imprimer.\n\n🎁 7 jours gratuits sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez · 📲 Envoyez-le au confrère qui prescrit toujours en fin de journée 😅\n\n#chirurgiendentiste #dentistedz #dentistealgerie #ordonnance #medecindentaire #cabinetdentaire",
+   "first_comment": "Ça vous est déjà arrivé de vérifier une allergie à la dernière seconde ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "instagram": {
+    "media_id": "18101831966451493",
+    "first_comment_id": "18118570226031121"
+   },
+   "facebook": {
+    "post_id": "1434772993054182_122111437011550829"
+   },
+   "published_at": "2026-11-30T18:07 Africa/Algiers"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-rush",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/36d37266-5c97-4a61-9b21-295518e9393e.mp4"
+   ],
+   "caption": "12h00. Salle d’attente pleine, dossier introuvable, téléphone qui sonne… 😮‍💨\n\nMême journée, avec DentaGest DZ :\n🪑 la salle d’attente en direct\n🗂️ chaque dossier en 2 secondes\n📲 les rappels WhatsApp en 1 clic la veille\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la à votre assistante 😉\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Votre heure la plus chargée au cabinet, c’est laquelle ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18134464315834406",
+    "instagram_permalink": "https://www.instagram.com/reel/DgZvTnGA5Eu/",
+    "instagram_first_comment_id": "17924281209242371",
+    "facebook_video_id": "1683793823394219",
+    "facebook_post_id": "1434772993054182_122111639955550829",
+    "note": "IG create_video_post timed out but published (checked with get_data before any retry)"
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "standard-premium",
+   "media": [
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/1.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/2.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/3.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/4.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/5.jpg",
+    "https://raw.githubusercontent.com/houssemch067/Hhou067/d095f3dc48a929bfc231178ebfdd748346f5e73a/marketing/publish/2026-12-01-standard-premium/6.jpg"
+   ],
+   "caption": "Standard ou Premium ? 🤔\n\n🦷 Standard · 2 000 DA/mois (5 400 DA/3 mois, 20 000 DA/an)\nAgenda, rappels WhatsApp, dossiers, ordonnances, caisse, statistiques, cabinet à plusieurs, hors connexion.\n\n✨ Premium · 7 000 DA/mois (19 000 DA/3 mois, 70 000 DA/an)\nTout Standard + DentaGest IA, l’assistant vocal (500 actions/mois) + tous les modèles vidéo avant/après.\n\nPaiement par BaridiMob, activation en moins d’une heure.\n🎁 Commencez par 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre associé pour décider ensemble\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+   "first_comment": "Vous, ce serait plutôt Standard ou Premium ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18170669227492836",
+    "instagram_first_comment_id": "17973782565206433",
+    "facebook_post_id": "1434772993054182_122111904249550829",
+    "note": "FB multi-photo needs photos=[{image_url}] (published late, after a worker restart)"
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-confreres",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/f5e09739-a833-4159-9b0d-6af0b12d8b19.mp4"
+   ],
+   "caption": "Les confrères, 2 secondes ✋\n\nCahier papier ou logiciel qui plante dès que la connexion coupe ? DentaGest DZ gère tout le cabinet, même sans internet. Et les rappels WhatsApp partent en 1 clic.\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Taguez le confrère qui a encore un cahier de rendez-vous\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Votre cabinet tourne avec quoi aujourd’hui : cahier 📒, Excel 📊 ou logiciel 💻 ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "done",
+   "result": {
+    "instagram_media_id": "18088033148687902",
+    "instagram_first_comment_id": "18653789614038680",
+    "facebook_video_id": "1673171221258185",
+    "facebook_post_id": "1434772993054182_122112004131550829"
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "midi",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/342fc11c-612b-4504-a670-78f13e90f872.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/5e8c7df0-7126-4ca4-9d4e-cf20fbef90f6.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/faf4d3d8-f67e-4fc8-83f9-b001b9af99d8.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/b34660ba-0d37-43ad-8a96-c36798dd2224.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/bd405901-150c-4726-b7f6-9f1f294a8e3c.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/0052c5b0-68d3-4cae-804d-44c4f65a626d.jpg"
+   ],
+   "caption": "12h00 au cabinet : 4 problèmes, 4 solutions 🦷\n\n🪑 Salle d’attente pleine → la salle d’attente en direct\n🗂️ Dossier introuvable → recherche par nom, 2 secondes\n📵 Patient qui oublie → rappel WhatsApp en 1 clic la veille\n💸 Crédit qui s’accumule → reste à payer calculé tout seul\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre assistante 😉\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire",
+   "first_comment": "Lequel des 4 vous arrive le plus souvent ? 🪑 🗂️ 📵 ou 💸 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "reel-etudes",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/89add146-d52b-41a5-9ee0-43ae40621c1e.mp4"
+   ],
+   "caption": "Vous avez étudié des années pour soigner des sourires. Pas pour remplir des cahiers. 🦷\n\n📅 Agenda clair\n📲 Rappels WhatsApp en 1 clic\n📝 Ordonnances en 3 touches\n💰 Chaque dinar suivi\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n📲 Envoyez-la à un confrère qui mérite de rentrer plus tôt\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien d’heures par semaine passez-vous sur la paperasse ? Soyez honnêtes 😅👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "13:05",
+   "kind": "image",
+   "source": "metricool",
+   "id": "giveaway-rappel",
+   "metricool_uuid": "-8016337609309009522",
+   "networks": [
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "new",
+   "id": "site",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/67015460-0590-485e-89c9-f6c23fdc5854.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/cbbbedf5-9211-4639-a192-c19ed01da102.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/543f081c-df84-401b-8382-64fcee2e094e.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/c17f1163-c6eb-4758-a64f-906af05fef93.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/74b3297b-2e77-4930-b06e-af3e586bab35.jpg",
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/f6e4d339-1036-4cf7-b517-e5d829b3f282.jpg"
+   ],
+   "caption": "Nouveau : dentagestdz.com 🎉\n\nTout DentaGest DZ expliqué simplement, écran par écran : agenda, rappels WhatsApp, dossiers, ordonnances, caisse, Studio vidéo et DentaGest IA. Les prix, les questions fréquentes, et une démo d’une minute.\n\n👉 dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le au confrère qui dit « les logiciels, c’est compliqué »\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+   "first_comment": "Quel écran voulez-vous qu’on vous montre en vidéo la semaine prochaine ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r07-facture",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/5a03714b-a767-4577-b802-d3f68f027213.mp4"
+   ],
+   "caption": "« Docteur, a3tini facture bach nkhalles men l'assurance » 🧾 Vous connaissez ?\nNouveau dans DentaGest : la facture pour le remboursement (CNAS, CASNOS, mutuelle, assurance).\nVous cochez les actes → PDF prêt, avec la somme en lettres et « Facture acquittée ».\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Vos patients vous demandent souvent une facture pour l’assurance ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-04",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-438519656",
+   "metricool_uuid": "-7711811675951839915",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-n01-nouveautes",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a48f5d54-f8a9-4a72-85f3-98e45e5b8191.mp4"
+   ],
+   "caption": "Nouveau dans DentaGest 🦷✨\n\n🦷 Prothèses & labo : vous savez ce qui est chez le prothésiste, et l’appli vous prévient en cas de retard\n📲 « Relancer le labo » sur WhatsApp en 1 touche\n✅ Prothèse reçue ? Prévenez le patient et fixez le RDV de pose\n📸 Les radios dans le dossier du patient\n💰 Dépenses du cabinet → votre vrai bénéfice\n🤖 5 actions DentaGest IA offertes pendant l’essai\n\nKolchi f’blassa wa7da 🙌\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Laquelle de ces nouveautés vous sert le plus ? 🦷 Labo, radios ou dépenses ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-438519835",
+   "metricool_uuid": "-5782893929778560846",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r01-snina-salam",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/5223f827-d229-4d77-8398-56b9d40ee10f.mp4"
+   ],
+   "caption": "Elle s'appelle Snina, et elle vit dans votre appli 🦷\nVous ne savez pas où toucher ? Vous lui dites « Je veux… » et elle vous emmène au bon endroit… ou elle le fait pour vous.\nMa t'7tajch t'apprendi l'appli : Snina t'fahmek 😉\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Vous voulez que Snina vous aide pour quoi en premier ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-06",
+   "time": "18:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519970",
+   "metricool_uuid": "140108619730862762",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r08-ordonnance",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/859a7cea-2d29-4ed0-8a2b-20357a56fdf0.mp4"
+   ],
+   "caption": "Vous finissez encore vos ordonnances à 21 h ? ✍️😮‍💨\nUne touche = un médicament (posologie comprise), et vous voyez l'ordonnance se remplir en direct.\nL'ordonnance f'thawani 🖨️\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Vous finissez vos ordonnances à quelle heure, honnêtement ? 😅👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-07",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492056",
+   "metricool_uuid": "-2678571044371150527",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r04-rappels",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/80e6a351-81d0-48eb-a748-e92519e7b617.mp4"
+   ],
+   "caption": "Appeler chaque patient la veille ? Plus besoin 📞❌\nRappels du lendemain → « Envoyer sur WhatsApp » : le message est déjà écrit, vous n'avez qu'à envoyer.\nKol patient yjih message, w nta rta7 😌\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien de patients vous appelez la veille, chaque jour ? 📞👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-08",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492133",
+   "metricool_uuid": "1889209752993156661",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r10-dossier",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/16aff662-3e0f-485d-93ee-ae4dde5fe404.mp4"
+   ],
+   "caption": "« Win rah dossier ta3ha ?! » 😩\nTapez 3 lettres du nom ou le téléphone : le dossier du patient s'ouvre.\nBla ma t9alleb fi les tiroirs 🗄️❌\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien de temps pour retrouver un dossier papier ? 🗄️👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-09",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492181",
+   "metricool_uuid": "2782582961606708068",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-10",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r02-snina-aide",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/de9de4cc-1cef-4344-9470-3d69605b4d5d.mp4"
+   ],
+   "caption": "Pas le temps d'apprendre une nouvelle appli ? On a pensé à vous 👇\nSnina vous montre où toucher, ou fait la tâche à votre place : rendez-vous, ordonnance, paiement, rappels…\nMafihach t3a9id. Wa7da la touche w khlas ✅\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Qu’est-ce qui vous bloque le plus dans les applis ? 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-10",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492292",
+   "metricool_uuid": "2536467014124982238",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r11-caisse",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/cf2e588f-b63d-4a95-9a00-497b011bff7e.mp4"
+   ],
+   "caption": "Fin du mois, calculatrice en main ? 🧮\nStatistiques : encaissé, facturé, reste à encaisser, nouveaux patients… en direct. Et le filtre « Impayés » pour savoir qui doit encore.\nKolchi wadeh, bla 7sabat 📊\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Vous connaissez votre vrai bénéfice du mois ? 💰👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-11",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492381",
+   "metricool_uuid": "1554014003063573370",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r03-papier",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/ed6ab8f4-0e89-4cb3-8b13-ca480388eb42.mp4"
+   ],
+   "caption": "Les classeurs qui débordent, c'est fini 📚➡️📱\nFiche patient, allergies, antécédents, schéma dentaire, ordonnances, paiements : tout le dossier sur un seul écran.\nBla kaghet, bla classeurs 🙌\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Encore des classeurs au cabinet ? 📚 Oui / Non 👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-12",
+   "time": "18:05",
+   "kind": "carousel",
+   "source": "metricool",
+   "id": "mc-441492499",
+   "metricool_uuid": "3725249592721555705",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r09-rdv-manque",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/134b2df5-aa49-4b75-a21f-e5303809efb0.mp4"
+   ],
+   "caption": "Un rendez-vous oublié = un fauteuil vide et une heure perdue 😤\nLa veille, envoyez le rappel WhatsApp en une touche : vos patients n'oublient plus.\nMa tb9ach tstanna fi patients ma yjouch 🙅\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Combien de RDV manqués par semaine chez vous ? 😤👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-14",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r05-attente",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/b3dc1d88-9805-409c-a62c-b03d82df5835.mp4"
+   ],
+   "caption": "« Docteur, c'est mon tour ? » ×50 par jour 🙄\nAvec la salle d'attente DentaGest, vous voyez qui attend, qui est au fauteuil… et le grand écran affiche l'ordre de passage.\nSalle d'attente hadya, enfin 😅\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "« C’est mon tour ? » : combien de fois par jour ? 🙄👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-15",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r12-fin-heureuse",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a10d28a9-ea13-4e73-9e12-e5ea5d527386.mp4"
+   ],
+   "caption": "L'équipe, quand tout le cabinet tient dans une seule appli 😌🙌\nAgenda, patients, ordonnances, factures, caisse, rappels WhatsApp… et Snina pour guider.\nTaggez votre assistante 👇\n🎁 7 jours gratuits · dentagestdz.com (lien dans la bio)\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Taggez votre assistante 👇😌",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-16",
+   "time": "10:05",
+   "kind": "video",
+   "source": "new",
+   "id": "magi-r06-snina-fete",
+   "media": [
+    "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/6d76b0ab-7d16-4da9-abfb-d34cc6a61ae5.mp4"
+   ],
+   "caption": "Agenda, patients, ordonnances, caisse, rappels… et Snina pour vous guider 🦷🎉\nUne seule appli pour tout le cabinet, pensée pour les dentistes algériens.\nJarrbouha 7 jours bla ma tkhalsou 🎁\nLien en bio 👆\n\n🎬 Vidéo réalisée avec l’IA.\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+   "first_comment": "Snina ou pas Snina ? 🦷😄👇",
+   "networks": [
+    "instagram",
+    "facebook"
+   ],
+   "status": "todo",
+   "thumb_offset": 1200
+  },
+  {
+   "date": "2026-12-17",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519557",
+   "metricool_uuid": "-5424003012173347842",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-18",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519756",
+   "metricool_uuid": "-6069942649967457137",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-19",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-438519904",
+   "metricool_uuid": "-6221573782999447727",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-20",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490449",
+   "metricool_uuid": "-4398450658420767778",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-21",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490522",
+   "metricool_uuid": "-6246015986194168644",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-22",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490609",
+   "metricool_uuid": "-3211270194588597955",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-23",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490711",
+   "metricool_uuid": "-8344620841368534004",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-24",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441490924",
+   "metricool_uuid": "4879287303967099871",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-25",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491225",
+   "metricool_uuid": "7721431541051968213",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-26",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491434",
+   "metricool_uuid": "-954774126715712239",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-27",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491866",
+   "metricool_uuid": "-7692057587784793825",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  },
+  {
+   "date": "2026-12-28",
+   "time": "10:05",
+   "kind": "video",
+   "source": "metricool",
+   "id": "mc-441491957",
+   "metricool_uuid": "34941915733837424",
+   "networks": [
+    "facebook",
+    "instagram"
+   ],
+   "status": "todo",
+   "note": "moved from 4–16 Dec to make room for the MAGI reels (owner OK 1 Dec)"
+  }
+ ]
+}

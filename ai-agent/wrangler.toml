@@ -1,0 +1,38 @@
+# DentaGest IA — Worker de l'assistant (Gemini). Uniquement pour DentaGest DZ (pas la version française).
+# La clé Gemini n'est JAMAIS dans ce fichier :  npx wrangler secret put GEMINI_API_KEY [--env preview]
+name = "dentagest-ai-agent"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false   # joignable uniquement via l'app (service binding AGENT)
+
+# ---------- Production (NE PAS déployer avant l'accord du propriétaire) ----------
+[vars]
+GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
+GEMINI_TTS_VOICE = "Sulafat"
+ALLOWED_ORIGINS = "https://dentagest-dz.dentagestdz.workers.dev"
+# "1" = l'assistant exige une licence DentaGest PREMIUM active (en-tête X-DG-Licence envoyé par l'app)
+REQUIRE_LICENSE = "1"
+# actions DentaGest IA incluses par mois et par licence Premium (packs en plus, crédités par dentagest-paiement)
+AI_MONTHLY_ACTIONS = "500"
+
+# KV partagé avec le Worker dentagest-paiement (compteurs ia:/iac: et packs iax:)
+[[kv_namespaces]]
+binding = "LICENCES"
+id = "2ebeb173146c492a86a4bd390a57dfc0"
+
+# ---------- Préversion ----------
+#   npx wrangler dev --env preview                         (local, http://localhost:8787)
+#   npx wrangler deploy --env preview                      (https://dentagest-ai-agent-preview.dentagestdz.workers.dev)
+#   npx wrangler secret put GEMINI_API_KEY --env preview
+[env.preview]
+name = "dentagest-ai-agent-preview"
+workers_dev = true
+
+[env.preview.vars]
+GEMINI_MODEL = "gemini-3.6-flash"
+ALLOWED_ORIGINS = "http://localhost:*,http://127.0.0.1:*,https://dentagest-dz-preview.dentagestdz.workers.dev"
+REQUIRE_LICENSE = "0"
+
+# Optionnel (WhatsApp Cloud API au lieu des liens wa.me) :
+#   npx wrangler secret put WHATSAPP_TOKEN    / WHATSAPP_PHONE_ID

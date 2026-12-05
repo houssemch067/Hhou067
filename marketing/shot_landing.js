@@ -1,0 +1,32 @@
+// Fresh app screens for the /decouvrir page (demo data, served locally — nothing touches production).
+// node marketing/shot_landing.js  ->  marketing/shots/landing/*.png  (then build_landing.py converts to WebP)
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..','dentagest-dz'),OUT=path.join(__dirname,'shots','landing');fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'fr-FR',timezoneId:'Africa/Algiers'});
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{try{localStorage.setItem('dg_install_skip','1');sessionStorage.setItem('dg_install_skip','1')}catch(e){}});
+ await p.route('**/*',async rt=>{const u=new URL(rt.request().url());if(u.hostname!=='app.test')return rt.abort();let f=path.join(root,decodeURIComponent(u.pathname));
+  if(!fs.existsSync(f)||fs.statSync(f).isDirectory())f=path.join(root,'public',decodeURIComponent(u.pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return rt.fulfill({status:404,body:''});
+  rt.fulfill({status:200,body:fs.readFileSync(f),contentType:{'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'})});
+ await p.goto('http://app.test/index.html');await p.waitForTimeout(2500);
+ const clean=()=>p.evaluate(()=>{['onb','dgi'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});if(!document.getElementById('hidetoast')){const s=document.createElement('style');s.id='hidetoast';s.textContent='#toast,.toast{visibility:hidden!important}';document.head.appendChild(s)}});
+ const shot=async n=>{await p.waitForTimeout(900);await clean();await p.screenshot({path:path.join(OUT,n+'.png')})};
+ await p.evaluate(()=>{Object.assign(S.config,{praticien:'Dr Yasmine Hadj',cabinet:'Cabinet Dentaire Hadj',tel:'0555 12 34 56',ville:'Alger',specialite:'Chirurgien-dentiste'})});await clean();
+ await p.evaluate(()=>A['demo-load']&&A['demo-load']());await p.waitForTimeout(900);
+ await p.evaluate(()=>{const t=addDays(today(),1);S.patients.slice(0,4).forEach((x,i)=>Store.save('rdv',{id:'rm'+i,patientId:x.id,date:t,heure:['09:00','10:30','14:00','16:30'][i],motif:['Contrôle','Détartrage','Composite','Extraction'][i],statut:'confirme',duree:30}))});
+ const go=async(h,n,extra)=>{await p.evaluate(([h,extra])=>{try{closeSheet()}catch(e){}location.hash=h;ui.patient=null;render();if(extra)setTimeout(()=>eval(extra),300)},[h,extra]);await shot(n)};
+ await go('accueil','accueil');
+ await go('agenda','agenda');
+ await go('agenda','rappels','rappels(addDays(today(),1))');
+ await go('attente','attente');
+ await p.evaluate(()=>{try{closeSheet()}catch(e){}location.hash='patients';ui.patient=S.patients[1].id;render()});await shot('patient');
+ await go('ordonnances','ordonnance','ordoEdit(null);const tp=TEMPLATES[3];D.patientId=S.patients[0].id;D.lignes=clone(tp.lignes);D.conseils=tp.conseils;drawEditor()');
+ await go('caisse','caisse');
+ await go('caisse','devis','const d=S.devis[0];if(d)devisOpen(d.id);else devisOpen(null,S.patients[0].id)');
+ await go('stats','stats');
+ await go('reel','studio');
+ await go('photo','photo');
+ await go('parametres','parametres');
+ await p.evaluate(()=>{try{closeSheet()}catch(e){}localStorage.setItem('dg_guide_lang','ar');guideOpen(0)});await shot('guide');
+ console.log('errors:',errs.length?errs.join(' | '):'none');await b.close();
+})();

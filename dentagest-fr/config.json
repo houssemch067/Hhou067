@@ -1,0 +1,163 @@
+{
+ "host": "dentagest-fr.dentagestdz.workers.dev",
+ "_checkout": "Polar checkout links of the two products (monthly 29 €, yearly 290 €). Empty = 'Paiement en ligne bientôt disponible'.",
+ "checkout": {
+  "m": "",
+  "y": ""
+ },
+ "lic_pub": {
+  "kty": "EC",
+  "crv": "P-256",
+  "x": "74ZOfltY8IXKvW_9LhXRg9LYOR0C21495rvbC1T9pOs",
+  "y": "gKYvv9vUVM44oX1FatNo1zgLUok3c_6-ZMPvRt24HK4"
+ },
+ "_tarifs": "Indicative fees in euros, editable by each dentist in Caisse > Tarifs. Names must match the act names the dental chart uses (chartActe), so quotes are priced automatically.",
+ "tarifs": [
+  [
+   "Consultation",
+   30
+  ],
+  [
+   "Détartrage",
+   43.38
+  ],
+  [
+   "Obturation composite",
+   60
+  ],
+  [
+   "Obturation amalgame",
+   40
+  ],
+  [
+   "Obturation verre ionomère",
+   35
+  ],
+  [
+   "Inlay / onlay",
+   450
+  ],
+  [
+   "Facette",
+   700
+  ],
+  [
+   "Scellement de sillons",
+   21.69
+  ],
+  [
+   "Traitement endodontique",
+   90
+  ],
+  [
+   "Extraction simple",
+   33.44
+  ],
+  [
+   "Extraction chirurgicale",
+   83.6
+  ],
+  [
+   "Couronne céramo-métallique",
+   500
+  ],
+  [
+   "Couronne zircone",
+   550
+  ],
+  [
+   "Couronne céramique",
+   650
+  ],
+  [
+   "Couronne métallique",
+   300
+  ],
+  [
+   "Couronne provisoire",
+   60
+  ],
+  [
+   "Implant",
+   1200
+  ],
+  [
+   "Prothèse amovible partielle",
+   700
+  ],
+  [
+   "Prothèse complète",
+   1100
+  ],
+  [
+   "Blanchiment",
+   450
+  ],
+  [
+   "Radiographie rétro-alvéolaire",
+   15
+  ],
+  [
+   "Radiographie panoramique",
+   20
+  ],
+  [
+   "Gouttière de bruxisme",
+   250
+  ]
+ ],
+ "med_renames": [
+  [
+   "Amoxicilline 500 mg, gélule (Amoxypen)",
+   "Amoxicilline 500 mg, gélule (Clamoxyl)"
+  ],
+  [
+   "Ibuprofène 400 mg, comprimé (Brufen)",
+   "Ibuprofène 400 mg, comprimé (Advil)"
+  ],
+  [
+   "Paracétamol + caféine 500 mg/65 mg, comprimé (Panadol Extra)",
+   "Paracétamol + caféine 500 mg/50 mg, comprimé"
+  ],
+  [
+   "Diclofénac potassique 50 mg, comprimé (Cataflam)",
+   "Diclofénac potassique 50 mg, comprimé"
+  ]
+ ],
+ "meds_ant": [
+  [
+   "Paracétamol 1 g, gélule (Dafalgan)",
+   "1 gélule toutes les 6 heures si douleur, sans dépasser 4 par jour",
+   "5 jours"
+  ],
+  [
+   "Paracétamol + opium + caféine 300 mg/10 mg/30 mg, gélule (Lamaline)",
+   "1 à 2 gélules si douleur intense, à renouveler après 4 heures au moins, sans dépasser 10 par jour",
+   "3 jours"
+  ],
+  [
+   "Paracétamol + poudre d’opium 500 mg/25 mg, gélule (Izalgi)",
+   "1 gélule si douleur intense, à renouveler après 4 heures au moins, sans dépasser 8 par jour",
+   "3 jours"
+  ]
+ ],
+ "meds_ains": [
+  [
+   "Ibuprofène 400 mg, comprimé enrobé (Nurofen)",
+   "1 comprimé matin, midi et soir au milieu des repas",
+   "3 jours"
+  ],
+  [
+   "Ibuprofène 400 mg, comprimé (Antarène)",
+   "1 comprimé matin, midi et soir au milieu des repas",
+   "3 jours"
+  ],
+  [
+   "Kétoprofène LP 100 mg, comprimé (Bi-Profénid)",
+   "1 comprimé matin et soir au milieu des repas",
+   "3 jours"
+  ]
+ ],
+ "_org_id": "Polar organization id (Settings). Licence keys from any other organization are refused; empty = activation closed.",
+ "org_id": ""
+}

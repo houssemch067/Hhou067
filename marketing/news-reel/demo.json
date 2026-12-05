@@ -1,0 +1,145 @@
+{
+ "src": [
+  "shots/01_home.png",
+  "shots/02_labo.png",
+  "shots/03_late.png",
+  "shots/05_recu.png",
+  "shots/06_agenda.png",
+  "shots/07_radio.png",
+  "shots/08_gallery.png",
+  "shots/09_caisse.png",
+  "shots/10_ai.png"
+ ],
+ "holds": [
+  2.4,
+  2.2,
+  2.4,
+  2.4,
+  2.5,
+  2.2,
+  1.8,
+  2.6,
+  2.4
+ ],
+ "size": [
+  1080,
+  1920
+ ],
+ "device": "phone",
+ "bg": [
+  "#0F1513",
+  "#1d2a27"
+ ],
+ "tilt": 0,
+ "zooms": [
+  {
+   "s": 0.5,
+   "e": 2.3,
+   "x": 0.5,
+   "y": 0.536,
+   "scale": 1.35,
+   "tilt": 0
+  },
+  {
+   "s": 2.9,
+   "e": 4.5,
+   "x": 0.807,
+   "y": 0.841,
+   "scale": 1.6,
+   "tilt": 0
+  },
+  {
+   "s": 9.9,
+   "e": 11.8,
+   "x": 0.453,
+   "y": 0.704,
+   "scale": 1.55,
+   "tilt": 0
+  },
+  {
+   "s": 14.6,
+   "e": 15.8,
+   "x": 0.286,
+   "y": 0.535,
+   "scale": 1.55,
+   "tilt": 0
+  },
+  {
+   "s": 16.4,
+   "e": 18.4,
+   "x": 0.286,
+   "y": 0.457,
+   "scale": 1.55,
+   "tilt": 0
+  }
+ ],
+ "taps": [
+  {
+   "t": 5.7,
+   "x": 0.299,
+   "y": 0.306
+  },
+  {
+   "t": 8.1,
+   "x": 0.321,
+   "y": 0.304
+  },
+  {
+   "t": 13.2,
+   "x": 0.816,
+   "y": 0.95
+  }
+ ],
+ "title": [
+  {
+   "s": 0.05,
+   "e": 2.35,
+   "text": "Nouveau : suivi labo 🦷"
+  },
+  {
+   "s": 2.45,
+   "e": 4.55,
+   "text": "Tout ce qui est au labo"
+  },
+  {
+   "s": 4.65,
+   "e": 6.95,
+   "text": "En retard ? Relancez-le"
+  },
+  {
+   "s": 7.05,
+   "e": 9.35,
+   "text": "Reçu ? Prévenez-le ✅"
+  },
+  {
+   "s": 9.45,
+   "e": 11.85,
+   "text": "L’agenda vous prévient ⚠️"
+  },
+  {
+   "s": 11.95,
+   "e": 14.05,
+   "text": "Radios dans le dossier"
+  },
+  {
+   "s": 14.15,
+   "e": 15.85,
+   "text": "Tout reste au dossier"
+  },
+  {
+   "s": 15.95,
+   "e": 18.45,
+   "text": "Votre vrai bénéfice 💰"
+  },
+  {
+   "s": 18.55,
+   "e": 20.85,
+   "text": "5 actions IA offertes 🎁"
+  }
+ ],
+ "fps": 30,
+ "font": "Outfit",
+ "ink": "#FFFFFF",
+ "acc": "#FFD23F",
+ "out": "demo.mp4"
+}

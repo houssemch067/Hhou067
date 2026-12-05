@@ -1,0 +1,826 @@
+[
+ {
+  "date": "2026-11-24",
+  "id": "7-ans",
+  "theme": "noir",
+  "kicker": "Pour les dentistes",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Vous n’avez pas fait *7 ans d’études*\npour chercher un dossier.",
+    "p": "Un message pour les dentistes qui en font trop."
+   },
+   {
+    "t": "text",
+    "h": "Votre métier, c’est *soigner*.",
+    "p": "Pas retrouver une fiche, refaire un calcul, ou rappeler 15 patients un par un."
+   },
+   {
+    "t": "big",
+    "k": "Faites le calcul",
+    "n": "1h",
+    "h": "par jour en papiers, appels et calculs ?",
+    "p": "Sur une année, ça fait plus de 6 semaines de travail. Sans un seul patient soigné."
+   },
+   {
+    "t": "phone",
+    "k": "Avec DentaGest DZ",
+    "h": "Tout le patient\nen *une seule fiche*.",
+    "p": "Antécédents, schéma dentaire, soins, devis, paiements. Retrouvé en 2 secondes.",
+    "tag": "⚠️ Alerte diabète, anticoagulants…",
+    "img": "patient.png"
+   },
+   {
+    "t": "quote",
+    "h": "Le temps que vous gagnez sur la paperasse, vos patients le gagnent au fauteuil.",
+    "who": "— L’idée derrière DentaGest DZ"
+   },
+   {
+    "t": "cta",
+    "k": "Docteur, à vous",
+    "h": "Reprenez [[votre temps]].",
+    "chips": [
+     "🗓️ Agenda",
+     "🦷 Dossiers",
+     "📝 Ordonnances PDF",
+     "💰 Caisse"
+    ]
+   }
+  ],
+  "caption": "Vous n’avez pas fait 7 ans d’études pour chercher un dossier 🦷\n\nVotre métier, c’est soigner. DentaGest DZ s’occupe du reste : dossiers, agenda, ordonnances, devis et caisse, dans une seule application.\n\n🎁 7 jours d’essai gratuit : lien dans la bio\n\n🔖 Enregistrez ce post · 📲 Envoyez-le à un confrère débordé",
+  "comment": "Combien de temps perdez-vous chaque jour en papiers ? Soyez honnêtes 😅👇"
+ },
+ {
+  "date": "2026-11-25",
+  "id": "matin-calme",
+  "theme": "ivoire",
+  "kicker": "Le cabinet idéal",
+  "slides": [
+   {
+    "t": "cover",
+    "serif": 1,
+    "h": "Le cabinet de vos rêves commence par *une matinée calme*.",
+    "p": "Voici à quoi elle ressemble."
+   },
+   {
+    "t": "list",
+    "k": "8h00",
+    "h": "Avant le premier patient",
+    "items": [
+     [
+      "Vous ouvrez l’agenda",
+      "Toute la journée, patient par patient.",
+      "☕"
+     ],
+     [
+      "Les rappels sont déjà partis",
+      "Chaque patient a reçu son message WhatsApp la veille.",
+      "📲"
+     ],
+     [
+      "La salle d’attente est prête",
+      "Votre assistante voit qui arrive.",
+      "⏱️"
+     ]
+    ]
+   },
+   {
+    "t": "phone",
+    "k": "Agenda",
+    "h": "Votre semaine\n*d’un coup d’œil*.",
+    "p": "Chaque dentiste a son agenda. L’assistante prend les rendez-vous pour toute l’équipe.",
+    "img": "agenda-all.png"
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Rappels WhatsApp",
+    "h": "Le message est\n*déjà écrit*.",
+    "p": "Un clic par patient. Moins d’oublis, moins de fauteuils vides.",
+    "img": "rappels.png"
+   },
+   {
+    "t": "phone",
+    "k": "Salle d’attente",
+    "h": "Arrivé, au fauteuil,\n*terminé*.",
+    "p": "Vous et votre assistante voyez la même chose, en direct.",
+    "img": "attente.png"
+   },
+   {
+    "t": "cta",
+    "h": "Une matinée calme,\n[[c’est un choix]].",
+    "p": "Et ça commence par le bon outil."
+   }
+  ],
+  "caption": "Le cabinet de vos rêves commence par une matinée calme ☕🦷\n\nAgenda clair, rappels WhatsApp déjà envoyés, salle d’attente suivie en direct : voilà à quoi ressemble une journée avec DentaGest DZ.\n\n🎁 7 jours d’essai gratuit : lien dans la bio\n\n🔖 Enregistrez · 📲 Envoyez-le à votre assistante",
+  "comment": "Votre matinée ressemble plutôt à : 1. Calme ☕ ou 2. Course 🏃 ? 👇"
+ },
+ {
+  "date": "2026-11-26",
+  "id": "talent-vu",
+  "theme": "nuit",
+  "kicker": "Votre travail mérite d’être vu",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Vous faites des *sourires magnifiques*.\nQui le sait ?",
+    "p": "Vos plus beaux cas dorment dans votre téléphone."
+   },
+   {
+    "t": "text",
+    "h": "Un patient choisit son dentiste *avec ses yeux*.",
+    "p": "Avant de prendre rendez-vous, il regarde Instagram. Il cherche des avant/après."
+   },
+   {
+    "t": "vs",
+    "k": "Même cas, deux publications",
+    "h": "Ce qui arrête le scroll",
+    "a": [
+     "Photo simple",
+     "Mal cadrée",
+     "Avant et après pas alignés",
+     "Personne ne s’arrête"
+    ],
+    "b": [
+     "Studio DentaGest",
+     "Sourires alignés",
+     "Modèle élégant + votre nom",
+     "Vidéo ou carrousel en 1 clic"
+    ]
+   },
+   {
+    "t": "phone",
+    "k": "Studio",
+    "h": "Vos avant/après en\n*vidéo* ou en *image*.",
+    "p": "Des dizaines de modèles, avec musique, prêts pour Instagram.",
+    "tag": "🎬 Reels · 📸 Carrousels",
+    "img": "studio.png"
+   },
+   {
+    "t": "quote",
+    "h": "Votre talent ne vaut rien si personne ne le voit.",
+    "who": "— Montrez-le."
+   },
+   {
+    "t": "cta",
+    "h": "Montrez votre\n[[travail]].",
+    "p": "Votre prochain patient vous cherche déjà sur Instagram."
+   }
+  ],
+  "caption": "Vous faites des sourires magnifiques. Mais qui le sait ? ✨\n\nVos patients choisissent avec leurs yeux. Le Studio de DentaGest DZ transforme vos photos avant/après en Reels et en carrousels prêts à publier, avec votre nom et votre cabinet.\n\n🎁 7 jours d’essai gratuit : lien dans la bio\n\n#dentistedz #avantapres #dentistealgerie",
+  "comment": "Vous publiez déjà vos avant/après ? Oui 📸 ou pas encore 🙈 👇"
+ },
+ {
+  "date": "2026-11-27",
+  "id": "chaque-dinar",
+  "theme": "jaune",
+  "kicker": "Parlons argent",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Chaque dinar,\nvous l’avez *mérité*.",
+    "p": "Alors pourquoi en laisser partir ?"
+   },
+   {
+    "t": "text",
+    "h": "« Docteur, je vous paie *le reste* la semaine prochaine. »",
+    "p": "Et la semaine prochaine… personne ne s’en souvient. Ni lui, ni le cahier."
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Caisse",
+    "h": "Chaque reste à payer,\n*en rouge*.",
+    "p": "Actes, versements, paiements en plusieurs fois. Le reçu PDF part en un clic.",
+    "img": "caisse.png"
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Devis",
+    "h": "Un devis clair,\nun *oui* plus facile.",
+    "p": "Prêt en une minute, en PDF à votre en-tête. Accepté ? Les encaissements se créent tout seuls.",
+    "img": "devis.png"
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Statistiques",
+    "h": "Votre mois,\n*en chiffres*.",
+    "p": "Encaissé, facturé, reste à encaisser, devis acceptés.",
+    "img": "stats.png"
+   },
+   {
+    "t": "cta",
+    "h": "Votre travail a de la valeur.\n[[Suivez-la]].",
+    "sub": "2 000 DA / mois : le prix d’une seule consultation"
+   }
+  ],
+  "caption": "Chaque dinar, vous l’avez mérité 💰\n\n« Je vous paie le reste la semaine prochaine »… et personne ne s’en souvient. Avec DentaGest DZ, chaque acte, chaque versement et chaque reste à payer est suivi.\n\n🎁 7 jours d’essai gratuit : lien dans la bio",
+  "comment": "Combien de « je vous paie la semaine prochaine » avez-vous en ce moment ? 😅👇"
+ },
+ {
+  "date": "2026-11-28",
+  "id": "equipe",
+  "theme": "menthe",
+  "kicker": "Cabinets à plusieurs",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Un cabinet,\n*toute une équipe*.",
+    "p": "Et enfin un seul endroit pour tout le monde."
+   },
+   {
+    "t": "list",
+    "h": "Chacun à sa place",
+    "items": [
+     [
+      "Chaque dentiste",
+      "Son agenda, sa caisse, ses devis.",
+      "🦷"
+     ],
+     [
+      "L’assistante",
+      "Les rendez-vous de toute l’équipe.",
+      "📋"
+     ],
+     [
+      "Le titulaire",
+      "Tout le cabinet, par dentiste et par période.",
+      "👑"
+     ]
+    ]
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Onglet Cabinet",
+    "h": "Votre cabinet\n*en un écran*.",
+    "p": "Patients traités, revenus, reste à encaisser, rendez-vous… par praticien.",
+    "img": "cabinet.png"
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Accès",
+    "h": "Vous décidez\n*qui voit quoi*.",
+    "p": "Des accès réglables pour chaque membre de l’équipe. Données chiffrées.",
+    "img": "assistant-form.png"
+   },
+   {
+    "t": "text",
+    "h": "Moins de « *tu as noté ?* »\nPlus de *soins*.",
+    "p": "Quand tout le monde voit la même chose, les oublis disparaissent."
+   },
+   {
+    "t": "cta",
+    "h": "Votre équipe mérite\n[[un vrai outil]].",
+    "p": "Cloud du cabinet inclus."
+   }
+  ],
+  "caption": "Un cabinet, toute une équipe 👥🦷\n\nAvec le Cloud du cabinet, chaque dentiste a son espace, l’assistante gère l’agenda de tous, et le titulaire suit tout le cabinet. Données chiffrées, accès réglables.\n\n🎁 7 jours d’essai gratuit : lien dans la bio\n\n📲 Envoyez ce post à votre associé",
+  "comment": "Combien êtes-vous dans votre cabinet ? 1, 2, 3 ou plus ? 👇"
+ },
+ {
+  "date": "2026-11-29",
+  "id": "patients-retiennent",
+  "theme": "rose",
+  "kicker": "L’expérience patient",
+  "slides": [
+   {
+    "t": "cover",
+    "serif": 1,
+    "h": "Vos patients oublient le soin.\nIls retiennent *comment ils ont été traités*.",
+    "p": ""
+   },
+   {
+    "t": "list",
+    "h": "Ce qu’ils remarquent",
+    "items": [
+     [
+      "Le rappel la veille",
+      "« Ils pensent à moi. »",
+      "📲"
+     ],
+     [
+      "Une attente courte",
+      "« Ici, on respecte mon temps. »",
+      "⏱️"
+     ],
+     [
+      "Une ordonnance nette",
+      "« C’est un cabinet sérieux. »",
+      "📝"
+     ],
+     [
+      "Un devis clair",
+      "« Je sais ce que je paie. »",
+      "✍️"
+     ]
+    ]
+   },
+   {
+    "t": "phone",
+    "k": "Ordonnances",
+    "h": "Une ordonnance\n*à votre image*.",
+    "p": "PDF à votre en-tête, avec vos modèles déjà prêts.",
+    "img": "ordonnance.png"
+   },
+   {
+    "t": "quote",
+    "h": "Un patient bien accueilli revient. Et il vous envoie sa famille.",
+    "who": "— Le bouche-à-oreille commence au cabinet"
+   },
+   {
+    "t": "cta",
+    "h": "Offrez-leur\n[[le cabinet qu’ils recommandent]].",
+    "p": ""
+   }
+  ],
+  "caption": "Vos patients oublient le soin. Ils retiennent comment ils ont été traités 💗\n\nRappel la veille, attente courte, ordonnance nette, devis clair : ce sont ces détails qui font revenir un patient… avec sa famille. DentaGest DZ vous aide sur chacun d’eux.\n\n🎁 7 jours d’essai gratuit : lien dans la bio",
+  "comment": "Pour vous, quel détail compte le plus pour un patient ? 👇"
+ },
+ {
+  "date": "2026-11-30",
+  "id": "2027",
+  "theme": "nuit",
+  "kicker": "Décembre arrive",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Et si *2027*\nétait l’année de\nvotre cabinet ?",
+    "p": "Il reste un mois pour bien préparer la suite."
+   },
+   {
+    "t": "list",
+    "k": "Vos résolutions",
+    "h": "En 2027, je veux…",
+    "items": [
+     [
+      "Finir à l’heure",
+      "Un agenda clair, sans débordements.",
+      "🕕"
+     ],
+     [
+      "Ne plus oublier un impayé",
+      "Chaque reste à payer suivi.",
+      "💰"
+     ],
+     [
+      "Montrer mon travail",
+      "Un avant/après par semaine sur Instagram.",
+      "📸"
+     ],
+     [
+      "Savoir où j’en suis",
+      "Mes chiffres du mois, sans calcul.",
+      "📊"
+     ]
+    ]
+   },
+   {
+    "t": "text",
+    "h": "Les résolutions ne tiennent pas *sans les bons outils*.",
+    "p": "La motivation dure une semaine. Une bonne organisation dure toute l’année."
+   },
+   {
+    "t": "phone",
+    "th": "blanc",
+    "k": "Accueil",
+    "h": "Votre journée,\n*dès l’ouverture*.",
+    "p": "Rendez-vous, rappels, salle d’attente et Studio, depuis l’accueil.",
+    "img": "home.png"
+   },
+   {
+    "t": "cta",
+    "h": "Commencez 2027\n[[en avance]].",
+    "p": "Testez dès maintenant. Vos données sont prêtes pour janvier."
+   }
+  ],
+  "caption": "Et si 2027 était l’année de votre cabinet ? 🚀\n\nFinir à l’heure, ne plus oublier un impayé, montrer votre travail, connaître vos chiffres : les résolutions tiennent quand les outils suivent.\n\n🎁 7 jours d’essai gratuit : lien dans la bio\n\n🔖 Enregistrez ce post pour le relire le 1er janvier",
+  "comment": "Votre résolution n°1 pour le cabinet en 2027 ? 👇"
+ },
+ {
+  "date": "2026-12-01",
+  "id": "vrai-cout",
+  "theme": "blanc",
+  "kicker": "Faisons le calcul",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Le papier est gratuit.\nVraiment ?",
+    "p": "Faisons le calcul ensemble."
+   },
+   {
+    "t": "list",
+    "k": "Ce que coûte le papier",
+    "h": "Les coûts cachés",
+    "items": [
+     [
+      "Les RDV oubliés",
+      "Un fauteuil vide, c’est une consultation perdue.",
+      "📅"
+     ],
+     [
+      "Les impayés oubliés",
+      "Le « reste » qui ne revient jamais.",
+      "💸"
+     ],
+     [
+      "Le temps perdu",
+      "Chercher, recopier, recalculer.",
+      "⏳"
+     ],
+     [
+      "Les dossiers égarés",
+      "Un risque pour vous et le patient.",
+      "🗂️"
+     ]
+    ]
+   },
+   {
+    "t": "big",
+    "k": "DentaGest DZ",
+    "n": "2 000",
+    "h": "DA par mois. *Le prix d’une consultation.*",
+    "p": "Un seul rendez-vous manqué évité, et l’application est remboursée."
+   },
+   {
+    "t": "vs",
+    "h": "Le même cabinet",
+    "a": [
+     "Avec le cahier",
+     "RDV oubliés",
+     "Impayés perdus",
+     "Fin de journée à 20h"
+    ],
+    "b": [
+     "Avec DentaGest",
+     "Rappels en 1 clic",
+     "Chaque dinar suivi",
+     "Fin à l’heure"
+    ]
+   },
+   {
+    "t": "cta",
+    "th": "noir",
+    "h": "Le papier vous coûte\n[[plus cher]].",
+    "p": "Essayez gratuitement, puis décidez."
+   }
+  ],
+  "caption": "Le papier est gratuit. Vraiment ? 🧮\n\nRDV oubliés, impayés perdus, temps passé à chercher : le cahier coûte bien plus cher qu’il n’en a l’air. DentaGest DZ, c’est 2 000 DA par mois, le prix d’une seule consultation.\n\n🎁 7 jours d’essai gratuit : lien dans la bio",
+  "comment": "Team cahier 📒 ou team appli 📱 ? Dites-le 👇"
+ },
+ {
+  "date": "2026-11-29",
+  "id": "ia-phrases",
+  "series": "windsor-dec",
+  "theme": "nuit",
+  "kicker": "DentaGest IA",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "4 phrases à dire\nà votre téléphone…\n*et c’est fait.*",
+    "p": "DentaGest IA : l’assistant vocal du cabinet. Français, darja ou arabe."
+   },
+   {
+    "t": "phone",
+    "k": "Phrase 1",
+    "h": "« Réserve un détartrage pour Yasmine *demain à 10h30* »",
+    "p": "Le rendez-vous est dans l’agenda, et le rappel WhatsApp en darja est prêt à envoyer.",
+    "img": "landing/ia-rdv.png"
+   },
+   {
+    "t": "phone",
+    "k": "Phrase 2",
+    "h": "« Fais-lui l’ordonnance *après extraction* »",
+    "p": "À partir de vos modèles. Vous relisez et vous imprimez.",
+    "tag": "⚠️ Alerte si le patient est allergique",
+    "img": "landing/ia-ordo.png"
+   },
+   {
+    "t": "phone",
+    "k": "Phrase 3",
+    "h": "« Elle m’a payé *3 000 DA sur 5 000* »",
+    "p": "Le paiement est noté, le reste à payer est calculé.",
+    "img": "landing/ia-caisse.png"
+   },
+   {
+    "t": "phone",
+    "k": "Phrase 4",
+    "h": "« Crée la vidéo *avant/après* en 9:16 »",
+    "p": "Photos recadrées, vidéo prête pour Instagram.",
+    "img": "landing/ia-studio.png"
+   },
+   {
+    "t": "cta",
+    "k": "Inclus dans Premium",
+    "h": "Vous parlez.\n[[Il fait le travail.]]",
+    "chips": [
+     "🎙️ Français · Darja · عربي",
+     "✅ 500 actions / mois",
+     "📱 Android · iPhone · PC"
+    ],
+    "btn": "Essai gratuit 7 jours · dentagestdz.com",
+    "sub": "Premium dès 5 833 DA / mois (annuel) · sans engagement"
+   }
+  ],
+  "caption": "4 phrases. 4 tâches faites. ✨\n\nDentaGest IA, c’est l’assistant vocal inclus dans DentaGest Premium : vous parlez en français, en darja ou en arabe, et il agit dans l’application avec vos vraies données.\n\n1️⃣ Rendez-vous + rappel WhatsApp en darja\n2️⃣ Ordonnance depuis vos modèles (alerte allergie)\n3️⃣ Paiement noté, reste à payer calculé\n4️⃣ Vidéo avant/après prête pour Instagram\n\nVous relisez, vous validez. 500 actions par mois incluses.\n\n🎁 Découvrez tout sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez ce post · 📲 Envoyez-le à un confrère qui court après le temps\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire #logicieldentaire",
+  "comment": "Laquelle de ces 4 phrases vous ferait gagner le plus de temps ? 1, 2, 3 ou 4 👇"
+ },
+ {
+  "date": "2026-11-30",
+  "id": "allergie",
+  "series": "windsor-dec",
+  "theme": "blanc",
+  "kicker": "Sécurité",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "L’erreur de prescription\nque *DentaGest bloque*.",
+    "p": "30 secondes de lecture. Ça peut éviter un vrai problème."
+   },
+   {
+    "t": "text",
+    "h": "Vendredi, 17h. Un abcès. *Vous êtes pressé.*",
+    "p": "Vous prescrivez l’amoxicilline, comme d’habitude. Mais la patiente a déclaré une allergie aux pénicillines il y a deux ans…"
+   },
+   {
+    "t": "phone",
+    "k": "Avec DentaGest DZ",
+    "h": "Une *alerte rouge*,\navant d’imprimer.",
+    "p": "L’allergie est dans le dossier : l’ordonnance vous prévient tout de suite.",
+    "tag": "⚠️ Allergie déclarée aux pénicillines",
+    "img": "landing/ordo-alerte.png"
+   },
+   {
+    "t": "list",
+    "k": "Ce que l’app surveille",
+    "h": "Le dossier vous protège",
+    "items": [
+     [
+      "Les allergies déclarées",
+      "Pénicillines, AINS, macrolides, anesthésiques locaux, latex…",
+      "⚠️"
+     ],
+     [
+      "Les antécédents à risque",
+      "Le questionnaire médical signale les précautions à prendre.",
+      "🩺"
+     ],
+     [
+      "18 modèles prêts",
+      "Dont « infection, allergie aux pénicillines ».",
+      "📝"
+     ]
+    ]
+   },
+   {
+    "t": "quote",
+    "h": "Le meilleur logiciel, c’est celui qui vous rattrape le jour où vous êtes fatigué.",
+    "who": "— L’idée derrière DentaGest DZ"
+   },
+   {
+    "t": "cta",
+    "k": "Docteur, à vous",
+    "h": "Prescrivez [[l’esprit tranquille]].",
+    "chips": [
+     "🦷 Dossier + allergies",
+     "📝 Ordonnances PDF",
+     "⚠️ Alertes"
+    ],
+    "btn": "Essai gratuit 7 jours · dentagestdz.com",
+    "sub": "Sans carte · sans engagement"
+   }
+  ],
+  "caption": "L’erreur de prescription que DentaGest bloque ⚠️\n\nPatiente allergique aux pénicillines, abcès, fin de journée… et l’amoxicilline part sur l’ordonnance. Ça arrive aux meilleurs.\n\nAvec DentaGest DZ, les allergies et les antécédents sont dans le dossier : l’ordonnance affiche une alerte rouge avant d’imprimer.\n\n🎁 7 jours gratuits sur dentagestdz.com (lien dans la bio)\n\n🔖 Enregistrez · 📲 Envoyez-le au confrère qui prescrit toujours en fin de journée 😅\n\n#chirurgiendentiste #dentistedz #dentistealgerie #ordonnance #medecindentaire #cabinetdentaire",
+  "comment": "Ça vous est déjà arrivé de vérifier une allergie à la dernière seconde ? 👇"
+ },
+ {
+  "date": "2026-12-01",
+  "id": "standard-premium",
+  "series": "windsor-dec",
+  "theme": "ivoire",
+  "kicker": "Les formules",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Standard ou Premium ?\n*Le bon choix* pour votre cabinet.",
+    "p": "Tout est expliqué en 6 slides."
+   },
+   {
+    "t": "vs",
+    "k": "Deux formules",
+    "h": "Qu’est-ce qui change ?",
+    "a": [
+     "Standard",
+     "Agenda, rappels WhatsApp",
+     "Dossiers, ordonnances, caisse",
+     "Statistiques, cabinet à plusieurs"
+    ],
+    "b": [
+     "Premium",
+     "Tout Standard",
+     "+ DentaGest IA (assistant vocal)",
+     "+ tous les modèles vidéo avant/après"
+    ]
+   },
+   {
+    "t": "big",
+    "k": "Standard",
+    "n": "2 000 DA",
+    "h": "par mois",
+    "p": "Ou 5 400 DA pour 3 mois, ou 20 000 DA par an : 2 mois offerts. Moins qu’un détartrage par mois."
+   },
+   {
+    "t": "big",
+    "k": "Premium",
+    "n": "7 000 DA",
+    "h": "par mois, avec DentaGest IA",
+    "p": "Ou 19 000 DA pour 3 mois, ou 70 000 DA par an : 2 mois offerts. 500 actions IA incluses chaque mois."
+   },
+   {
+    "t": "list",
+    "k": "Pour choisir",
+    "h": "Simple",
+    "items": [
+     [
+      "Vous voulez tout organiser",
+      "Standard suffit : tout le cabinet dans votre téléphone.",
+      "🗂️"
+     ],
+     [
+      "Vous voulez qu’on le fasse pour vous",
+      "Premium : vous parlez, l’assistant agit.",
+      "🎙️"
+     ],
+     [
+      "Vous hésitez",
+      "Essayez 7 jours gratuitement, sans carte.",
+      "🎁"
+     ]
+    ]
+   },
+   {
+    "t": "cta",
+    "k": "Paiement BaridiMob",
+    "h": "Commencez par\n[[7 jours gratuits]].",
+    "chips": [
+     "Sans carte",
+     "Sans engagement",
+     "Activation < 1 h"
+    ],
+    "btn": "Essai gratuit 7 jours · dentagestdz.com",
+    "sub": "Standard dès 2 000 DA · Premium dès 7 000 DA / mois"
+   }
+  ],
+  "caption": "Standard ou Premium ? 🤔\n\n🦷 Standard · 2 000 DA/mois (5 400 DA/3 mois, 20 000 DA/an)\nAgenda, rappels WhatsApp, dossiers, ordonnances, caisse, statistiques, cabinet à plusieurs, hors connexion.\n\n✨ Premium · 7 000 DA/mois (19 000 DA/3 mois, 70 000 DA/an)\nTout Standard + DentaGest IA, l’assistant vocal (500 actions/mois) + tous les modèles vidéo avant/après.\n\nPaiement par BaridiMob, activation en moins d’une heure.\n🎁 Commencez par 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre associé pour décider ensemble\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+  "comment": "Vous, ce serait plutôt Standard ou Premium ? 👇"
+ },
+ {
+  "date": "2026-12-02",
+  "id": "midi",
+  "series": "windsor-dec",
+  "theme": "noir",
+  "kicker": "12h00 au cabinet",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "12h00.\n*4 problèmes*, 4 solutions.",
+    "p": "La journée type d’un dentiste algérien… et comment la calmer."
+   },
+   {
+    "t": "list",
+    "k": "Les problèmes",
+    "h": "Vous reconnaissez ?",
+    "items": [
+     [
+      "La salle d’attente déborde",
+      "Qui est arrivé ? Qui attend depuis 40 minutes ?",
+      "🪑"
+     ],
+     [
+      "Le dossier est introuvable",
+      "La fiche cartonnée a encore disparu.",
+      "🗂️"
+     ],
+     [
+      "Le fauteuil est vide à 14h",
+      "Le patient a « oublié » son rendez-vous.",
+      "📵"
+     ],
+     [
+      "Le crédit s’accumule",
+      "Qui doit combien ? Plus personne ne sait.",
+      "💸"
+     ]
+    ]
+   },
+   {
+    "t": "phone",
+    "k": "Solution 1",
+    "h": "La salle d’attente\n*en direct*.",
+    "p": "« Arrivé », « Au fauteuil » : tout le monde voit qui attend.",
+    "img": "landing/attente.png"
+   },
+   {
+    "t": "phone",
+    "k": "Solutions 2 et 3",
+    "h": "Le dossier en *2 secondes*.\nLe rappel en *1 clic*.",
+    "p": "Cherchez par nom. La veille, le message WhatsApp est déjà rédigé.",
+    "img": "landing/rappels.png"
+   },
+   {
+    "t": "phone",
+    "k": "Solution 4",
+    "h": "Le *reste à payer*\ncalculé tout seul.",
+    "p": "Chaque versement garde sa date. Les impayés sont visibles.",
+    "img": "landing/caisse.png"
+   },
+   {
+    "t": "cta",
+    "k": "Docteur, à vous",
+    "h": "Un midi [[plus calme]].",
+    "chips": [
+     "🪑 Salle d’attente",
+     "🗂️ Dossiers",
+     "📲 Rappels",
+     "💰 Caisse"
+    ],
+    "btn": "Essai gratuit 7 jours · dentagestdz.com",
+    "sub": "Sans carte · sans engagement"
+   }
+  ],
+  "caption": "12h00 au cabinet : 4 problèmes, 4 solutions 🦷\n\n🪑 Salle d’attente pleine → la salle d’attente en direct\n🗂️ Dossier introuvable → recherche par nom, 2 secondes\n📵 Patient qui oublie → rappel WhatsApp en 1 clic la veille\n💸 Crédit qui s’accumule → reste à payer calculé tout seul\n\n🎁 7 jours gratuits : dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le à votre assistante 😉\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #medecindentaire",
+  "comment": "Lequel des 4 vous arrive le plus souvent ? 🪑 🗂️ 📵 ou 💸 👇"
+ },
+ {
+  "date": "2026-12-03",
+  "id": "site",
+  "series": "windsor-dec",
+  "theme": "jaune",
+  "kicker": "Nouveau",
+  "slides": [
+   {
+    "t": "cover",
+    "h": "Tout DentaGest,\n*expliqué simplement*.",
+    "p": "Notre nouveau site : dentagestdz.com"
+   },
+   {
+    "t": "text",
+    "h": "Pas de jargon. *Pas de formation.*",
+    "p": "Chaque écran de l’application, expliqué en une phrase et en 3 étapes. Si vous savez envoyer un WhatsApp, vous savez utiliser DentaGest."
+   },
+   {
+    "t": "phone",
+    "k": "Ce que vous y trouvez",
+    "h": "13 écrans,\n*un par un*.",
+    "p": "Accueil, agenda, rappels, dossiers, ordonnances, caisse, Studio, DentaGest IA…",
+    "img": "landing/accueil.png"
+   },
+   {
+    "t": "list",
+    "k": "Et aussi",
+    "h": "Tout ce qu’il faut savoir",
+    "items": [
+     [
+      "Les prix, clairs",
+      "Standard et Premium, sans surprise.",
+      "💳"
+     ],
+     [
+      "Les vraies questions",
+      "Internet ? Données ? Paiement ? Tout est répondu.",
+      "❓"
+     ],
+     [
+      "La vidéo de démonstration",
+      "1 minute, sur Android, iPhone et PC.",
+      "▶️"
+     ]
+    ]
+   },
+   {
+    "t": "big",
+    "k": "Le temps qu’il faut",
+    "n": "2 min",
+    "h": "pour tout comprendre sur dentagestdz.com",
+    "p": "Le site s’ouvre d’abord sur la présentation. Déjà inscrit ? « Connexion » en haut."
+   },
+   {
+    "t": "cta",
+    "k": "Docteur, à vous",
+    "h": "Faites [[le tour]] en 2 minutes.",
+    "chips": [
+     "📱 Android",
+     "🍏 iPhone",
+     "💻 PC"
+    ],
+    "btn": "Essai gratuit 7 jours · dentagestdz.com",
+    "sub": "Sans carte · sans engagement"
+   }
+  ],
+  "caption": "Nouveau : dentagestdz.com 🎉\n\nTout DentaGest DZ expliqué simplement, écran par écran : agenda, rappels WhatsApp, dossiers, ordonnances, caisse, Studio vidéo et DentaGest IA. Les prix, les questions fréquentes, et une démo d’une minute.\n\n👉 dentagestdz.com (lien dans la bio)\n\n📲 Envoyez-le au confrère qui dit « les logiciels, c’est compliqué »\n\n#chirurgiendentiste #dentistedz #dentistealgerie #cabinetdentaire #logicieldentaire",
+  "comment": "Quel écran voulez-vous qu’on vous montre en vidéo la semaine prochaine ? 👇"
+ }
+]

@@ -1,0 +1,19 @@
+{
+ "bg": "#0F1513",
+ "ink": "#FFFFFF",
+ "acc": "#FFD23F",
+ "clay": "#25D366",
+ "mut": "#9AA6A2",
+ "font": "Outfit",
+ "capStyle": "chunk",
+ "handle": "@dentagest_dz",
+ "outro": {
+  "l1": "Envoyez-la au confrère",
+  "l2": "dont les patients oublient 📲",
+  "chips": [],
+  "cta": "7 jours gratuits",
+  "word": "dentagestdz.com",
+  "sub": ""
+ },
+ "onAcc": "#0F1513"
+}

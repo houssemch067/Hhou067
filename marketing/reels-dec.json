@@ -1,0 +1,82 @@
+{
+ "_readme": "Reels rendered on 1 Dec 2026 (MAGI-2 x12 + news reel). Public copies on Higgsfield CloudFront (usable as video_url for Windsor publishing). Captions: marketing/magi-reels-captions.md. Not yet scheduled: dates to agree with the owner. 2 Dec: R01–R12 re-cut with one PC (laptop) screen each; old links kept as url_v1.",
+ "reels": [
+  {
+   "id": "N01-nouveautes",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a48f5d54-f8a9-4a72-85f3-98e45e5b8191.mp4",
+   "media_id": "a48f5d54-f8a9-4a72-85f3-98e45e5b8191"
+  },
+  {
+   "id": "R01-snina-salam",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/5223f827-d229-4d77-8398-56b9d40ee10f.mp4",
+   "media_id": "5223f827-d229-4d77-8398-56b9d40ee10f",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/8f025c51-ad1e-4e8e-ab9f-8a5fb83ea9fd.mp4"
+  },
+  {
+   "id": "R02-snina-aide",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/de9de4cc-1cef-4344-9470-3d69605b4d5d.mp4",
+   "media_id": "de9de4cc-1cef-4344-9470-3d69605b4d5d",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/3a451181-b132-4aa2-890a-2a7be5e4b6bd.mp4"
+  },
+  {
+   "id": "R03-papier",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/ed6ab8f4-0e89-4cb3-8b13-ca480388eb42.mp4",
+   "media_id": "ed6ab8f4-0e89-4cb3-8b13-ca480388eb42",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a9e106a7-20f7-4d39-b76c-df0cc559cce3.mp4"
+  },
+  {
+   "id": "R04-rappels",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/80e6a351-81d0-48eb-a748-e92519e7b617.mp4",
+   "media_id": "80e6a351-81d0-48eb-a748-e92519e7b617",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/7832b3b9-4398-47c8-946f-82af39bf2f14.mp4"
+  },
+  {
+   "id": "R05-attente",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/b3dc1d88-9805-409c-a62c-b03d82df5835.mp4",
+   "media_id": "b3dc1d88-9805-409c-a62c-b03d82df5835",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a71bb6e5-cdea-4a48-b02a-78b2f2a438cb.mp4"
+  },
+  {
+   "id": "R06-snina-fete",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/6d76b0ab-7d16-4da9-abfb-d34cc6a61ae5.mp4",
+   "media_id": "6d76b0ab-7d16-4da9-abfb-d34cc6a61ae5",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/f162ddff-3fb4-4329-9739-d581ad79f0aa.mp4"
+  },
+  {
+   "id": "R07-facture",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/5a03714b-a767-4577-b802-d3f68f027213.mp4",
+   "media_id": "5a03714b-a767-4577-b802-d3f68f027213",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a7429113-b9cc-44aa-93e3-cbdc7e1e6925.mp4"
+  },
+  {
+   "id": "R08-ordonnance",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/859a7cea-2d29-4ed0-8a2b-20357a56fdf0.mp4",
+   "media_id": "859a7cea-2d29-4ed0-8a2b-20357a56fdf0",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/9781d7d7-c2c9-46fb-9dbb-e114b7688ac2.mp4"
+  },
+  {
+   "id": "R09-rdv-manque",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/134b2df5-aa49-4b75-a21f-e5303809efb0.mp4",
+   "media_id": "134b2df5-aa49-4b75-a21f-e5303809efb0",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/2ddf2f64-bbb9-4a63-b682-dd3d3b44a804.mp4"
+  },
+  {
+   "id": "R10-dossier",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/16aff662-3e0f-485d-93ee-ae4dde5fe404.mp4",
+   "media_id": "16aff662-3e0f-485d-93ee-ae4dde5fe404",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/9879dfdb-837d-4d12-aa47-b192a2322783.mp4"
+  },
+  {
+   "id": "R11-caisse",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/cf2e588f-b63d-4a95-9a00-497b011bff7e.mp4",
+   "media_id": "cf2e588f-b63d-4a95-9a00-497b011bff7e",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/16af3c96-1fc6-457c-a521-1a24bf85c02a.mp4"
+  },
+  {
+   "id": "R12-fin-heureuse",
+   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/a10d28a9-ea13-4e73-9e12-e5ea5d527386.mp4",
+   "media_id": "a10d28a9-ea13-4e73-9e12-e5ea5d527386",
+   "url_v1": "https://d2ol7oe51mr4n9.cloudfront.net/user_3LteGqdssgZU4GDMNEpJfB7GQBZ/84138463-719c-4888-8f0f-3139f7d1d8b2.mp4"
+  }
+ ]
+}

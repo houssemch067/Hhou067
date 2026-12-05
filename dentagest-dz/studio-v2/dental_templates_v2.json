@@ -1,0 +1,1212 @@
+{
+  "version": "4.7.1",
+  "video_model": "gemini-omni-1.2-flash",
+  "photo_model": "nano-banana-2.1",
+  "router_model": "gemini-3.6-flash",
+  "realism_directive": "Raw 85mm f/2.8 DSLR clinical dental macro cinematography with calibrated ring-flash lighting and authentic shallow macro depth-of-field (razor-sharp focal plane on anterior labial enamel, natural optical bokeh on posterior molars and foreground gloved fingers). ULTRA-REALISTIC PHYSICS: enforce continuous live-action motion with subtle patient breathing, natural lip micro-movement, and glistening wet saliva highlights; strictly preserve exact patient identity, constant tooth count, and the dentist's real BEFORE and AFTER clinical photography. Zero hard cuts, zero frozen static swaps.",
+  "quick_fix_presets": [
+    {
+      "id": "complete_smile_faster",
+      "labelFr": "Compléter le sourire plus vite",
+      "labelEn": "Complete smile faster",
+      "credits": 15,
+      "instruction": "Complete 100% of the teeth transformation earlier in the clip so every gap is closed and every tooth exactly matches the final restored smile by the halfway mark, then hold clearly on the finished live smile."
+    },
+    {
+      "id": "more_natural_realism",
+      "labelFr": "Rendu plus naturel (anti-IA)",
+      "labelEn": "More natural clinical realism",
+      "credits": 15,
+      "instruction": "Make the skin texture, lips, and tooth enamel look completely photorealistic like raw 85mm DSLR clinic footage. Reduce exaggerated camera motion, remove any glossy plastic sheen, and keep facial micro-expressions subtle and natural."
+    },
+    {
+      "id": "change_scan_cyan",
+      "labelFr": "Scan bleu cyan médical",
+      "labelEn": "Medical cyan scan beam",
+      "credits": 15,
+      "instruction": "Change the 3D wireframe and laser scan beam color to a sleek minimalist medical cyan-blue while keeping the exact same patient movement and teeth transformation."
+    },
+    {
+      "id": "change_scan_gold",
+      "labelFr": "Scan doré luxe",
+      "labelEn": "Luxury gold scan beam",
+      "credits": 15,
+      "instruction": "Change the 3D wireframe and laser scan beam color to warm luxury metallic gold while keeping the exact same patient movement and teeth transformation."
+    }
+  ],
+  "photo_models": [
+    {
+      "id": "photo_new_smile_mockup",
+      "name": "New Smile Mockup Pro (BL1–A3)",
+      "nameFr": "Simulation Nouveau Sourire (BL1–A3)",
+      "category": "clinical_photo_ai",
+      "credits": 8,
+      "inputs": [
+        "patient_portrait"
+      ],
+      "options": {
+        "tooth_shade": [
+          "BL1",
+          "BL2",
+          "BL3",
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "background": [
+          "keep_original",
+          "studio_black",
+          "clinical_white",
+          "neutral_grey"
+        ]
+      },
+      "prompt_template": "Edit only the patient's teeth in this dental portrait to simulate a realistic cosmetic smile restoration in VITA shade {{tooth_shade|BL2}}. Create anatomically proportionate, naturally aligned teeth with subtle incisal edge translucency, micro-surface enamel texture, and realistic salivary light reflections. Preserve 100% of the patient's exact facial identity, eyes, skin pores, lip shape, and age. Background: {{background|keep_original}}."
+    },
+    {
+      "id": "photo_gingivectomy_preview",
+      "name": "Gingivectomy & Gum Contouring Preview",
+      "nameFr": "Simulation Gingivectomie",
+      "category": "clinical_photo_ai",
+      "credits": 8,
+      "inputs": [
+        "patient_smile_photo"
+      ],
+      "prompt_template": "Clinically accurate periodontal esthetic simulation of a crown-lengthening gingivectomy on this patient's real smile. Sculpt symmetrical, scalloped free gingival margins with harmonious zenith points (central incisors and canines slightly apical to lateral incisors) to reveal balanced crown height-to-width proportions. Render healthy stippled pale-pink keratinized gingiva with natural moisture while keeping the patient's real tooth shade, enamel texture, lips, and face 100% unaltered."
+    },
+    {
+      "id": "photo_distal_occlusion_sim",
+      "name": "Distal Occlusion & Profile Simulation",
+      "nameFr": "Correction Occlusion Distale (Profil)",
+      "category": "clinical_photo_ai",
+      "credits": 8,
+      "inputs": [
+        "patient_profile_photo"
+      ],
+      "prompt_template": "Clinically realistic orthodontic lateral-profile simulation correcting a skeletal Class II distal occlusion / retrusive mandible. Subtly advance the soft-tissue pogonion and lower lip posture into a balanced Class I facial profile with a natural labiomental fold, preserving 100% of the patient's exact identity, nose, eyes, skin pores, hair, and background."
+    },
+    {
+      "id": "photo_studio_portrait_pro",
+      "name": "Clinical Studio Portrait Pro",
+      "nameFr": "Portrait Studio Clinique Pro",
+      "category": "clinical_photo_ai",
+      "credits": 6,
+      "inputs": [
+        "patient_portrait"
+      ],
+      "options": {
+        "background": [
+          "studio_black",
+          "clinical_white",
+          "neutral_grey"
+        ]
+      },
+      "prompt_template": "Upgrade the lighting and background of this dental portrait to an 85mm f/2.8 luxury dental studio photograph on a clean {{background|studio_black}} backdrop with soft dual-softbox rim lighting. Keep the patient's teeth, smile, facial structure, and natural skin texture 100% authentic and unaltered."
+    },
+    {
+      "id": "photo_3d_face_grid_model",
+      "name": "3D Facial Photogrammetry Mesh",
+      "nameFr": "Maillage 3D Visage Clinique",
+      "category": "clinical_photo_ai",
+      "credits": 8,
+      "inputs": [
+        "patient_portrait"
+      ],
+      "prompt_template": "Overlay an ultra-crisp translucent white and cyan 3D facial photogrammetry topography wireframe mesh accurately following the real contours of the patient's face, nose, lips, and jawline while preserving the patient's authentic portrait and original background."
+    },
+    {
+      "id": "photo_dsd_blueprint_overlay",
+      "name": "Digital Smile Design (DSD) Blueprint",
+      "nameFr": "Tracé Digital Smile Design (DSD)",
+      "category": "clinical_photo_ai",
+      "credits": 8,
+      "inputs": [
+        "patient_smile_photo"
+      ],
+      "prompt_template": "Overlay precision white Digital Smile Design (DSD) clinical reference lines—interpupillary line, facial midline, ideal smile arc, and golden-proportion tooth contour guides—accurately onto this patient's real smile photo with clean minimalist dental typography."
+    }
+  ],
+  "video_templates": [
+    {
+      "id": "flagship_dsd_cinema_transformation",
+      "name": "Flagship DSD Cinema Transformation (4 Photos • Full Face + Macro)",
+      "nameFr": "Transformation DSD Cinéma VIP (4 Photos • Visage + Macro)",
+      "category": "clinical_case_breakdowns",
+      "mode": "flagship_4photo_3segment_dsd",
+      "tier": "flagship_vip",
+      "real_results_only": true,
+      "recommended_cases": [
+        "facettes",
+        "hollywood_smile",
+        "rehabilitation_complete",
+        "couronnes",
+        "composite"
+      ],
+      "duration_sec": 22,
+      "aspect_ratio": "9:16",
+      "credits_720p": 75,
+      "credits_1080p": 95,
+      "credits_360p_draft": 20,
+      "required_inputs": [
+        {
+          "key": "fullFaceBefore",
+          "labelFr": "Visage complet — AVANT",
+          "labelEn": "Full Face — BEFORE"
+        },
+        {
+          "key": "fullFaceAfter",
+          "labelFr": "Visage complet — APRÈS",
+          "labelEn": "Full Face — AFTER"
+        },
+        {
+          "key": "mouthCloseupBefore",
+          "labelFr": "Gros plan dents — AVANT",
+          "labelEn": "Close-Up Mouth — BEFORE"
+        },
+        {
+          "key": "mouthCloseupAfter",
+          "labelFr": "Gros plan dents — APRÈS",
+          "labelEn": "Close-Up Mouth — AFTER"
+        }
+      ],
+      "supports_hide_patient_eyes": true,
+      "eye_privacy_modes": [
+        "none",
+        "obsidian_bar",
+        "frosted_blur"
+      ],
+      "prompt_template": "3-segment Flagship Digital Smile Design cinema Reel using 4 real patient photographs (Full Face Before/After + Close-Up Mouth Before/After) with optional 0-DA eye-privacy masking applied prior to generation.",
+      "segment_prompts": {
+        "act1_facial_dsd_to_macro": "Use the first image (patient full-face portrait BEFORE) as the exact starting frame and the second image (intraoral close-up teeth BEFORE) as the exact final frame. Vertical 9:16 ultra-cinematic dark-studio dental showcase. Hold cleanly for 1.2 seconds on the exact patient portrait in the first image (preserving any black privacy bar or blur over the eyes completely unchanged if present). A sleek translucent emerald-cyan Digital Smile Design biometric wireframe grid sweeps gracefully down across the face, drawing razor-thin white facial midline, horizontal symmetry axes, and upper/middle/lower facial third guides (clean minimalist geometry—zero gibberish text or random numbers). The camera then performs a silky, continuous macro push-in straight toward the patient's smile, transitioning seamlessly with zero hard cuts into the exact pixel-perfect intraoral teeth close-up of the second image. Deep cinematic bass pulse and subtle holographic scan audio, zero text, zero watermarks.",
+        "act2_macro_makeover_golden_ratio": "Use the first image (intraoral close-up BEFORE) as the exact starting frame and the second image (intraoral close-up AFTER) as the exact final frame. Vertical 9:16 locked-camera 85mm f/2.8 extreme macro dental cinematography. Hold briefly for 1 second on the exact real pre-operative teeth in the first image. A dramatic dark studio vignette briefly spotlights the central teeth while crisp white Golden Ratio proportion guides and subtle Fibonacci spiral arcs sketch cleanly over the arch (pure clean white lines, zero gibberish text). With a smooth luminous wave sweep across the arch, the teeth transform seamlessly into the exact restored ceramic/composite contours, natural incisal translucency, and wet enamel micro-texture of the second image. The proportion lines fade cleanly away, holding sharp and steady for two seconds on the exact pixel-perfect post-operative close-up of the second image. Rhythmic cinematic riser and crisp glass chime, zero text, zero watermarks.",
+        "act3_full_face_reveal": "Use the first image (patient full-face portrait BEFORE) as the exact starting frame and the second image (patient full-face portrait AFTER) as the exact final frame. Vertical 9:16 dark-studio luxury dental portrait cinema. Hold cleanly for 1.2 seconds on the exact before portrait in the first image (strictly preserving any black eye-privacy bar or eye blur unchanged if present). On a clean cinematic light-sweep beat drop, transition seamlessly into the exact after portrait of the second image, where the patient's newly restored smile comes subtly alive with authentic natural breathing, gentle confident smile micro-movement, and crisp studio rim lighting—holding steady on the exact finished portrait. Confident modern luxury beat drop ending cleanly, zero text, zero watermarks."
+      },
+      "uses_smart_landmark_hud": true,
+      "hud_compositor_module": "dsd_smart_hud_compositor.ts",
+      "preview_video_url": "/previews/flagship_dsd_cinema_transformation.mp4",
+      "preview_poster_url": "/previews/flagship_dsd_cinema_transformation.jpg"
+    },
+    {
+      "id": "odf_multivisit_timelapse_1080p",
+      "name": "Multi-Visit ODF Time-Lapse (1080p Zero-Ghosting)",
+      "nameFr": "Time-Lapse ODF Multi-Visites (1080p • 0 DA IA)",
+      "category": "ortho_and_intraoral",
+      "mode": "local_ffmpeg_1080p_dissolve",
+      "real_results_only": true,
+      "recommended_cases": [
+        "orthodontie",
+        "encombrement",
+        "bagues",
+        "aligneurs"
+      ],
+      "duration_sec": 12,
+      "aspect_ratio": "9:16",
+      "credits_720p": 25,
+      "credits_360p_draft": 0,
+      "local_render_cost_da": 0,
+      "min_photos": 2,
+      "max_photos": 15,
+      "prompt_template": "Local 0-DA Full HD 1080x1920 (-crf 15) render using crisp 0.18s clinical dissolves across auto-aligned ordered visit photos (2 to 15 visits), wrapped in the DentaGest emerald-and-gold clinic frame with monthly stage badges. If fewer than 4 photos are uploaded, optionally generate 2mm intermediate biomechanical keyframes via nano-banana-2.1 first."
+    },
+    {
+      "id": "viral_5act_case_breakdown",
+      "name": "5-Act Viral Case Breakdown (0-DA Studio)",
+      "nameFr": "Présentation Cas Viral 5 Actes (1080p • 0 DA IA)",
+      "category": "clinical_case_breakdowns",
+      "mode": "local_canvas_ffmpeg_5act",
+      "real_results_only": true,
+      "recommended_cases": [
+        "composite",
+        "facettes",
+        "bridge",
+        "blanchiment",
+        "couronnes"
+      ],
+      "duration_sec": 14,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 0,
+      "local_render_cost_da": 0,
+      "prompt_template": "Local 0-DA Full HD 1080x1920 (-crf 15) 5-act motion-graphics case showcase: Act 1 Smartphone Zoom -> Act 2 Dark Studio Amber Embers + Clinical Callout -> Act 3 Animated White DSD Blueprint -> Act 4 Retro 2-1 Countdown -> Act 5 Studio Display Before/After Wipe + Clinic Logo End-Card.",
+      "preview_video_url": "/previews/viral_5act_case_breakdown.mp4",
+      "preview_poster_url": "/previews/viral_5act_case_breakdown.jpg"
+    },
+    {
+      "id": "clinic_empty_to_ready_assembly",
+      "name": "Empty Room to Clinic Assembly (Photo or Walkthrough Video)",
+      "nameFr": "Mon Cabinet qui se Construit (Photo ou Vidéo)",
+      "category": "viral_clinic_branding",
+      "mode": "reverse_empty_room_to_real_clinic",
+      "real_results_only": true,
+      "recommended_cases": [
+        "presentation_cabinet",
+        "inauguration",
+        "branding",
+        "visite_cabinet"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 35,
+      "credits_360p_draft": 10,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "empty_room_nanobanana_prompt": "Edit this real dental clinic photograph into a completely empty, bare architectural room ready for renovation: remove the dental chair and entire dental unit, all cabinetry, countertops, sinks, stools, X-ray arms, monitors, wall frames, plants, clutter, and any people. Preserve the EXACT camera lens, perspective, floor material, walls, windows, exterior view, ceiling, and natural lighting direction 100% unchanged so it aligns pixel-for-pixel as the starting frame before the clinic is assembled. Photorealistic architectural photography, zero text, zero watermarks.",
+      "prompt_template": "Locked-tripod architectural 24mm DSLR real-time mechanical room-assembly video—zero camera shake, zero hard cuts, 100% realistic gravity, inertia, contact shadows, and surface reflections matching the room's natural window and ceiling light. Starting cleanly on the completely empty bare room in the first image, every real architectural element and piece of equipment visible in the final image physically materializes, slides, unfolds, and locks into place in logical construction order: first, wall finishes, cabinetry, drawers, countertops, and sink units glide out seamlessly along the walls and settle flush with crisp wooden and soft-close clicks; next, the exact dental chair and unit from the final image—preserving its exact brand geometry, upholstery color, base, backrest, delivery tray, articulated operating lamp arm, and handpiece hoses—glides smoothly onto the floor, locks its heavy base solidly with realistic weight and floor shadows, and mechanically unfolds its backrest, armrests, and overhead lamp into its exact final clinical position; finally, all remaining room objects from the final image (stools, wall artwork, plants, equipment carts, and accents) settle crisply into place with subtle natural bounce, landing pixel-accurately on the exact finished dental clinic of the final image. Authentic tactile mechanical assembly foley—soft cabinet slides, cushioned hydraulic chair lock, gentle lamp click—zero people unless present in the final frame, zero text, zero watermarks.",
+      "optional_dentist_walkin_suffix": " In the final two seconds after the chair and room finish assembling, the smiling dentist wearing clean clinic scrubs walks naturally into frame from the side, stands proudly beside the dental chair, and gives a warm, friendly welcoming wave toward the camera.",
+      "accepted_inputs": [
+        "image",
+        "video"
+      ],
+      "dentist_walkin_default": false,
+      "preview_poster_url": "/sample_preview_assets/clinic_boutique_ready_after.jpg"
+    },
+    {
+      "id": "vfx_aurora_ribbon_restore",
+      "name": "Aurora Light Ribbon Restoration (Pixel-Locked)",
+      "nameFr": "Ruban de Lumière Aurore (Avant / Après Exact)",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "composite",
+        "fracture",
+        "facettes",
+        "blanchiment",
+        "diasteme",
+        "couronnes"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 10,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "prompt_template": "Use the uploaded pre-operative photograph as the exact first frame and the uploaded post-operative photograph as the exact final frame. Vertical 9:16, fixed locked camera, ultra-photorealistic luxury dental motion graphics with premium cinematic lighting. Maintain identical camera angle, framing, magnification, lighting, tooth position, gingival architecture, and photographic composition throughout—preserve all untreated adjacent teeth, lips, gingiva, facial tissues, and background completely unchanged and motionless. Only animate the clinical transformation of the treated teeth differing between the first and final frames. A soft aurora-like ribbon of luminous teal, cyan, white, and subtle gold light gently emerges and flows gracefully around the treated dental area in smooth sweeps, progressively leaving behind the exact reconstructed enamel, natural shade, translucency, mamelons, incisal halo, and wet surface gloss of the final photograph with each pass of light. As the final aurora wave fades cleanly, hold for two steady seconds on the exact pixel-perfect uploaded post-operative photograph with soft cinematic reflections. Refined ambient chime audio, zero text, zero logos."
+    },
+    {
+      "id": "vfx_cad_blueprint_restore",
+      "name": "Engineering CAD Blueprint & 3D Layering (Pixel-Locked)",
+      "nameFr": "Blueprint DSD & Stratification 3D (Avant / Après Exact)",
+      "category": "clinical_case_breakdowns",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "composite",
+        "fracture",
+        "facettes",
+        "couronnes",
+        "bridge",
+        "dsd"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 35,
+      "credits_360p_draft": 10,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "prompt_template": "Use the uploaded pre-operative photograph as the exact first frame and the uploaded post-operative photograph as the exact final frame. Vertical 9:16, fixed locked camera, ultra-photorealistic clinical precision. Maintain identical camera angle, framing, magnification, lighting, tooth position, gingival architecture, and composition throughout—preserve all untreated adjacent teeth, lips, gingiva, and background completely unchanged. Only the treated teeth differing between the first and final photographs are overlaid with a crisp architectural engineering graph-paper projection. Fine white construction lines, proportional grids, spline curves, Bézier guides, symmetry axes, and clean geometric anatomical reference points sketch the exact ideal incisal edge, line angles, emergence profile, and contact area of the final photograph with fluid animated strokes. The wireframe blueprint gains realistic depth as a translucent 3D restoration model that builds layer by layer—dentin opacity, enamel thickness, incisal translucency, halo effect, and natural surface micro-texture—before the grid and guide lines fade cleanly away. Finish with a subtle cinematic light sweep across the restored teeth and hold cleanly on the exact pixel-perfect uploaded post-operative photograph. Crisp subtle digital drafting sound design, zero text, zero numbers, zero logos."
+    },
+    {
+      "id": "vfx_wireframe_particle_restore",
+      "name": "3D Wireframe Scan & Particle Reconstruction (Pixel-Locked)",
+      "nameFr": "Scan 3D Wireframe & Particules (Avant / Après Exact)",
+      "category": "clinical_case_breakdowns",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "composite",
+        "fracture",
+        "facettes",
+        "couronnes",
+        "implant",
+        "blanchiment"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 35,
+      "credits_360p_draft": 10,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "prompt_template": "Use the uploaded pre-operative photograph as the exact first frame and the uploaded post-operative photograph as the exact final frame. Vertical 9:16, fixed locked macro camera (zero framing drift, zero tooth movement), extreme macro dental photography. Maintain identical framing, lighting, untreated adjacent teeth, gingiva, and background throughout. Clean luminous cyan-blue optical scanning lines sweep smoothly across the dental arch, followed by minimal geometric visual diagnostic markers highlighting only the treated dental area differing between the first and final frames. The treated zone transitions into a crisp transparent 3D polygonal wireframe mesh; thousands of fine luminous microscopic particles and digital facets smoothly assemble layer by layer to reconstruct the exact natural enamel texture, translucency, mamelons, and incisal halo of the post-operative photograph. The wireframe dissolves seamlessly into the exact pixel-perfect uploaded post-operative clinical photograph, holding cleanly with realistic wet enamel reflections. Refined futuristic optical-scan audio, zero text, zero numbers, zero logos."
+    },
+    {
+      "id": "odf_encombrement_timelapse",
+      "name": "ODF Severe Crowding to Aligned Arch Time-Lapse (Real Case)",
+      "nameFr": "ODF Encombrement → Alignement Fluide (Cas Réel)",
+      "category": "ortho_and_intraoral",
+      "mode": "multi_stage_or_first_last",
+      "real_results_only": true,
+      "recommended_cases": [
+        "encombrement",
+        "crowding",
+        "orthodontics",
+        "braces",
+        "odf"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Vertical 9:16 locked-tripod 85mm f/2.8 DSLR intraoral frontal clinical orthodontic time-lapse inside clear cheek retractors under steady calibrated ring-flash lighting—rock-steady framing with natural living wet saliva highlights and zero camera shake, zero zoom, zero flicker. Hold cleanly for 1.5 seconds on the real initial dental crowding in the first image so the initial misalignment is clearly visible. From second 1.5 to second 7.5, animate a continuous, ultra-fluid biomechanical orthodontic alignment: each crowded, rotated, and overlapping tooth smoothly derotates, levels along the occlusal plane, and translates along natural anatomical paths millimeter-by-millimeter—strictly preserving exact constant tooth count, natural crown morphology, and wet enamel reflections. Where orthodontic brackets and an archwire are already present in the uploaded photographs, keep every bracket rigidly fixed to its exact tooth center and keep the single continuous silver NiTi archwire seated smoothly inside every bracket slot, gently unbending into a clean taut horizontal curve as the teeth align (strictly constant bracket count, zero detaching wire, zero extra loops, zero hands, zero tools). By second 7.5, all upper and lower teeth settle seamlessly into the exact balanced Class I occlusion of the second image and hold rock-steady for two seconds. Subtle calm time-lapse glide audio and refined completion chime, zero text, zero numbers, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": [
+        {
+          "stage_id": "odf_space_opening",
+          "labelFr": "Étape 1 : Ouverture d'espace",
+          "labelEn": "Stage 1: Space Opening",
+          "optional_upload_hint_fr": "Optionnel : photo mensuelle d'ouverture d'espace (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Show the exact same orthodontic patient's dental arch ~35% through alignment with initial space opened for crowded/ectopic teeth, preserving constant tooth count, identical gums, retractors, and lighting. Zero text.",
+          "segment_in_prompt": "Locked-tripod 85mm f/2.8 DSLR clinical orthodontic time-lapse. Crowded teeth smoothly begin derotating and opening arch space cleanly into the second image. Zero text.",
+          "segment_out_prompt": "Locked-tripod 85mm f/2.8 DSLR clinical orthodontic time-lapse. Teeth continue smoothly aligning into the balanced finished arch of the second image. Zero text."
+        },
+        {
+          "stage_id": "odf_finishing_arch",
+          "labelFr": "Étape 2 : Alignement & Finition (75%)",
+          "labelEn": "Stage 2: Alignment & Finishing (75%)",
+          "optional_upload_hint_fr": "Optionnel : photo mensuelle de finition (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Show the exact same orthodontic patient's dental arch ~75% aligned with leveled occlusal plane and centered midline approaching final Class I finish, keeping identical gums, retractors, and lighting. Zero text.",
+          "segment_in_prompt": "Locked-tripod 85mm f/2.8 DSLR clinical orthodontic time-lapse. Teeth translate millimeter-by-millimeter into the leveled finishing arch of the second image. Zero text.",
+          "segment_out_prompt": "Locked-tripod 85mm f/2.8 DSLR clinical orthodontic time-lapse. Final subtle torque and midline settling completes smoothly into the balanced Class I smile of the second image. Zero text."
+        }
+      ],
+      "preview_video_url": "/previews/odf_encombrement_timelapse.mp4",
+      "preview_poster_url": "/previews/odf_encombrement_timelapse.jpg"
+    },
+    {
+      "id": "work_ortho_active_shift",
+      "name": "Active Orthodontic Alignment (Real Case)",
+      "nameFr": "Alignement Orthodontique Actif (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "orthodontics",
+        "braces",
+        "crowding",
+        "clear_aligners"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Locked-tripod 85mm f/2.8 DSLR intraoral orthodontic macro video inside clear cheek retractors under steady calibrated ring-flash lighting with natural wet saliva highlights. Starting strictly on the real crowded teeth in the first image, each tooth smoothly derotates, levels along the occlusal plane, and translates along realistic anatomical orthodontic paths while preserving constant tooth count and natural crown morphology, settling seamlessly into the exact aligned occlusion of the second image. Calm refined audio.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "intermediate_stages": [
+        {
+          "stage_id": "ortho_mid_alignment",
+          "labelFr": "Étape intermédiaire d'alignement (Mi-traitement)",
+          "labelEn": "Mid-Treatment Alignment (50%)",
+          "optional_upload_hint_fr": "Optionnel : ajoutez 1 ou plusieurs photos de suivi mensuel ODF (sinon générées par Nano Banana).",
+          "nanobanana_prompt": "Show the exact same patient's dental arch halfway (50%) aligned between the initial crowding of the reference image and a balanced Class I arch—teeth shifted naturally by ~2mm with constant tooth count, identical gingiva, retractors, and ring-flash lighting. Zero text.",
+          "segment_in_prompt": "Locked-tripod 85mm f/2.8 DSLR intraoral orthodontic time-lapse. Crowded teeth smoothly derotate and shift along natural anatomical paths halfway toward alignment, settling into the second image. Zero text.",
+          "segment_out_prompt": "Locked-tripod 85mm f/2.8 DSLR intraoral orthodontic time-lapse. Teeth continue smoothly leveling and closing residual spaces from the mid-treatment arch into the balanced Class I occlusion of the second image. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "work_prophy_polish_shine",
+      "name": "Air-Flow / Prophy Polishing Reveal (Real Case)",
+      "nameFr": "Polissage & Air-Flow (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "hygiene",
+        "stain_removal",
+        "scaling",
+        "whitening"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Raw 85mm f/2.8 DSLR intraoral dental hygiene macro video under steady ring-flash lighting. A real silver-and-white low-speed contra-angle prophylaxis handpiece fitted with a soft ribbed rubber prophy polishing cup carrying a tiny dab of fine mint polishing paste glides smoothly across the stained labial tooth surfaces from left to right, gently rotating against the enamel to buff away extrinsic stains, followed by a brief clean water-air rinse that reveals the exact glossy, spotless enamel of the second image. Soft low-speed rotary hum and light water rinse.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "intermediate_stages": [
+        {
+          "stage_id": "prophy_paste_mid",
+          "labelFr": "Polissage à la cupule en cours",
+          "labelEn": "Mid-Prophy Polishing",
+          "optional_upload_hint_fr": "Optionnel : photo intermédiaire de polissage (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Show the anterior teeth of the reference image freshly cleaned of dark extrinsic stains with a slight dab of fine white polishing paste on the labial surface before final rinse, keeping exact anatomy and lighting. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. A slim contra-angle prophy handpiece with a soft rubber polishing cup gently buffs away surface stains across the labial enamel to match the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. A clean air-water rinse clears away the polishing paste, revealing the bright, glossy, mirror-smooth enamel of the second image. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "work_whitening_gel_uv",
+      "name": "Whitening Gel + UV Lamp Activation (Real Case)",
+      "nameFr": "Blanchiment Gel + Lampe UV (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "whitening",
+        "bleaching"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact starting frame and the second image as the exact final frame. Vertical 9:16 locked-camera 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors under steady calibrated ring-flash lighting with subtle natural patient breathing and glistening wet saliva highlights. Hold cleanly for 1.5 seconds on the natural yellowish-stained teeth of the first image so the initial shade is clearly visible. Next, a neat scalloped opaque bright-blue gingival barrier smoothly forms strictly along the upper and lower gum margins and papillae while a thin, glossy translucent-red whitening gel smoothly coats ONLY the labial enamel of the anterior teeth (strictly keeping gums free of red gel and teeth free of blue resin). Then, a curved clinical whitening lamp just outside frame casts a focused cool-blue activation light across the anterior teeth for two seconds as tiny micro-bubbles shimmer in the red gel, fading cleanly back to neutral ring-flash lighting. Finally, a slim white surgical suction tip held in matte-black nitrile gloves sweeps smoothly across the arches, cleanly vacuuming away the red whitening gel and lifting off the intact blue gingival barrier strip in one uninterrupted pass to reveal and hold cleanly on the exact naturally brightened pearly-white teeth, authentic enamel micro-texture, and healthy pink gingiva of the final image. Quiet clinical suction whoosh and soft LED completion tone, zero text, zero numbers, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": [
+        {
+          "stage_id": "barrier_and_gel",
+          "labelFr": "Digue liquide bleue + Gel blanchissant",
+          "labelEn": "Blue Gingival Barrier + Whitening Gel",
+          "optional_upload_hint_fr": "Optionnel : ajoutez la photo avec digue liquide et gel (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Apply a clinically accurate in-office dental whitening setup to the exact teeth in the reference image: place a neat, smooth, opaque bright-blue liquid gingival barrier resin strictly along the upper and lower gum margins and interdental papillae (zero blue resin on the tooth surfaces), and coat ONLY the labial enamel of the upper and lower anterior teeth with a thin, smooth, glossy translucent-red whitening gel layer with subtle natural micro-bubbles (strictly zero red gel touching the gums). Keep the exact tooth shapes, clear cheek retractors, lips, skin pores, framing, and ring-flash lighting 100% identical. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video inside clear retractors. Starting on the first image, a fine dental syringe smoothly applies a blue gingival barrier along the gumline and glossy translucent-red whitening gel onto the enamel, matching the second image cleanly. Zero text.",
+          "segment_out_prompt": "Use the first image as the exact starting frame and the second image as the exact final frame. Vertical 9:16 locked-camera 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors under steady ring-flash lighting with subtle natural patient breathing and glistening wet saliva highlights. Starting strictly on the teeth protected by the scalloped bright-blue gingival barrier and coated in glossy translucent-red whitening gel in the first image, a sleek curved white clinical whitening arch lamp positioned just outside frame casts a clean, focused cool-blue activation glow across only the anterior teeth for two seconds while tiny micro-bubbles gently shimmer in the red gel. The cool-blue light fades cleanly back to neutral calibrated ring-flash lighting, and a slim white surgical high-volume suction tip held in matte-black nitrile gloves sweeps smoothly across the upper and lower arches, cleanly vacuuming away the red whitening gel and gently lifting off the intact blue gingival barrier strip in one uninterrupted pass to reveal the exact naturally brightened pearly-white enamel, authentic enamel micro-texture, and healthy pink gingiva of the second image. Quiet clinical suction whoosh and soft completion tone, zero text, zero numbers, zero watermarks."
+        }
+      ],
+      "preview_video_url": "/previews/work_whitening_gel_uv.mp4",
+      "preview_poster_url": "/previews/work_whitening_gel_uv.jpg"
+    },
+    {
+      "id": "work_laser_gum_contour",
+      "name": "Diode Laser Gum Contouring (Real Case)",
+      "nameFr": "Gingivectomie Laser (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "gingivectomy",
+        "gummy_smile",
+        "veneers"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact starting frame and the second image as the exact final frame. Vertical 9:16 continuous, fluid live-action 85mm f/2.8 clinical macro video with subtle natural patient breathing and glistening wet saliva highlights—zero hard cuts, zero jump-cuts. Hold cleanly for 1 second on the initial gumline and short crowns of the first image. Next, a slender brushed-steel dental diode laser handpiece with a fine thin glass fiber tip held in matte-black nitrile gloves enters cleanly from the lower-right angle with a tiny pinpoint red aiming dot (clean bloodless tissue contouring, zero smoke, zero flame). In one continuous, thorough arch-wide sweep covering EVERY treated upper anterior tooth from right canine across the right lateral, both central incisors, left lateral, all the way to the left canine, the fine laser tip traces each scalloped gingival zenith one by one, visibly elevating and harmonizing the entire pink gumline across the full smile to expose longer, symmetrical tooth crowns matching the second image. As the slender laser handpiece withdraws smoothly out of frame, hold cleanly for two steady seconds on the exact pixel-perfect recontoured smile and calm healthy pink gingiva of the final image. Subtle quiet diode laser hum and soft completion chime, zero text, zero numbers, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": [
+        {
+          "stage_id": "laser_recontour_mid",
+          "labelFr": "Recontourage gingival (mi-parcours)",
+          "labelEn": "Mid-Gingivectomy Recontouring",
+          "optional_upload_hint_fr": "Optionnel : photo après tracé/recontouring (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Subtly elevate and harmonize the gingival zeniths on the upper central incisors of the reference image halfway toward a symmetrical aesthetic gumline with crisp healthy tissue. Keep all teeth, lips, retractors, and lighting 100% identical. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. A slender brushed-steel diode laser handpiece with a fine optical fiber tip held in matte-black nitrile gloves gently traces and refines the gingival margin into the cleaner symmetrical zeniths of the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. The diode laser fiber tip completes the smooth symmetric gumline contour and withdraws, revealing the balanced healthy pink gingival frame of the second image. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "work_turbine_prep_crown",
+      "name": "Turbine Prep & Mist to Final Crowns (Real Case)",
+      "nameFr": "Taille Turbine + Couronnes Finales (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "crowns",
+        "bridges",
+        "full_arch_restoration"
+      ],
+      "duration_sec": 7,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the final image as the exact real AFTER photo. Continuous 85mm f/2.8 DSLR prosthodontic macro video with subtle natural breathing and wet enamel reflections. A slim brushed-steel miniature high-speed dental turbine held in matte-black nitrile gloves enters cleanly from the anterior-inferior angle with its small head in front of the arch and fine coolant water mist, precisely refining the tooth into a clean chamfer crown preparation. The turbine withdraws and gloved fingertips gently seat the custom ceramic crown flush with the pink gingiva, matching the exact shade, translucency, and morphology of the final image. Quiet clinical water-mist and soft seating click, zero text.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "intermediate_stages": [
+        {
+          "stage_id": "crown_abutment_prep",
+          "labelFr": "Moignon préparé (avant scellement)",
+          "labelEn": "Prepared Crown Abutment",
+          "optional_upload_hint_fr": "Optionnel : ajoutez la photo de la taille/préparation (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Transform only the target tooth from the reference image into a clean, smooth clinical full-crown chamfer preparation (reduced abutment with crisp supragingival finish line and healthy pink gingiva). Keep all adjacent teeth, lower arch, retractors, and ring-flash lighting 100% identical. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR prosthodontic macro video with subtle breathing. A slim brushed-steel miniature dental turbine held in matte-black nitrile gloves enters from the anterior-inferior angle with fine coolant mist, smoothly preparing the target tooth into the exact chamfer abutment shown in the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR prosthodontic macro video with subtle breathing. Starting on the clean prepared abutment in the first image, matte-black nitrile-gloved fingertips gently seat the finished custom ceramic crown flush with the pink gumline and withdraw, revealing the exact restored smile of the second image. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "work_composite_sculpt_cure",
+      "name": "Composite Bonding Sculpt & LED Cure (Real Case)",
+      "nameFr": "Composite Esthétique + Lampe LED (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "composite_bonding",
+        "chipped_teeth",
+        "diastema_closure"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the final image as the exact real AFTER photo. Continuous, fluid live-action 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors under calibrated ring-flash lighting with subtle natural patient breathing and glistening wet saliva highlights. Stage 1 (Caries Excavation): Starting strictly on the dark caries or defect in the first image, a slim brushed-steel dental contra-angle handpiece with a tiny miniature head and small round diamond bur held in matte-black nitrile gloves enters from the lower-right angle with a fine coolant water mist, cleanly excavating all dark decay to leave bright, clean, bevelled cavity margins completely free of stain. Stage 2 (Composite Sculpting & Light Cure): As the handpiece withdraws, a slender 1.5mm gold-titanium LM-Arte Solo Anterior composite tip gently packs and sculpts shade-matched nanohybrid composite into the clean prepared cavity, seamlessly matching the exact tooth contours of the final image. Finally, a plain matte-black cordless dental LED curing light with an angled glass tip briefly illuminates the restored tooth with a focused royal-blue beam and withdraws, revealing the live, wet, mirror-polished finished smile of the final image. Quiet clinical handpiece hum, gentle water mist, and soft LED beep, zero text, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "intermediate_stages": [
+        {
+          "stage_id": "prepared_cavity",
+          "labelFr": "Cavité préparée (carie nettoyée)",
+          "labelEn": "Clean Prepared Cavity (Caries Removed)",
+          "optional_upload_hint_fr": "Optionnel : ajoutez votre photo après curetage carieux (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Remove all dark brown-black caries or defect from the affected tooth in the reference image and replace it with a clean, freshly excavated clinical cavity preparation showing healthy light-cream dentin and crisp bevelled translucent enamel margins completely free of stain, ready for composite bonding. Keep every other tooth, gums, frenum, lips, cheek retractors, framing, and lighting 100% identical. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors with subtle patient breathing and wet saliva highlights. Starting strictly on the dark caries in the first image, a slim brushed-steel dental contra-angle handpiece with a tiny miniature head and small round diamond bur held in matte-black nitrile gloves enters from the lower-right angle with a fine coolant water mist, cleanly excavating all dark decay and withdrawing to reveal the clean bevelled cavity preparation of the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors with subtle patient breathing and wet enamel reflections. Starting strictly on the clean empty cavity preparation in the first image, a slender 1.5mm gold-titanium anterior composite modeling tip held in matte-black nitrile gloves gently packs and sculpts shade-matched nanohybrid composite into the cavity to match the exact anatomy of the second image. A plain matte-black cordless dental LED curing light with an angled glass tip briefly illuminates the restored tooth with a focused royal-blue beam and withdraws, revealing the mirror-polished finished smile. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "work_veneer_snap_on",
+      "name": "Porcelain Veneers / Crowns Click-In (Real Case)",
+      "nameFr": "Pose Facettes / Couronnes (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "veneers",
+        "crowns",
+        "full_arch_restoration"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact starting frame and the second image as the exact final frame. Vertical 9:16 locked-camera 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors under steady calibrated ring-flash lighting with subtle natural patient breathing and glistening wet saliva highlights. Hold cleanly for 1.5 seconds on the natural teeth in the first image so the initial condition is clearly visible. Next, matte-black nitrile-gloved fingertips holding a slender black adhesive micro-applicator stick enter smoothly from the lower-right angle and gently seat ultra-thin, paper-thin translucent porcelain veneers flush onto the treated anterior teeth from the central incisors outward, seating each veneer cleanly along the pink gingival margin with realistic wet luting-cement sheen and zero gaps. Once all veneers are seated seamlessly into the exact proportions of the final image, a plain matte-black cordless dental LED curing light with an angled glass fiber tip briefly sweeps a focused cool-blue tack-cure light beam across the seated veneers (keeping gums natural pink, zero full-screen purple tint) and withdraws smoothly, revealing and holding cleanly for two seconds on the exact pixel-perfect restored smile, natural incisal translucency, and wet ceramic gloss of the final image. Subtle delicate ceramic seating clicks and quiet clinical LED beep, zero text, zero numbers, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": [
+        {
+          "stage_id": "veneer_minimal_prep",
+          "labelFr": "Préparation pelliculaire / Try-in",
+          "labelEn": "Minimal-Prep Enamel / Try-In",
+          "optional_upload_hint_fr": "Optionnel : photo des préparations ou essayage facettes (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Show ultra-conservative smooth minimal-prep labial enamel surfaces on the upper anterior teeth of the reference image ready for porcelain veneer bonding, preserving healthy pink gingiva and exact framing. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. Matte-black nitrile-gloved hands finish smooth conservative enamel conditioning on the upper anterior teeth, transitioning cleanly into the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. Gloved fingers using a delicate micro-applicator gently seat ultra-thin natural porcelain veneers flush onto the upper anterior teeth, followed by a brief focused royal-blue curing light glow from a plain matte-black cordless LED lamp, revealing the final smile. Zero text."
+        }
+      ],
+      "preview_video_url": "/previews/work_veneer_snap_on.mp4",
+      "preview_poster_url": "/previews/work_veneer_snap_on.jpg"
+    },
+    {
+      "id": "work_ultrasonic_scaling",
+      "name": "Ultrasonic Scaling & Tartar Cleanup (Real Case)",
+      "nameFr": "Détartrage Ultrasonique (Cas Réel)",
+      "category": "real_case_procedure_work",
+      "mode": "first_last_frame",
+      "real_results_only": true,
+      "recommended_cases": [
+        "scaling",
+        "hygiene",
+        "stain_removal"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact starting frame and the second image as the exact final frame. Vertical 9:16 locked-camera 85mm f/2.8 DSLR intraoral dental macro video inside clear cheek retractors under steady calibrated ring-flash lighting with subtle natural patient breathing and glistening wet saliva highlights. Hold cleanly for 1.5 seconds on the calculus and plaque along the gumline in the first image so the initial buildup is clearly visible. Next, a slender brushed-steel piezoelectric ultrasonic scaler handpiece with a fine curved metal scaling tip held in matte-black nitrile gloves enters cleanly from the lower-right angle, emitting a delicate calibrated atomized coolant water spray. The lateral edge of the fine vibrating metal tip stays positioned low and adapted strictly along the gingival sulcus and cervical tooth-gum collar at the base of the teeth (right where the calculus meets the pink gum margin), tracing smoothly along the sulcus and interdental papillae from left to right to visibly flake and detach the yellowish-brown tartar deposits cleanly away into the water mist, progressively revealing smooth clean cervical enamel and open interdental spaces underneath. As the scaler withdraws, a slim white surgical suction tip sweeps smoothly across the arch clearing the fine water mist, revealing and holding cleanly for two seconds on the exact pixel-perfect scaled teeth, clean gingival sulcus, and calm healthy pink gingiva of the final image. Authentic gentle piezoelectric ultrasonic hum, fine water-mist spray, and quiet clinical suction audio, zero text, zero numbers, zero watermarks.",
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": [
+        {
+          "stage_id": "half_scaled_arch",
+          "labelFr": "Détartrage en cours (moitié nettoyée)",
+          "labelEn": "Mid-Scaling (Half Arch Cleaned)",
+          "optional_upload_hint_fr": "Optionnel : photo en cours de détartrage (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Remove the calculus tartar and stains from the left half of the anterior teeth in the reference image so they look clean and smooth while leaving the right half untouched with its original tartar. Keep exact teeth, gums, retractors, and lighting 100% identical. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. A slender brushed-steel ultrasonic scaler tip with delicate water mist glides along the left anterior gumline, cleanly detaching calculus to match the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR intraoral macro video. The slender ultrasonic scaler tip finishes sweeping across the remaining calculus on the right anterior teeth with fine water spray, revealing the completely clean enamel and calm pink gingiva of the second image. Zero text."
+        }
+      ],
+      "preview_video_url": "/previews/work_ultrasonic_scaling.mp4",
+      "preview_poster_url": "/previews/work_ultrasonic_scaling.jpg"
+    },
+    {
+      "id": "live_3d_laser_scan",
+      "name": "Live 3D Wireframe & Laser Scan",
+      "nameFr": "Scan Laser 3D Live",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "crowns",
+        "full_arch_restoration",
+        "whitening"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Live-action clinical close-up with natural subtle breathing and realistic micro-movements of the lips and cheeks—never a static slideshow. Starting strictly on the first image, a razor-sharp glowing {{accent_color|emerald-green and white}} 3D facial wireframe mesh maps the mouth and a thin luminous horizontal laser scan line sweeps smoothly downward across the teeth. As the scan beam passes, 100% of the teeth completely transform into the exact aligned, restored smile from the second image by second 4, then hold clearly on the patient breaking into a natural confident live smile. Clean scanner hum and subtle completion chime.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_3d_face_grid_animate",
+      "name": "3D Face Grid Markup Reveal",
+      "nameFr": "Grille 3D Faciale Animée",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "orthodontics",
+        "veneers",
+        "smile_design"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Live-action dental portrait. Crisp luminous white facial analysis grid lines draw themselves smoothly top-to-bottom and left-to-right across the patient's face like high-end 3D orthodontic diagnostics. As the grid locks onto the mouth, the teeth seamlessly upgrade into the exact restored smile from the second image while the patient breathes and smiles naturally, and the grid fades cleanly away. Minimalist diagnostic beep and warm shimmer.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_mirror_reveal",
+      "name": "Live Dental Mirror Wipe",
+      "nameFr": "Révélation Miroir Dentaire Live",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "whitening",
+        "composite_bonding",
+        "crowns"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Live-action 85mm f/2.8 clinical close-up with natural patient breathing and glistening enamel. A clinician's matte-black nitrile gloved hand smoothly sweeps a real round #5 stainless-steel dental mouth mirror on a slender metal handle horizontally across the smile; as the mirror passes, the patient's teeth transition seamlessly into the exact finished result of the second image as the patient relaxes into a confident natural smile.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_uv_cure_whitening",
+      "name": "UV Blue Light Cure Glow-Up",
+      "nameFr": "Lampe UV Blanchiment Live",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "whitening",
+        "composite_bonding",
+        "veneers"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Live-action macro dental video with subtle natural breathing. A cool blue clinical LED photo-activation beam glides steadily across the teeth from left to right; as the light passes, extrinsic stains lift and tooth value brightens smoothly into the exact real finished smile of the second image while preserving authentic enamel micro-texture, natural incisal translucency, and realistic lip movement. Soft electronic clinical beep.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_cracked_mirror_reveal",
+      "name": "Shattered Glass / Cracked Mirror Reveal",
+      "nameFr": "Effet Miroir Brisé",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "full_arch_restoration",
+        "veneers",
+        "smile_makeover"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Dramatic vertical dental reveal. Starting on the first image reflected on a sleek glass pane, clean geometric fracture lines ripple across the glass and fall cleanly away in slow-motion shards, revealing the live radiant smile from the second image right behind it. Crisp cinematic glass shimmer.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_natural_morph",
+      "name": "Cinematic Pure Clinical Morph",
+      "nameFr": "Morphing Clinique Naturel",
+      "category": "live_smile_transitions",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "crowns",
+        "full_arch_restoration",
+        "orthodontics",
+        "whitening"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Ultra-realistic live-action macro transformation with zero artificial props or gimmicks. The patient gently breathes as their teeth organically align, restore, and brighten in real time into the exact finished clinical result from the second image. Preserve authentic gum anatomy and realistic enamel reflections.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "live_animate_smile_talk",
+      "name": "Animate Patient Portrait (Smile / Talk)",
+      "nameFr": "Animer Photo Patient (Sourire / Parler)",
+      "category": "live_smile_transitions",
+      "mode": "single_image",
+      "recommended_cases": [
+        "smile_makeover",
+        "veneers",
+        "whitening"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Animate this exact patient portrait smoothly and realistically into live video. The patient blinks naturally, tilts their head slightly, and breaks into a warm, genuine confident smile showing off their exact teeth without altering tooth shape, shade, or facial identity. Natural soft clinic ambiance."
+    },
+    {
+      "id": "ortho_arch_timelapse",
+      "name": "The Beauty of Ortho (Occlusal Arch Time-Lapse)",
+      "nameFr": "Time-Lapse Arcade Orthodontie",
+      "category": "ortho_and_intraoral",
+      "mode": "multi_stage_or_first_last",
+      "recommended_cases": [
+        "orthodontics",
+        "braces",
+        "arch_expansion",
+        "crowding"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Hyper-satisfying clinical orthodontic time-lapse of an occlusal dental arch. Keep the palate, camera angle, and ring-flash exposure completely locked and stable while the crowded teeth glide smoothly and biomechanically into perfect parabolic alignment, matching the exact finished arch in the second image with zero jitter. Subtle rhythmic click-and-glide sound.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "braces_journey_4stage",
+      "name": "Braces Journey (Multi-Visit Chained)",
+      "nameFr": "Parcours ODF Multi-Visites",
+      "category": "ortho_and_intraoral",
+      "mode": "multi_stage_or_first_last",
+      "recommended_cases": [
+        "braces",
+        "orthodontics"
+      ],
+      "duration_sec": 4,
+      "aspect_ratio": "9:16",
+      "credits_720p": 45,
+      "credits_360p_draft": 15,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Smooth biomechanical orthodontic progression between consecutive clinic visits. Keep lips, gums, and camera framing steady as brackets, archwires, and teeth shift naturally from the first visit photo to the next visit photo. Crisp clinical lighting, soft rhythmic swoosh.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "braces_system_debond",
+      "name": "Braces Off / Debonding Reveal",
+      "nameFr": "Dépose Bagues ODF",
+      "category": "ortho_and_intraoral",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "braces",
+        "orthodontics"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Raw 85mm f/2.8 DSLR orthodontic macro video under steady ring-flash lighting—strictly NO sci-fi light waves or magic sparkles. Clinician fingers in matte-black nitrile gloves holding real stainless-steel orthodontic bracket-removing pliers (slender curved beaks) gently grip each metal bracket base along the arch from left to right and cleanly pop the brackets and silver archwire off the enamel. A quick smooth air-water rinse clears residual composite, revealing the exact spotless, brace-free aligned smile of the second image as the patient smiles naturally. Crisp authentic metallic debond clicks and quiet clinic ambiance.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "aligner_snap_transform",
+      "name": "Clear Aligner Slide-On Morph",
+      "nameFr": "Aligneurs Transparents Morphing",
+      "category": "ortho_and_intraoral",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "clear_aligners",
+        "invisalign",
+        "orthodontics"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Raw 85mm f/2.8 DSLR orthodontic macro video with subtle natural patient breathing. Gloved fingertips gently seat a realistic crystal-clear 0.75mm thermoformed polyurethane clear aligner tray (featuring a subtle scalloped gingival trim line and authentic wet plastic specular highlights) snugly over the real crowded teeth in the first image. Beneath the transparent aligner, the teeth smoothly and biomechanically glide into balanced alignment with constant tooth count, then the gloved fingertips lift the clear tray cleanly off the arch to reveal the exact straight, glossy real smile of the second image. Subtle tactile plastic seating snap and soft chime.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "implant_vision_assembly",
+      "name": "Implant Crown Clinical Seating (Photorealistic)",
+      "nameFr": "Pose Couronne sur Implant (Réaliste)",
+      "category": "clinical_case_breakdowns",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "implants",
+        "missing_teeth",
+        "bridges",
+        "full_arch_restoration"
+      ],
+      "duration_sec": 7,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Continuous, fluid live-action 85mm f/2.8 DSLR clinical dental macro video preserving the exact patient anatomy, skin texture, and natural breathing under crisp calibrated ring-flash lighting. Starting cleanly on the edentulous space shown in the first image, matte-black nitrile-gloved fingers enter smoothly holding a custom-shaded porcelain implant crown on a slender micro-applicator stick. With calm clinical precision, the gloved hand seats the porcelain crown cleanly flush with the natural pink gingival emergence contour and withdraws smoothly out of frame, leaving the exact lifelike finished smile, natural incisal translucency, and wet enamel reflections of the second image. Quiet clinic ambiance and soft ceramic seating click.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": true,
+      "intermediate_stages": [
+        {
+          "stage_id": "healing_abutment",
+          "labelFr": "Pilier de cicatrisation / Profil d'émergence",
+          "labelEn": "Healing Abutment / Emergence Profile",
+          "optional_upload_hint_fr": "Optionnel : photo du pilier ou profil d'émergence (sinon générée par Nano Banana).",
+          "nanobanana_prompt": "Place a realistic small cylindrical titanium dental implant abutment emerging cleanly through the pink gingiva in the edentulous space of the reference image, preserving healthy scalloped gum contour and 100% identical adjacent teeth, lips, and lighting. Zero text.",
+          "segment_in_prompt": "Raw 85mm f/2.8 DSLR clinical dental macro video. Matte-black nitrile-gloved fingers gently position a small titanium implant abutment cleanly into the gingival emergence site to match the second image. Zero text.",
+          "segment_out_prompt": "Raw 85mm f/2.8 DSLR clinical dental macro video. Gloved fingers holding a custom-shaded porcelain implant crown on a slender micro-applicator seat the crown smoothly onto the abutment flush with the pink gumline and withdraw, revealing the seamless natural smile of the second image. Zero text."
+        }
+      ]
+    },
+    {
+      "id": "dsd_blueprint_to_reality",
+      "name": "DSD Architectural Blueprint to Reality",
+      "nameFr": "Digital Smile Design vers Réalité",
+      "category": "clinical_case_breakdowns",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "implants",
+        "crowns",
+        "smile_design"
+      ],
+      "duration_sec": 8,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the exact real BEFORE photo and the second image as the exact real AFTER photo. Luxury dark-studio prosthodontic showcase. Starting strictly on the real before teeth in the first image, crisp thin white Digital Smile Design (DSD) clinical reference lines—facial midline, horizontal interpupillary plane, scalloped gingival zenith guide, and ideal incisal curve following the lower lip line (~78% central incisor width-to-length proportion)—draw themselves cleanly over the arch. The traced anatomical contours smoothly materialize into the exact real finished ceramic restorations, natural embrasures, and wet enamel highlights shown in the second image. Subtle drafting sound and refined chime.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "xray_cbct_to_reality",
+      "name": "CBCT / X-Ray Hologram to Live Smile",
+      "nameFr": "Scanner Radio CBCT vers Sourire",
+      "category": "clinical_case_breakdowns",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "implants",
+        "orthodontics",
+        "full_arch_restoration"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. High-tech live-action dental transition. Starting on the live patient in the first image, a brief translucent cyan-blue 3D dental CBCT radiograph overlay pulses softly over the jaw as a vertical diagnostic scan sweeps across; as the radiograph fades back into true color, the teeth are 100% transformed into the exact restored smile from the second image. Medical diagnostic hum and chime.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "polaroid_develop_reveal",
+      "name": "Instant Polaroid Smile Develop",
+      "nameFr": "Photo Polaroid Révélation",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "whitening",
+        "veneers",
+        "smile_makeover"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Stylish dental clinic desk shot. A matte-black instant camera ejects a glossy Polaroid print displaying the first image smile; as it settles under warm studio light, the photo develops smoothly in real time into the exact bright restored smile from the second image. Authentic mechanical shutter click and motor whirr.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "magazine_flip_reveal",
+      "name": "Luxury Dental Magazine Flip",
+      "nameFr": "Page de Magazine Dentaire",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "smile_makeover",
+        "whitening"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Editorial tabletop shot of a luxury monochrome dental magazine lying open to a full-page glossy print of the first image. A hand in a white nitrile glove smoothly turns the page right-to-left, revealing the full-page restored smile from the second image in razor-sharp detail. Crisp natural page-turn sound.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "macbook_peel_reveal",
+      "name": "Laptop Screen Film Peel Reveal",
+      "nameFr": "Film Protecteur MacBook",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "veneers",
+        "whitening",
+        "composite_bonding"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Clean minimalist desk shot of a dark aluminum laptop displaying the first image smile full-screen. A hand gently peels a matte protective film smoothly off the screen from left to right, revealing the razor-sharp restored smile from the second image underneath. Crisp satisfying film-peel audio.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "laminator_smile_upgrade",
+      "name": "Desktop Laminator Smile Upgrade",
+      "nameFr": "Plastifieuse Sourire Viral",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "whitening",
+        "veneers",
+        "composite_bonding"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Overhead minimalist studio shot on a white surface. A gloved hand feeds a printed photo of the first image smoothly into a sleek sage-green desktop laminator; it glides steadily out the exit slot transformed into the gleaming restored smile from the second image. Soft electric roller hum.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "calendar_page_reveal",
+      "name": "Calendar Tear-Off Smile Reveal",
+      "nameFr": "Page Calendrier Déchirée",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "orthodontics",
+        "whitening",
+        "veneers"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Minimalist wall-mounted studio calendar showing the first image smile. A gloved hand cleanly lifts and flips the perforated page upward, revealing the exact bright restored smile from the second image underneath. Crisp paper tear-and-flip audio.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "tv_remote_transformation",
+      "name": "TV Remote Scan Transformation",
+      "nameFr": "Télécommande TV Transformation",
+      "category": "viral_prop_reels",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "full_arch_restoration",
+        "veneers",
+        "implants"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Moody luxury clinic lounge shot. A hand in the foreground points a minimalist black TV remote at a wall-mounted flatscreen displaying the first image teeth and clicks a button; a crisp glowing horizontal scan bar sweeps across the TV screen, upgrading the smile cleanly into the exact second image. Crisp remote click and sleek synth sweep.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "clinic_assembly_reveal",
+      "name": "Luxury Clinic Assembly Reveal",
+      "nameFr": "Montage Cabinet Dentaire Luxe",
+      "category": "viral_clinic_branding",
+      "mode": "single_image",
+      "recommended_cases": [
+        "clinic_promo",
+        "grand_opening"
+      ],
+      "duration_sec": 7,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Cinematic architectural time-lapse inside a sunlit luxury dental clinic room. Starting from clean minimalist walls, sleek matte cabinetry, a modern ergonomic dental chair, overhead surgical lighting, and warm wood accents assemble smoothly piece-by-piece into the finished clinic space shown in the reference image. Crisp architectural whooshes and clean modern ambiance."
+    },
+    {
+      "id": "clinic_transformation_glow",
+      "name": "Empty Room to Modern Dental Suite",
+      "nameFr": "Transformation Salle en Cabinet Pro",
+      "category": "viral_clinic_branding",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "clinic_promo",
+        "renovation"
+      ],
+      "duration_sec": 7,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Smooth architectural renovation time-lapse. Warm recessed LED ceiling strips ignite and sweep forward as modern dental chairs, sleek glass partitions, and clinical equipment materialize smoothly from the empty room in the first image into the finished luxury clinic in the second image. Subtle cinematic swell.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    },
+    {
+      "id": "inside_mouth_macro_pov",
+      "name": "Inside-Mouth Dentist POV Reel",
+      "nameFr": "Vue Intérieure Bouche (Viral POV)",
+      "category": "viral_clinic_branding",
+      "mode": "single_image",
+      "recommended_cases": [
+        "clinic_promo",
+        "hygiene",
+        "whitening"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Creative viral dental Reel filmed from a crisp ultra-wide POV looking outward from inside a clean mouth framed by natural wet teeth. The smiling dentist from the reference image leans into view under clean clinical overhead lighting, gently inspects the arch with a real #5 stainless-steel dental mouth mirror on a slender metal handle, and gives a reassuring nod. Authentic bright clinic soundscape."
+    },
+    {
+      "id": "logo_embroidery_scrubs",
+      "name": "Clinic Logo Embroidery on Scrubs",
+      "nameFr": "Broderie Logo sur Blouse",
+      "category": "viral_clinic_branding",
+      "mode": "single_image",
+      "recommended_cases": [
+        "clinic_branding",
+        "clinic_promo"
+      ],
+      "duration_sec": 5,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Macro textile time-lapse on premium tailored dental scrubs. Fine metallic and colored threads rapidly stitch themselves directly onto the chest pocket fabric in real time, forming the exact clinic logo from the reference image in raised 3D embroidery. Camera pulls back smoothly to reveal the crisp branded dental uniform. Satisfying rhythmic sewing thread sound."
+    },
+    {
+      "id": "skyline_drone_logo_show",
+      "name": "Night Skyline Drone Logo Show",
+      "nameFr": "Spectacle Drones Logo (Alger / Dubaï / Paris)",
+      "category": "viral_clinic_branding",
+      "mode": "single_image",
+      "recommended_cases": [
+        "clinic_branding",
+        "grand_opening"
+      ],
+      "duration_sec": 7,
+      "aspect_ratio": "9:16",
+      "credits_720p": 30,
+      "credits_360p_draft": 5,
+      "prompt_template": "Cinematic night aerial shot over {{city_skyline|Algiers bay and skyline}} with glittering city lights below. Hundreds of luminous golden and cyan synchronized light drones rise smoothly into the night sky and lock together in crisp formation to display the exact clinic logo from the reference image glowing brilliantly over the city. Subtle orchestral swell and airy night ambiance."
+    },
+    {
+      "id": "street_to_clinic_hyperlapse",
+      "name": "Street-to-Chair Hyperlapse",
+      "nameFr": "Hyperlapse Rue vers Fauteuil",
+      "category": "viral_clinic_branding",
+      "mode": "first_last_frame",
+      "recommended_cases": [
+        "clinic_promo",
+        "patient_experience"
+      ],
+      "duration_sec": 6,
+      "aspect_ratio": "9:16",
+      "credits_720p": 20,
+      "credits_360p_draft": 5,
+      "prompt_template": "Use the first image as the starting frame and the second image as the ending frame. Dynamic smooth FPV hyperlapse transition starting on the person standing on a sunlit city street in the first image, rushing seamlessly through a sleek motion-blur speed ramp straight into the bright modern dental clinic chair in the second image where the patient smiles warmly with a thumbs-up. Punchy cinematic speed-ramp whoosh.",
+      "real_results_only": true,
+      "supports_optional_intermediate_photos": true,
+      "auto_nanobanana_if_only_two_photos": false,
+      "intermediate_stages": []
+    }
+  ],
+  "nanobanana_preview_case_packs": [
+    {
+      "case_id": "sample_full_arch_crowns",
+      "used_for_categories": [
+        "real_case_procedure_work",
+        "live_smile_transitions"
+      ],
+      "before_prompt": "85mm DSLR dental clinical macro photo of a 42-year-old North African male patient's lower face and mouth, short natural beard stubble, authentic skin pores, lips slightly parted showing worn, discolored upper teeth with a missing lateral incisor gap. Soft clinical ring-flash lighting, zero filters.",
+      "after_edit_prompt": "Edit ONLY the teeth in this exact photo to show a completed, photorealistic full-arch porcelain crown restoration in natural VITA shade A1 with subtle incisal translucency and wet enamel reflections. Keep the exact same beard stubble, skin pores, lips, camera framing, and lighting 100% identical."
+    },
+    {
+      "case_id": "sample_tartar_scaling",
+      "used_for_categories": [
+        "real_case_procedure_work"
+      ],
+      "before_prompt": "85mm DSLR intraoral dental macro close-up showing natural lower anterior teeth with realistic yellow-brown calculus tartar buildup and coffee staining along the gumline, authentic pink gingiva, clinical ring-flash lighting.",
+      "after_edit_prompt": "Edit ONLY the tooth surfaces in this exact photo to remove all tartar, plaque, and coffee stains, revealing spotless, naturally glossy clean enamel and healthy pink gums. Keep exact tooth shape, camera angle, and lighting 100% identical."
+    },
+    {
+      "case_id": "sample_ortho_arch",
+      "used_for_categories": [
+        "ortho_and_intraoral"
+      ],
+      "before_prompt": "Clinical occlusal mirror photograph of an upper dental arch showing moderate anterior crowding and a rotated canine, natural palatal rugae, realistic wet enamel reflections, crisp dental ring-flash lighting.",
+      "after_edit_prompt": "Edit ONLY the tooth alignment in this exact occlusal photo so all upper teeth sit in a smooth, symmetrical parabolic orthodontic arch with zero crowding. Keep exact palate texture, tooth morphology, and lighting 100% identical."
+    },
+    {
+      "case_id": "sample_aesthetic_veneers",
+      "used_for_categories": [
+        "live_smile_transitions",
+        "clinical_case_breakdowns",
+        "viral_prop_reels"
+      ],
+      "before_prompt": "85mm DSLR close-up portrait of a 30-year-old North African female patient smiling naturally in a clean dental clinic, showing mildly chipped and slightly yellowed front teeth with a small central diastema. Natural skin pores, warm studio lighting.",
+      "after_edit_prompt": "Edit ONLY the teeth in this exact portrait to show ultra-natural porcelain veneers in VITA shade BL3 closing the diastema with realistic incisal translucency and enamel micro-texture. Keep the exact same face, lips, skin pores, and lighting 100% identical."
+    },
+    {
+      "case_id": "sample_odf_encombrement_frontal",
+      "used_for_categories": [
+        "ortho_and_intraoral"
+      ],
+      "before_prompt": "85mm f/2.8 DSLR intraoral frontal clinical orthodontic photograph with clear cheek retractors showing realistic moderate-to-severe dental crowding (encombrement): overlapping lower incisors, rotated upper lateral incisors, and slightly high canines, natural healthy pink gingiva, crisp clinical ring-flash lighting, zero filters.",
+      "after_edit_prompt": "Edit ONLY the tooth positions in this exact intraoral frontal photograph so all upper and lower crowded teeth are perfectly aligned in a balanced Class I occlusion with centered midline, preserving 100% of the exact same natural tooth shapes, natural enamel shade, cheek retractors, gum texture, and ring-flash lighting."
+    }
+  ]
+}

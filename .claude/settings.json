@@ -1,0 +1,16 @@
+{
+  "enabledPlugins": {
+    "remotion@anthropic-plugin-directory": true,
+    "it-reelsmaker@anthropic-plugin-directory": true,
+    "social-media-skills@anthropic-plugin-directory": true,
+    "majed-video@majed-video": true
+  },
+  "extraKnownMarketplaces": {
+    "majed-video": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/majedphotos/video-ad-editor.git"
+      }
+    }
+  }
+}
