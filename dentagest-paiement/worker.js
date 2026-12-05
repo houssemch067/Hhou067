@@ -903,7 +903,7 @@ var TPL2_QUICKFIX = [{"id":"complete_smile_faster","fr":"Compléter le sourire p
    moins réalistes que l'app Gemini). Règle : caméra fixe, même bouche, seul le geste clinique change, fin exacte sur la photo APRÈS. */
 var CLEAN_BASE = "Use the first image as the starting frame and the second image as the final frame. Fixed camera, no zoom, no cut: the same patient, the same cheek retractors, lips, gums and lighting from start to end. ";
 var CLEAN_END = " Every tooth keeps its own shape, size and number unless the treatment changes it. Hold 1 second on the first image and 2 seconds on the final image. No text, no logo.";
-var ORTHO_CLEAN = CLEAN_BASE + "Realistic orthodontic time-lapse: the crowded and rotated teeth move slowly and progressively, a little at a time, along natural paths, until they reach exactly the alignment of the final image. Only the tooth positions change; no hands and no instruments." + CLEAN_END;
+var ORTHO_CLEAN = CLEAN_BASE + "Slow, smooth orthodontic time-lapse in one continuous shot. From 0 to 1.5 seconds the image stays exactly on the first image. From 1.5 to 8 seconds the crowded and rotated teeth glide very slowly and evenly, a little at a time, along natural paths, each tooth moving at the same gentle pace, until they reach exactly the alignment of the final image. From 8 to 10 seconds the image stays exactly on the final image. Only the tooth positions change: same mouth opening, same lips, gums, cheek retractors, brackets and archwire as in the images, same light, no hands, no instruments, no flicker." + " Every tooth keeps its own shape, size, color and number. No text, no logo.";
 var TPL2_CLEAN = {
   odf_encombrement_timelapse: ORTHO_CLEAN, work_ortho_active_shift: ORTHO_CLEAN, ortho_arch_timelapse: ORTHO_CLEAN,
   braces_journey_4stage: CLEAN_BASE + "Realistic orthodontic progression between two visits: the teeth move slowly and progressively into the positions of the final image, brackets and archwire stay attached to the teeth as they appear in each image. No hands, no instruments." + CLEAN_END,
@@ -920,6 +920,7 @@ var TPL2_CLEAN = {
   work_laser_gum_contour: CLEAN_BASE + "Laser gingivectomy: a dental diode laser tip with a small red aiming light gently reshapes the gum line around the front teeth, ending exactly on the final image." + CLEAN_END
 };
 var STAGE_IMG_MODEL = (env) => env.STAGE_IMG_MODEL || env.IMG_MODEL || "gemini-3.1-flash-image";
+var SLOW_10S = { odf_encombrement_timelapse: 1, work_ortho_active_shift: 1, ortho_arch_timelapse: 1, aligner_snap_transform: 1 };
 var LOCAL_MODES = { local_ffmpeg_1080p_dissolve: 1, local_canvas_ffmpeg_5act: 1 };
 var ORBIT = "smooth stabilized handheld clinical macro camera gently arcing, leveling, and adjusting exposure from the starting angle and lighting of the first image into the exact framing and lighting of the second image (zero hard cuts, zero jump-cuts)";
 /* photos prises sous des angles différents : la caméra fait le lien au lieu d'être fixe (adaptPromptForCameraAlignment) */
@@ -966,7 +967,7 @@ async function vidStart2(req, env, json) {
   if (n < cost) return json({ error: "Plus assez de cr\xE9dits : rechargez.", code: "no_credits", credits: n, need: cost }, 402);
   await env.LICENCES.put("vc:" + d, String(n - cost));
   const refund = async (msg, detail, status) => { const left = await vcAdd(env, d, cost); await vcLog(env, d, cost, "render_refund"); await vidLogErr(env, "start2", d, tpl, status || 0, detail || { error: msg }); return json({ error: msg + " Vos cr\xE9dits sont rendus.", credits: left }, 502); };
-  const mis = !!b.mismatched, P = (p) => adaptForAlignment(p, mis), segs = [], TP = TPL2_CLEAN[tpl] || T.p;
+  const mis = !!b.mismatched, P = (p) => adaptForAlignment(p, mis), segs = [], TP = (env.CLEAN_PROMPTS === "1" && TPL2_CLEAN[tpl] || T.p) + " " + TPL2_REALISM;
   try {
     if (T.m === "flagship_4photo_3segment_dsd") {
       const [fb, fa, mb, ma] = photos, s = T.seg || {}, k = Object.keys(s);
@@ -979,12 +980,11 @@ async function vidStart2(req, env, json) {
     } else {
       let frames = T.m === "multi_stage_or_first_last" ? photos.slice(0, 6) : [photos[0], ...stages, photos[photos.length - 1]];
       if (env.STAGE_AUTO === "1" && T.m === "first_last_frame" && !stages.length && T.an && T.st && T.st.length && q !== "draft") frames = [photos[0], await stageImage(env, T.st[0].nb, photos[0]), photos[photos.length - 1]];
-      const per = frames.length > 2 ? Math.max(4, Math.min(8, Math.round((T.d || 8) / (frames.length - 1)) + 1)) : Math.min(10, Math.max(3, T.d || 8));
-      if (b.wide && T.m !== "flagship_4photo_3segment_dsd") frames = await outpaintPair(env, frames);
+      const per = frames.length === 2 ? (SLOW_10S[tpl] ? 10 : Math.min(10, Math.max(3, Math.round(T.d || 8)))) : frames.length > 2 ? Math.max(4, Math.min(8, Math.round((T.d || 8) / (frames.length - 1)) + 1)) : Math.min(10, Math.max(3, T.d || 8));
       for (let i = 0; i < frames.length - 1; i++) segs.push({ p: P(TP), a: frames[i], z: frames[i + 1], dur: per });
     }
   } catch (e) { return refund("La pr\xE9paration des photos a \xE9chou\xE9.", { error: String(e) }); }
-  const make = (s) => ({ model: OMNI_MODEL(env), background: true, store: true, input: [{ type: "text", text: s.p }, { type: "image", ...b64of(s.a) }, ...(s.z ? [{ type: "image", ...b64of(s.z) }] : [])], response_format: { type: "video", aspect_ratio: "9:16", duration: s.dur + "s", resolution: res } });
+  const make = (s) => ({ model: OMNI_MODEL(env), background: true, store: true, input: [{ type: "image", ...b64of(s.a) }, ...(s.z ? [{ type: "image", ...b64of(s.z) }] : []), { type: "text", text: s.p }], response_format: { type: "video", delivery: "uri", aspect_ratio: "9:16", duration: s.dur + "s", resolution: res } });
   const out = [];
   for (const s of segs) {
     let r, j;
