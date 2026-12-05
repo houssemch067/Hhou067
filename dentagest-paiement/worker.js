@@ -802,7 +802,7 @@ async function omniCreate(env, json, d, body, meta) {
 __name(omniCreate, "omniCreate");
 var vidId = (iid) => String(iid).replace(/[^\w-]/g, "_").slice(0, 80);
 async function vidLogErr(env, step, d, p, status, j) {
-  try { await env.LICENCES.put("vlog:" + Date.now() + ":" + d, JSON.stringify({ step, p, status, err: JSON.stringify(j && (j.error || (j.status ? { status: j.status, error: j.error, last: (j.steps || []).slice(-1) } : j))).slice(0, 900) }), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  try { await env.LICENCES.put("vlog:" + Date.now() + ":" + d, JSON.stringify({ step, p, status, err: JSON.stringify(j && (j.error || (j.status ? { status: j.status, error: j.error, reason: j.status_reason || j.failure_reason || j.blocked_reason || null, out: (j.steps || []).filter((x) => x.type !== "user_input").slice(-1) } : j))).slice(0, 900) }), { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
   console.error("omni", step, p, status, JSON.stringify(j).slice(0, 300));
 }
 /* « Modifier avec l'IA » : une phrase, sur une vidéo déjà réussie (previous_interaction_id) */
@@ -949,6 +949,9 @@ async function outpaintPair(env, frames) {
   for (let i = 1; i < frames.length; i++) out.push(await gemImageModel(env, STAGE_IMG_MODEL(env), OUT2, [frames[i], first], "9:16"));
   return out;
 }
+/* les deux photos sont-elles prises du même angle ? sinon la caméra de l'IA fait le lien (automatique, invisible pour le dentiste) */
+var ANGLE_PROMPT = "Image 1 is a BEFORE dental photo and image 2 is an AFTER dental photo of the same patient. Were they taken from the same camera angle, distance, framing and orientation, close enough that a fixed camera could start on image 1 and end on image 2 without moving? Return STRICT JSON: {\"same\": true} or {\"same\": false}.";
+async function sameAngle(env, a, z) { try { const o = await gemVisionJson(env, ANGLE_PROMPT, [a, z]); return o && o.same === false ? false : true; } catch (e) { return null; } }
 async function vidStart2(req, env, json) {
   const b = await req.json().catch(() => ({})), d = String(b.device || "").toUpperCase(), tpl = String(b.tpl || ""), T = TPL2[tpl];
   if (!DEV2.test(d)) return json({ error: "Appareil invalide" }, 400);
@@ -967,7 +970,9 @@ async function vidStart2(req, env, json) {
   if (n < cost) return json({ error: "Plus assez de cr\xE9dits : rechargez.", code: "no_credits", credits: n, need: cost }, 402);
   await env.LICENCES.put("vc:" + d, String(n - cost));
   const refund = async (msg, detail, status) => { const left = await vcAdd(env, d, cost); await vcLog(env, d, cost, "render_refund"); await vidLogErr(env, "start2", d, tpl, status || 0, detail || { error: msg }); return json({ error: msg + " Vos cr\xE9dits sont rendus.", credits: left }, 502); };
-  const mis = !!b.mismatched, P = (p) => adaptForAlignment(p, mis), segs = [], TP = (env.CLEAN_PROMPTS === "1" && TPL2_CLEAN[tpl] || T.p) + " " + TPL2_REALISM;
+  let mis = !!b.mismatched;
+  if (!mis && photos.length >= 2 && T.m !== "flagship_4photo_3segment_dsd" && T.m !== "single_image" && T.m !== "reverse_empty_room_to_real_clinic") mis = await sameAngle(env, photos[0], photos[photos.length - 1]) === false;
+  const P = (p) => adaptForAlignment(p, mis), segs = [], TP = (env.CLEAN_PROMPTS === "1" && TPL2_CLEAN[tpl] || T.p) + " " + TPL2_REALISM;
   try {
     if (T.m === "flagship_4photo_3segment_dsd") {
       const [fb, fa, mb, ma] = photos, s = T.seg || {}, k = Object.keys(s);
@@ -1030,7 +1035,8 @@ var FACE_LM_PROMPT = "You are a clinical Digital Smile Design (DSD) facial photo
 var TEETH_LM_PROMPT = "You are a clinical Digital Smile Design (DSD) dental proportion analyzer.\nDetect the exact normalized (0..1000) boundaries of the 6 upper anterior teeth (FDI 13, 12, 11, 21, 22, 23 from left to right on the photograph), the exact dental midline between 11 and 21, the central incisal plane Y, and the central gingival zenith Y.\nReturn STRICT JSON:\n{\"dentalMidlineX\":500,\"incisalPlaneY\":520,\"cervicalZenithY\":360,\"teeth\":[{\"fdi\":\"13\",\"xLeft\":220,\"xRight\":295,\"yTop\":365,\"yBottom\":515},{\"fdi\":\"12\",\"xLeft\":295,\"xRight\":385,\"yTop\":375,\"yBottom\":510},{\"fdi\":\"11\",\"xLeft\":385,\"xRight\":500,\"yTop\":360,\"yBottom\":520},{\"fdi\":\"21\",\"xLeft\":500,\"xRight\":615,\"yTop\":360,\"yBottom\":520},{\"fdi\":\"22\",\"xLeft\":615,\"xRight\":705,\"yTop\":375,\"yBottom\":510},{\"fdi\":\"23\",\"xLeft\":705,\"xRight\":780,\"yTop\":365,\"yBottom\":515}]}\nLock strictly to the exact teeth visible in THIS photograph.";
 var OCR_PROMPT = "Tu es un assistant m\xE9dical pour un cabinet dentaire en Alg\xE9rie (DentaGest DZ).\nExtrais proprement les informations patient visibles sur cette photo (fiche papier manuscrite ou imprim\xE9e en fran\xE7ais/arabe, page de cahier, ou photo d'\xE9cran d'un ancien logiciel dentaire).\nRetourne STRICTEMENT un JSON valide au format :\n{\"patients\":[{\"fullName\":\"Nom et Pr\xE9nom\",\"phone\":\"Num\xE9ro de t\xE9l\xE9phone alg\xE9rien si visible sinon cha\xEEne vide\",\"birthDate\":\"Date de naissance ou \xE2ge si visible sinon cha\xEEne vide\",\"allergies\":\"Allergies ou ant\xE9c\xE9dents m\xE9dicaux si visibles sinon cha\xEEne vide\",\"notes\":\"Dernier soin ou remarque clinique si visible sinon cha\xEEne vide\",\"remainingBalanceDzd\":0}]}\nN'invente jamais de num\xE9ro de t\xE9l\xE9phone ou de montant illisible.";
 async function gemVisionJson(env, prompt, dataUrl) {
-  const r = await gem(env, "v1beta/models/" + REC_MODEL(env) + ":generateContent", { method: "POST", signal: AbortSignal.timeout(45e3), body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: b64of(dataUrl) }] }], generationConfig: { responseMimeType: "application/json" } }) });
+  const imgs = Array.isArray(dataUrl) ? dataUrl : [dataUrl];
+  const r = await gem(env, "v1beta/models/" + REC_MODEL(env) + ":generateContent", { method: "POST", signal: AbortSignal.timeout(45e3), body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, ...imgs.map((u) => ({ inline_data: b64of(u) }))] }], generationConfig: { responseMimeType: "application/json" } }) });
   const j = await r.json().catch(() => ({})), txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map((p) => p.text || "").join("");
   if (!r.ok) throw new Error("gemini " + r.status + " " + JSON.stringify(j.error || j).slice(0, 200));
   return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim());
